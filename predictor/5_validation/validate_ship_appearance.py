@@ -29,22 +29,41 @@ def main():
     forest = descriptors.parse_file(fighter_path)
     sel_a = descriptors.select(forest, 0x0123456789ABCDEF)
     sel_b = descriptors.select(forest, 0xFEDCBA9876543210)
-    assert len(sel_a) == 13
-    assert len(sel_b) == 13
+    sel_c = descriptors.select(forest, 0xF1766BCDCF6D73FE)
+    # Current game (post 2026-11-08 update) fighter tree. Self-regression pins on
+    # the current extraction, not a live capture.
+    # History (NMS 5.97): sel_a/sel_b had 13 parts starting
+    #   _TRUNK_D / _ACC_D1 (sel_b: _ACC_DNONE1) / _BRANCH_D3 / _LEAF_D3B,
+    # and seed 0xF1766BCDCF6D73FE gave 13 parts.
+    assert len(sel_a) == 9, len(sel_a)
+    assert len(sel_b) == 9, len(sel_b)
+    assert len(sel_c) == 12, len(sel_c)
     assert sel_a != sel_b
     assert sel_a[:4] == [
-        {"group": "_TRUNK_", "id": "_TRUNK_D"},
-        {"group": "_ACC_", "id": "_ACC_D1"},
-        {"group": "_BRANCH_", "id": "_BRANCH_D3"},
-        {"group": "_LEAF_", "id": "_LEAF_D3B"},
+        {"group": "_FROND_", "id": "_FROND_A1ALOD1"},
+        {"group": "_ACC_", "id": "_ACC_EMPTY4LOD2"},
+        {"group": "_BRANCH_", "id": "_BRANCH_A1LOD2"},
+        {"group": "_FROND_", "id": "_FROND_A1ALOD2"},
     ]
     assert sel_b[:4] == [
-        {"group": "_TRUNK_", "id": "_TRUNK_D"},
-        {"group": "_ACC_", "id": "_ACC_DNONE1"},
-        {"group": "_BRANCH_", "id": "_BRANCH_D3"},
-        {"group": "_LEAF_", "id": "_LEAF_D3B"},
+        {"group": "_FROND_", "id": "_FROND_A1ALOD1"},
+        {"group": "_ACC_", "id": "_ACC_EMPTY1LOD2"},
+        {"group": "_BRANCH_", "id": "_BRANCH_A1LOD2"},
+        {"group": "_FROND_", "id": "_FROND_A1ALOD2"},
     ]
+    assert sel_c[1] == {"group": "_ACC_", "id": "_ACC_A4LOD2"}
 
+    print("ship proc descriptor selection determinism: PASS")
+    catalog_path = ROOT / "data/ship_descriptors/nms_5_97_ship_scene_catalog.json"
+    live_path = ROOT / "data/ship_descriptors/validation/live_selections.json"
+    if not (catalog_path.exists() and live_path.exists()):
+        print(
+            "ship visible-module catalog coverage: SKIP (5.97 scene catalog and "
+            "live_selections.json lost in the 2026-11 data loss; needs a current-game "
+            "live capture)"
+        )
+        print("ship appearance parity status: validation pending")
+        return
     catalog = json.loads((
         ROOT / "data/ship_descriptors/nms_5_97_ship_scene_catalog.json"
     ).read_text())
@@ -72,8 +91,6 @@ def main():
     assert "_ENGINES_A" in primary
     assert "_THRUSTERS_A1" in aliases
     assert "_SUBWINGS_NULL27" in aliases
-
-    print("ship proc descriptor selection determinism: PASS")
     print("ship visible-module catalog coverage: PASS")
     print("ship appearance parity status: validation pending")
 

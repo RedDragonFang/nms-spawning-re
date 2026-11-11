@@ -27,14 +27,16 @@ def main():
     recs = catalog["records"]
 
     # cardinality: matches GcBuildingDefinitionTable's two real building types.
-    assert catalog["type_counts"] == {"BASE": 116, "VEHICLECRASH": 110}, catalog["type_counts"]
-    assert len(recs) == 226
+    # Current game (post 2026-11-08 update). History: NMS 5.97 had
+    # {"BASE": 116, "VEHICLECRASH": 110}, 226 records.
+    assert catalog["type_counts"] == {"BASE": 72, "VEHICLECRASH": 78}, catalog["type_counts"]
+    assert len(recs) == 150
 
     # VEHICLECRASH records must agree with the independently-validated needle scan
     # (count and variant multiset) -- two parsers, one ground truth.
     cat_vc = sorted(r["variant"] for r in recs if r["building_type"] == "VEHICLECRASH")
     scan_vc = sorted(e.variant for e in scan_vehiclecrash_filename_entries())
-    assert len(cat_vc) == 110, len(cat_vc)
+    assert len(cat_vc) == 78, len(cat_vc)
     assert cat_vc == scan_vc, "catalog vs needle-scan VEHICLECRASH variants differ"
     assert {"FLORACLUMP", "SPARSECLUMP", "BLANKETCLUMP", "FOREST", "ROCKCLUMP"} <= set(cat_vc)
 
@@ -44,8 +46,10 @@ def main():
     base = [r for r in recs if r["building_type"] == "BASE"]
     base_with_scene = [r for r in base if r["scene_paths"]]
     distinct = {p for r in recs for p in r["scene_paths"]}
-    assert len(base_with_scene) >= 100, len(base_with_scene)
-    assert len(distinct) >= 45, len(distinct)
+    # Current game: 68 of 72 BASE records carry inline scenes, 42 distinct paths.
+    # History: NMS 5.97 had >= 100 of 116 and >= 45 distinct.
+    assert len(base_with_scene) >= 65, len(base_with_scene)
+    assert len(distinct) >= 40, len(distinct)
     assert any(p.endswith(".SCENE.MBIN") for p in distinct)
 
     # every record exposes a raw (unmapped) float param block
@@ -82,7 +86,7 @@ def main():
     else:
         print("runtime GcBuildingDefinitionData[63] capture: SKIP (no fixture; run dumper in-game)")
 
-    print("planetbuilding catalog cardinality (116 BASE / 110 VEHICLECRASH): PASS")
+    print("planetbuilding catalog cardinality (72 BASE / 78 VEHICLECRASH, current game): PASS")
     print("catalog vs VEHICLECRASH needle-scan agreement: PASS")
     print("BASE scene-path coverage: PASS")
     print("catalog fixture determinism: PASS")
