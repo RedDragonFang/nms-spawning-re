@@ -35,7 +35,7 @@ gen_float():   shuffle(); return s0 / 2^32
 
 The standalone `FMix64StaffordMix02(v)` is `v^=v>>33; v*=C1; v^=v>>33; v*=C2; v^=v>>33`: three shifts of 33, not Stafford's published 31s. It is a bijection; the inverse is in `prng.py` and recovers packed universe addresses from live core seeds.
 
-Some call sites use a *scrambled init* instead of a plain lo/hi split. Mixing the two up caused a real bug in ship-model selection (see [crashed-ships](/tracks/crashed-ships.md)). Some placement rolls use f32 math, for example `gen_float() * 999.0` with a `2^-32 + 2^-64` normalizer, not double.
+Some call sites use a *scrambled init* instead of a plain lo/hi split: `s0 = lo + (lo == 0)`, `s1 = rotl16(lo) ^ hi ^ lo` (`prng.cTkPersonalRNG.reseed_scrambled`). `cGcPlanet::Generate` uses it for the planet seed and for each of its 26 sub-seeds. The same pattern (`ror edx,0x10; xor; sete; add`) appears in the current binary's `FUN_1416c5a40`, and the k=0 live Voronoi seeds reproduce through it (2026-11-11). Mixing the two up caused a real bug in ship-model selection (see [crashed-ships](/tracks/crashed-ships.md)). Some placement rolls use f32 math, for example `gen_float() * 999.0` with a `2^-32 + 2^-64` normalizer, not double.
 
 # Evidence (5.97)
 

@@ -37,6 +37,7 @@ Trust convention: no `verified` key means unverified. `verified` by a `human:` a
 # Findings and corrections
 
 * [update-changed-generation-data](/findings/update-changed-generation-data.md) — The November update changed the building table and ship descriptors; formats and code still work.
+* [voronoi-path-unchanged-current-binary](/findings/voronoi-path-unchanged-current-binary.md) — Voronoi seeds, sector transform and slot roll are identical in the current binary; re-port passes 14/14.
 * [old-note-constant-errors](/findings/old-note-constant-errors.md) — Two hash constants in an old note were mis-converted; correct values recorded.
 
 # Open questions

@@ -2,12 +2,15 @@
 type: Algorithm
 title: Planet-surface Voronoi sector hash
 description: Cube-face float32 Voronoi lattice whose cell ids (sector_id) seed building and crashed-ship placement on a planet.
-resource: ../../recovered/nms-spawn-predictor/4_seed_engine/crash_sites.py
+resource: ../../predictor/4_seed_engine/crash_sites.py
 tags: [crash-sites, buildings, voronoi, hash, recovered-5.97]
 status: draft
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-10T22:50:00-07:00
+  at: 2026-11-11T00:10:00-07:00
+verified:
+  - by: claude-code/claude-opus-5-5
+    at: 2026-11-11T00:05:00-07:00
 sources:
   - id: finding
     resource: ../../recovered/nms-spawn-predictor/okf/findings/sector_transform_voronoi.md
@@ -31,13 +34,20 @@ A planet-surface position maps to a cube face (dominant axis), is quantized on a
 - **Seeds**: `VoronoiPointSeed`, `VoronoiSectorSeed` and `VoronoiPointDivisions` all derive from `planet_seed` (plus planet radius). This was 6/6 bit-exact, so no live capture is needed [^mem-status].
 - The jitter must be computed in float32 for bit-exactness. An early double-precision version matched 0/4 live captures [^finding].
 
-# 5.97 anchors
+# Anchors
 
-`FUN_1418215f0` (sector transform), `FUN_142b2c480` (wrapper), `FUN_142b2c630` (cell hash). The basis tables `DAT_144dc1530/1580/15d0` equal the face U/V/normal tables.
+| Piece | 5.97 | Current | Same? |
+|---|---|---|---|
+| Sector transform | `FUN_1418215f0` | `FUN_1419c2cb0` | same |
+| Seed draws (point, sector) | `FUN_1414db6d0` | `FUN_14163b270` | same |
+| Divisions | `FUN_1414d9490` | `FUN_141638d00` | same |
+| Sub-seeds (entry 3) | `FUN_14154f870` | `FUN_1416c5a40` | same |
 
-# Re-verify
+The basis tables are `FACE_U`/`FACE_V`/`FACE_NORMAL` (5.97 `DAT_144dc1530/1580/15d0`, current `0x145188fa0/ff0/89040`). Details and evidence: [voronoi-path-unchanged-current-binary](/findings/voronoi-path-unchanged-current-binary.md).
 
-Re-locate via `0x1B873593` plus `0x9DDFEA08EB382D69` in one function, then re-run the recovered validator's sector-transform parity checks against new live captures.
+# Port (2026-11-11)
+
+`predictor/4_seed_engine/crash_sites.py`: `terrain_sector_record` (scalar f32), `planet_voronoi_seeds`, `voronoi_point_divisions` (spacing 250.0f), `enumerate_building_sector_ids` (pure Python, about 7 s per planet at divisions 412), and `locate_building_sector_by_seed`. Gates: 14/14 live mSeeds, the human anchor, the July locator pins, and the k=0 live seed tuple. All of this ground truth is from 5.97; the current-binary claim rests on the decompile match.
 
 [^finding]: Old OKF finding.
 [^mem-crash]: Early sketch; trust the recovered code over it for details.

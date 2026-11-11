@@ -1,5 +1,15 @@
 # Log
 
+## 2026-11-11
+
+**Session** — Binary unchanged (`99d4e94c…`, same as Steam). Re-ported the lost float32 Voronoi block, re-applied the slot-roll fix and class attribution, and pointed the data validators at the current game.
+- rea works but re-analyzes on first query (~14 min at the 8 GB cap); it doesn't reuse `NMS.gpr` ([ghidra-memory-capped](/playbooks/ghidra-memory-capped.md)).
+- The surviving `terrain_sector_record` was the pre-fix version; it was rewritten from the current decompile (`FUN_1419c2cb0`, identical to 5.97).
+- Gates: 14/14 live mSeeds, human anchor (25.4662, 130.1126), July locator pins exact, k=0 live seeds (2888, 1991, 412). Spacing is 250.0f, hardcoded in `Generate`.
+- Current relocation of seeds, divisions, transform, slot roll, Threefry and `system_seed`: all same ([voronoi-path-unchanged-current-binary](/findings/voronoi-path-unchanged-current-binary.md)).
+- New open question: three fixture planets enumerate at divisions 66.
+- Validators: 9/10 pass; `expert_boundaries` still needs live captures. Lost-fixture gates SKIP explicitly.
+
 ## 2026-11-10
 
 **Update (evening)** — Rebuilt a working predictor in `predictor/`. `galaxy.py` was rebuilt from Codex patch hunks; `portal.py` and the ground-truth extractor were rewritten. Against the current save: system seeds 196/196, attributes 196/196, planet seeds 157/157; ship validator 9/9; web app serves portal-code predictions. `crash_sites.py` was rebuilt from a June 30 snapshot plus a July 4 `git diff` found in the logs. Still missing: the July 2–3 float32 Voronoi sector-transform block (needs re-porting from decompile). Ghidra analysis of the current binary finished in 16 minutes, peaking at 7.3 GB with `-max-cpu 3`.

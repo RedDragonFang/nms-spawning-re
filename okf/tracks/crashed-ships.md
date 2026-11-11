@@ -39,9 +39,11 @@ sources:
 - Ship names recur per class per planet (a small class-keyed pool), not yet modelled.
 - Ruled out as the per-cell selector (don't redo): the terrain acceptance gate and override-list membership. Flora density and the curvature heuristic were also tested.
 
-# Recovered code
+# Code state (2026-11-11)
 
-`crash_sites.py` (approx; tail missing; **predates the slot-roll fix**), `terrain_elevation.py` (complete), validators and scanners. The prediction tools `predict_planet_crash_sites.py` and `predict_planet_portal.py` were **not** recovered. See [recovery-2026-11-10](/project/recovery-2026-11-10.md).
+`predictor/4_seed_engine/crash_sites.py` again has the float32 Voronoi block (transform, seeds, divisions, enumeration, locator), the f32 `×999.0` slot roll, and `live_table_cell_ranges` / `spawn_row_building_class` with `BUILDING_CLASS_NAMES` read from the current binary. `validate_crash_sites.py` runs end to end: 14/14 mSeeds, the human anchor, the July locator pins, and the k=0 live seed tuple. Gates whose live fixtures were lost print SKIP. `terrain_elevation.py` is complete.
+
+Still lost: `tools/predict_planet_crash_sites.py` and `tools/predict_planet_portal.py`, plus fixtures such as `slot_roll_999_fix_labeled_cells_20260708.json`, so the 18/18 labeled-cell gate cannot be re-run. The 5.97 fixture planets enumerate at divisions 412 / 546 / 66; see [voronoi-path-unchanged-current-binary](/findings/voronoi-path-unchanged-current-binary.md).
 
 # Algorithms
 

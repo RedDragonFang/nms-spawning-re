@@ -43,6 +43,21 @@ systemd-run --user --unit=ghidra-nms-analyze --collect \
 
 rea 6.8.0 (installed via Homebrew) drives the same Ghidra. It sets `-Xmx` from `GHIDRA_HEADLESS_MAXMEM` (default 2G) and strips `_JAVA_OPTIONS`. The heap setting does not bound total memory, so the rea MCP server also runs inside a capped scope. To skip re-analysis, point it at the analyzed project with `REA_GHIDRA_PROJECT_PATH=/var/home/admin/nms-re-work/ghidra/NMS.gpr` and `REA_GHIDRA_PROGRAM_NAME=NMS.exe` [^rea-docs].
 
+## What actually happens (tested 2026-11-10)
+
+rea **does not reuse** the pre-analyzed `NMS.gpr`. Its Ghidra provider uses an `ephemeral-source-immutable` import, so it re-imports `NMS.exe` into a temporary project and re-runs default auto-analysis on the first query after `open_binary`:
+
+- First query: about 14 minutes, with the rea scope sitting at about 7.5–8.1 GB against its 8 GB cap (desktop RAM available fell to about 1.9 GB). It completed without an OOM kill.
+- After that, queries return in seconds for the rest of the MCP session: decompile, xrefs, `search_bytes`, callers.
+- **Never cancel a running rea query.** Cancelling discards the temporary database, and the next query re-imports and re-analyzes from scratch (another ~14 minutes).
+- The analysis is lost when the MCP server restarts. Budget the 14 minutes once per session, and batch questions after it.
+
+Cheaper routes for many questions, with no Ghidra at all:
+
+- **`.rdata`/`.data` constants:** use a ~30-line PE section reader (map VA → file offset, then `struct.unpack`). It found the face-basis tables, 113/57, 250.0f, the `BuildingClassEnum` reflection table and π/6 directly.
+- **Instruction-level checks:** `objdump -d -M intel --start-address=… --stop-address=…` on a small window (system binutils). Use it to check FMA versus scalar SSE, `movd` versus `cvttss2si`, and stack-frame offsets.
+- **Locating a function:** find a distinctive constant's address with the PE reader, then `rea xrefs` + `resolve_containing_procedure`, then decompile only that function.
+
 # Other memory rules
 
 - Never read whole `.pak` files, whole memory regions or full decompile dumps into RAM; stream them. The old project OOM'd with exit 137 doing this.
