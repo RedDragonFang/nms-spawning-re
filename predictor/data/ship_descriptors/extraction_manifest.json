@@ -1,0 +1,46 @@
+{
+  "nms_version": "5.97",
+  "pak": "NMSARC.Precache.pak",
+  "files": {
+    "dropship": {
+      "path": "models/common/spacecraft/dropships/dropship_proc.descriptor.mbin",
+      "raw": "models__common__spacecraft__dropships__dropship_proc.descriptor.mbin",
+      "bytes": 51830
+    },
+    "fighter": {
+      "path": "models/common/spacecraft/fighters/fighter_proc.descriptor.mbin",
+      "raw": "models__common__spacecraft__fighters__fighter_proc.descriptor.mbin",
+      "bytes": 11031
+    },
+    "scientific": {
+      "path": "models/common/spacecraft/scientific/scientific_proc.descriptor.mbin",
+      "raw": "models__common__spacecraft__scientific__scientific_proc.descriptor.mbin",
+      "bytes": 54008
+    },
+    "shuttle": {
+      "path": "models/common/spacecraft/shuttle/shuttle_proc.descriptor.mbin",
+      "raw": "models__common__spacecraft__shuttle__shuttle_proc.descriptor.mbin",
+      "bytes": 85185
+    },
+    "sclass": {
+      "path": "models/common/spacecraft/s-class/s-class_proc.descriptor.mbin",
+      "raw": "models__common__spacecraft__s-class__s-class_proc.descriptor.mbin",
+      "bytes": 4413
+    },
+    "bioship": {
+      "path": "models/common/spacecraft/s-class/bioparts/bioship_proc.descriptor.mbin",
+      "raw": "models__common__spacecraft__s-class__bioparts__bioship_proc.descriptor.mbin",
+      "bytes": 11296
+    },
+    "sailship": {
+      "path": "models/common/spacecraft/sailship/sailship_proc.descriptor.mbin",
+      "raw": "models__common__spacecraft__sailship__sailship_proc.descriptor.mbin",
+      "bytes": 7840
+    },
+    "sentinelship": {
+      "path": "models/common/spacecraft/sentinelship/sentinelship_proc.descriptor.mbin",
+      "raw": "models__common__spacecraft__sentinelship__sentinelship_proc.descriptor.mbin",
+      "bytes": 43636
+    }
+  }
+}

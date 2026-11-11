@@ -12,6 +12,7 @@ Writes OUT_DIR/<repo-relative path> plus OUT_DIR/_report.json.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shlex
 import sys
@@ -170,7 +171,7 @@ def output_body(out: str) -> str | None:
     return "\n".join(lines)
 
 
-def heal(text: list[str], parsed) -> bool:
+def heal(text: list[str], parsed, at_eof: bool = False) -> bool:
     """Overwrite the region of `text` matching a later authoritative range read."""
     chunk = [t for _, t in parsed]
     a = parsed[0][0]
@@ -183,6 +184,13 @@ def heal(text: list[str], parsed) -> bool:
         return min(hits, key=lambda i: abs(i - near)) if hits else None
     head = next(((j, i) for j, ln in enumerate(chunk[:15]) if (i := find(ln, a - 1 + j)) is not None), None)
     tail = next(((j, i) for j in range(len(chunk) - 1, max(-1, len(chunk) - 16), -1) if (i := find(chunk[j], a - 1 + j)) is not None), None)
+    if head and at_eof:
+        # The read ran past end-of-file, so everything after its start is known.
+        s0 = head[1] - head[0]
+        if s0 < 0:
+            return False
+        text[s0:] = chunk
+        return True
     if not head or not tail:
         return False
     s0 = head[1] - head[0]
@@ -227,6 +235,9 @@ def main() -> None:
                 else:
                     events.append((c[1], "exec", c[2], (c[3], out), Path(sess).name))
     events.sort(key=lambda e: e[0])
+    cutoff = os.environ.get("RECOVER_UNTIL")  # ISO timestamp; replay only earlier events
+    if cutoff:
+        events = [e for e in events if e[0] < cutoff]
 
     files: dict[str, FileState] = {}
 
@@ -256,10 +267,11 @@ def main() -> None:
             return
         for n, t in parsed:
             s.partial[n] = t
+        hit_eof = b is not None and len(parsed) < (b - a + 1)
         if s.text is not None and parsed:
-            if heal(s.text, parsed):
+            if heal(s.text, parsed, at_eof=hit_eof):
                 s.healed += 1
-        if b is not None and len(parsed) < (b - a + 1):
+        if hit_eof:
             s.eof = (parsed[-1][0] if parsed else a - 1)
         if s.eof is not None and all(i in s.partial for i in range(1, s.eof + 1)):
             full = [s.partial[i] for i in range(1, s.eof + 1)]

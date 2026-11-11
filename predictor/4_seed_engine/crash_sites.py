@@ -1963,9 +1963,7 @@ def region_placement_table(
     cells: list[PlacementTableCell] = []
     for s in range(PLACEMENT_TABLE_SIZE):
         enabled = can_place and s < active
-        if not enabled:
-            probability = 0.0
-        elif s == active - 1 and frac > 0.0:
+        if enabled and s == active - 1 and density < 1.0:
             probability = frac  # boundary slot carries the fractional count
         else:
             probability = GUARANTEED_PROBABILITY
@@ -1977,6 +1975,88 @@ def region_placement_table(
             )
         )
     return cells
+
+
+# Size of the planet-wide table at cGcPlanet+0x32C8 (1000 entries, 10 per
+# region cell -- live-confirmed 2026-07-03, see
+# okf/open_questions/sector_placement_table_filter.md). Only the first
+# REGION_CELL_COUNT (0x3F) cells have a building-definition row; the
+# remaining cells stay at their default `{0, GUARANTEED_PROBABILITY,
+# disabled}` value, matching the live capture.
+PLANET_PLACEMENT_TABLE_CELLS = 100
+PLANET_PLACEMENT_TABLE_SIZE = PLANET_PLACEMENT_TABLE_CELLS * PLACEMENT_TABLE_SIZE
+
+
+def planet_placement_table(
+    building_defs: list[BuildingDefinitionData] | tuple[BuildingDefinitionData, ...],
+    ctx: PlanetPlacementContext,
+    *,
+    used_in_cluster_cells: set[int] | frozenset[int] | None = None,
+) -> list[PlacementTableCell]:
+    """Build the full 1000-entry planet-wide placement table (FUN_1414db6d0).
+
+    Ports the corrected mechanism confirmed live 2026-07-03
+    (`placement_table_live_20260703.json`): ONE planet-wide table, cell `c`
+    occupying slots `c*10 .. c*10+9`; a cell's `building_index` (`bi`) is the
+    running cumulative first-pass-EMIT base -- i.e. the same per-cell count
+    `region_building_count` already computes (override count, plus
+    NumModelsToGenerate when `building_definition_emits` passes, including its
+    scene-code second-pass addition for cells in `SCENE_CODE_CELLS`) -- summed
+    over cells `0..cell-1` in ascending order. Cells failing
+    `building_cell_allowed` are skipped entirely and keep the table's default
+    `{0, GUARANTEED_PROBABILITY, disabled}` cells (they still consume `bi`
+    space of 0, since their `per_cell` count is 0).
+
+    Live-validated exact (`validate_crash_sites.validate_planet_placement_table`)
+    for cells `0..~26` (including the cell-20 selector row) on 6/6 fixture
+    planets, and for the full table + total active-slot count on 4/6 planets
+    (ptype 6/2/1/2, i.e. all but the ptype-4 k=3 planet). Two residuals remain
+    open past that point (recorded in
+    okf/open_questions/sector_placement_table_filter.md rather than fixed
+    here): the `used_in_cluster_cells` mask attributes some emit counts to the
+    wrong cell for ptype != 6 planets starting around cell 27 (cumulative
+    total still comes out right -- e.g. spawn_count 229/223/224 match exactly
+    -- so cells are getting the right COUNT, just some of it credited to a
+    neighbouring cell), and the ptype-4/density-index-5 case additionally
+    drifts in total count (223 predicted vs 209 live).
+    """
+
+    if used_in_cluster_cells is None:
+        captured_cluster_cells = load_cluster_membership()
+        if captured_cluster_cells is not None and ctx.planet_type in SPARSE_REGION_CLUSTER_PLANET_TYPES:
+            used_in_cluster_cells = captured_cluster_cells
+        elif captured_cluster_cells is not None:
+            used_in_cluster_cells = NORMAL_REGION_CLUSTER_CELLS
+    cluster_cells = used_in_cluster_cells or frozenset()
+
+    is_relic = not (ctx.planet_type == 7 or ctx.relic_gate_value != 3)
+    has_water = ctx.water_level > 0.0
+
+    _, per_cell = region_building_count(
+        building_defs, ctx, used_in_cluster_cells=cluster_cells
+    )
+
+    default_cell = PlacementTableCell(
+        building_index=0, probability=GUARANTEED_PROBABILITY, enabled=False
+    )
+    table: list[PlacementTableCell] = [default_cell] * PLANET_PLACEMENT_TABLE_SIZE
+
+    bi = 0
+    for cell in range(REGION_CELL_COUNT):
+        d = building_defs[cell]
+        if building_cell_allowed(
+            d,
+            has_corrupt_sentinels=ctx.has_corrupt_sentinels,
+            is_relic_world=is_relic,
+            is_scrap_world=ctx.is_scrap_world,
+            has_water=has_water,
+        ):
+            cell_table = region_placement_table(d, ctx, building_index=bi)
+            base = cell * PLACEMENT_TABLE_SIZE
+            table[base : base + PLACEMENT_TABLE_SIZE] = cell_table
+        bi += per_cell[cell]
+
+    return table
 
 
 def scan_vehiclecrash_filename_entries(
@@ -2153,4 +2233,183 @@ DEFAULT_PLACED_CRASHED_SHIPS = (
     / "data"
     / "crash_sites"
     / "fixtures"
-    / "planet_attrs_runtime.json"
+    / "placed_crashed_ships_runtime.json"
+)
+
+# Rebuilt 2026-11-10: this constant was lost in log reconstruction (merged into
+# the one above); path taken from load_known_site_roundtrip_fixture's usage.
+DEFAULT_KNOWN_SITE_ROUNDTRIP = (
+    Path(__file__).resolve().parents[1]
+    / "data"
+    / "crash_sites"
+    / "fixtures"
+    / "known_site_roundtrip.json"
+)
+
+
+def load_planet_attrs_fixture(path: Path | str = DEFAULT_PLANET_ATTRS) -> dict | None:
+    """Load the live-captured per-planet cGcPlanet attribute fixture, if present.
+
+    Produced by tools/capture_planet_attrs.py (the documented convergence point):
+    one in-game read of the 6 baseline planets' generation-attribute fields. These
+    are the per-planet inputs region_building_count needs but the offline solar
+    generator port does not yet derive (vtable-dispatched; separate effort). The
+    capture also records each planet's live +0x32b8 array size, so the fixture is
+    self-validating. Returns the parsed dict, or None when no capture exists yet.
+    """
+    import json
+
+    p = Path(path)
+    if not p.exists():
+        return None
+    return json.loads(p.read_text())
+
+
+def load_placed_crashed_ships_fixture(
+    path: Path | str = DEFAULT_PLACED_CRASHED_SHIPS,
+) -> dict | None:
+    """Load the durable placed-crashed-ship scan, if present.
+
+    Produced by tools/scan_crashed_ships.py from placed cGcBuilding objects. This
+    is not a generative terrain sweep; it is an offline, shareable catalog of
+    sites observed/captured for a specific system, including per-crash mSeed and
+    resolved base ship model when available.
+    """
+    import json
+
+    p = Path(path)
+    if not p.exists():
+        return None
+    return json.loads(p.read_text())
+
+
+def load_known_site_roundtrip_fixture(
+    path: Path | str = DEFAULT_KNOWN_SITE_ROUNDTRIP,
+) -> dict | None:
+    """Load curated known-site round-trip cases, if present.
+
+    These fixtures pin captured placed-site rows that can be replayed through
+    `GeneratedBuildingParams` and crash extraction without pretending the native
+    terrain-sector inputs are known. Cases may later include
+    `terrain_selector_inputs`; until then the missing fields are explicit data.
+    """
+    import json
+
+    p = Path(path)
+    if not p.exists():
+        return None
+    return json.loads(p.read_text())
+
+
+def placement_context_from_attrs(record: dict, **call_params) -> "PlanetPlacementContext":
+    """Build a PlanetPlacementContext from one captured planet-attrs record.
+
+    `record` is one element of load_planet_attrs_fixture()["planets"] (the shape
+    tools/capture_planet_attrs.py writes). call_params override the FUN_1414db6d0
+    call-site inputs (generation_mode/density_index/planet_has_no_npcs_override),
+    which are not cGcPlanet fields.
+    """
+
+    return PlanetPlacementContext(
+        planet_type=int(record["planet_type"]),
+        relic_gate_value=int(record["relic_gate"]),
+        water_level=float(record["water_level"]),
+        has_corrupt_sentinels=(int(record["corrupt_race"]) == 3),
+        is_scrap_world=bool(record["scrap_flag"]),
+        generation_mode=int(call_params.get("generation_mode", 0)),
+        density_index=int(call_params.get("density_index", 0)),
+        planet_has_no_npcs_override=bool(
+            call_params.get("planet_has_no_npcs_override", False)
+        ),
+    )
+
+
+def building_content_seed(slot_index: int, planet_base: int) -> int:
+    """cGcBuildingSpawnData+0x68 content seed (FUN_1414dc770 lines 90-94).
+
+    For a VEHICLECRASH building this is the crashed ship's appearance seed.
+
+        h = (index ^ p) * K
+        h = ((h >> 47) ^ h ^ p) * K
+        seed = ((h >> 47) ^ h) * K
+    """
+    p = planet_base & MASK64
+    k = BUILD_MIX_K
+    s = BUILD_MIX_SHIFT
+    h = u64((slot_index ^ p) * k)
+    h = u64(((h >> s) ^ h ^ p) * k)
+    return u64(((h >> s) ^ h) * k)
+
+
+class PlanetBaseValueNotDerivable(NotImplementedError):
+    """Raised because cGcPlanet+0x31a0 is NOT offline-derivable (confirmed final).
+
+    Both writers were re-read from the decompile (2026-06-27, path A):
+      - FUN_141547f90:196-207 draws +0x31a0 as a gen_seed() from a PersonalRNG
+        whose state is seeded by FUN_142b24b40 / FUN_142b2b470 -- both literally
+        call GetTickCount64(). Wall-clock entropy, re-seeded right before the draw.
+      - FUN_141554cd0:+0x85 copies +0x31a0 from a runtime region-prefab row.
+    Neither uses the planet seed, so +0x31a0 (and the cGcBuildingSpawnData+0x68
+    content seed FMix'd from it in FUN_1414dc770) is per-session random.
+
+    This is NOT a blocker for the offline finder: validated crash IDENTITY comes
+    from the per-building region-RNG seed (mpaSeeds / cGcBuilding.mSeed), which IS
+    planet-seed-derived and shareable. The +0x68 def seed "resolves degenerately"
+    and is not the identity source. Do not depend on planet_base. See
+    docs/crash_site_generation.md item 4 and the Track-B handoff.
+    """
+
+
+def planet_base_value(planet_rng: cTkPersonalRNG) -> int:  # pragma: no cover
+    """planet_base (cGcPlanet+0x31a0) is per-session random, not seed-derivable.
+
+    Kept so any caller that still reaches for it fails loudly. The offline finder
+    must use the region-RNG mpaSeeds path instead (see class docstring). Pass a
+    live-captured value only for one-off +0x68 content-seed experiments.
+    """
+    raise PlanetBaseValueNotDerivable(
+        "cGcPlanet+0x31a0 is GetTickCount64-seeded / prefab-copied (not offline "
+        "derivable); use the region-RNG mpaSeeds identity path instead"
+    )
+
+
+def building_instance_seed(rng: cTkPersonalRNG) -> int:
+    """Per-building instance seed: one PersonalRNG step + FMix02 (lines 75-83).
+
+    Advances `rng` in place (the region RNG), exactly as the generator does.
+    """
+    return rng.gen_seed().value
+
+
+def region_count_draws(rng: cTkPersonalRNG) -> tuple[int, int]:
+    """Draw the two per-region counters written at +0x32fc and +0x3300.
+
+    FUN_1414db6d0 draws each as `(rng_u32 * 10000 >> 32) + 1` immediately
+    before building placement setup.
+    """
+    rng._shuffle()
+    first = ((rng.s0 * 10000) >> 32) + 1
+    rng._shuffle()
+    second = ((rng.s0 * 10000) >> 32) + 1
+    return first, second
+
+
+def predict_crashed_ship_seed(planet_base: int, slot_index: int) -> int:
+    """Crashed ship appearance seed for a known crash-site building slot.
+
+    Feed the result to descriptors.select(parse_file(<ship family>), seed) once
+    the crash-site ship family/type is known for the slot.
+    """
+    return building_content_seed(slot_index, planet_base)
+
+
+if __name__ == "__main__":
+    # determinism / sensitivity smoke test
+    base = 0x0123456789ABCDEF
+    seeds = [predict_crashed_ship_seed(base, i) for i in range(4)]
+    for i, s in enumerate(seeds):
+        print(f"slot {i}: content_seed = {s:#018x}")
+    assert predict_crashed_ship_seed(base, 0) == seeds[0], "non-deterministic"
+    r = cTkPersonalRNG(cTkSeed(base))
+    print("instance_seed[0] =", hex(building_instance_seed(r)))
+    print("instance_seed[1] =", hex(building_instance_seed(r)))

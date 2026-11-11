@@ -178,6 +178,21 @@ def main():
     assert [body_radius(i) for i in range(5)] == [
         31744.0, 24576.0, 15360.0, 3072.0, 130048.0,
     ]
+    geometry = generate_body_collision_spheres(
+        0x0123456789ABCDEF,
+        [
+            {"type": 0, "parent": 0},
+            {"type": 3, "parent": 0},
+            {"type": 2, "parent": 2},
+        ],
+        solar_system_size_y=2000000.0,
+        solar_system_max_radius=1000000.0,
+        elevation_min_degrees=-30.0,
+        elevation_max_degrees=30.0,
+    )
+    assert len(geometry["spheres"]) == 3
+    assert geometry["bodies"][1]["position"] is not None
+    resolved = resolve_ship_pool_rng(
         0x0123456789ABCDEF,
         1,
         [],

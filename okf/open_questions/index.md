@@ -2,6 +2,10 @@
 
 ## Now (current binary)
 
+* Re-port the July 2–3 Voronoi block into `predictor/4_seed_engine/crash_sites.py`: float32 sector transform (5.97 `FUN_1418215f0`; pseudocode recovered complete), `planet_voronoi_seeds`, `voronoi_point_divisions`, `enumerate_building_sector_ids`, `building_sector_record_for_cell`, `building_placement_sector_record`, `_floor_to_grid`, `_terrain_face_for_position`; then re-apply the `locate_building_sector_by_seed` hunk and the f32 `×999.0` slot-roll fix.
+* Get a save with discoveries made after the 2026-11-08 update to test whether galaxy generation changed ([update-changed-generation-data](/findings/update-changed-generation-data.md)).
+* Update `validate_building_table` / `validate_ship_appearance` expectations for the current game data, keeping the 5.97 values as history.
+
 * Finish Ghidra analysis of the [target binary](/project/target-binary.md), then re-locate the core functions ([relocate-5-97-functions](/playbooks/relocate-5-97-functions.md)): personal RNG, solar-system generator, Voronoi sector transform, building placement and slot roll.
 * Record the current game version number in [target-binary](/project/target-binary.md).
 * Repair the recovered `crash_sites.py` (missing tail, then re-apply the f32 `×999.0` slot-roll fix) and rewrite `portal.py` ([recovery-2026-11-10](/project/recovery-2026-11-10.md)).

@@ -16,10 +16,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from hgpak import HGPAK
 
-GAME_DIR = Path.home() / "Documents" / "No Man's Sky"
+import os  # noqa: E402
+GAME_DIR = Path(os.environ.get(
+    "NMS_GAME_DIR",
+    Path.home() / ".local/share/Steam/steamapps/common/No Man's Sky",
+))
 PCBANKS = GAME_DIR / "GAMEDATA" / "PCBANKS"
 PRECACHE = PCBANKS / "NMSARC.Precache.pak"
-PROJECT_DIR = Path.home() / "Documents" / "nms-spawn-predictor"
+PROJECT_DIR = Path(__file__).resolve().parents[1]
 RAW_DIR = PROJECT_DIR / "data" / "ship_descriptors" / "raw"
 
 # The eight procedural ship families and their top-level descriptor lists.
