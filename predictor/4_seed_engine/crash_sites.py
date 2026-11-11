@@ -973,6 +973,52 @@ PLANET_GENERATION_SUBSEED_COUNT = 26
 VORONOI_SUBSEED_INDEX = 3
 
 
+# Size class -> radius in 1024-unit steps (current FUN_1416a2bd0; 5.97
+# FUN_14153b950). Two tables, selected by the global byte at 0x1452f0a2c; every
+# live radius so far (98304, 130048, 64512, 15360) fits the "set" table.
+# The size class (planet +0x3b80, 5.97 +0x3aa0) equals the system generator's
+# body type in galaxy.planet_layout: 0 Large, 1 Medium, 2 Small, 3 Moon, 4 Giant.
+PLANET_SIZE_UNITS = {0: 128, 1: 96, 2: 64, 3: 16, 4: 512}
+PLANET_SIZE_UNITS_FLAG_CLEAR = {0: 32, 1: 24, 2: 16, 3: 4, 4: 128}
+PLANET_SIZE_UNITS_DEFAULT = 8
+
+
+def planet_radius_for_size_class(size_class: int, *, flag_set: bool = True) -> float:
+    """Port FUN_141638d00's radius: (2^ceil(log2 n) - max(1, 2^ceil(log2 n) - n)) * 32 * 32.
+
+    That is n*1024, or (n-1)*1024 when n is a power of two.
+    """
+
+    table = PLANET_SIZE_UNITS if flag_set else PLANET_SIZE_UNITS_FLAG_CLEAR
+    n = table.get(int(size_class), PLANET_SIZE_UNITS_DEFAULT)
+    p = int(_f32(2.0 ** math.ceil(math.log2(n))))
+    return float((p - max(1, p - n)) * 32 * 32)
+
+
+def planet_radius_from_address(packed_ua: int) -> float:
+    """Planet radius for the address's planet index (1-based P bits), offline."""
+
+    from galaxy import planet_layout_from_address
+
+    planet = (int(packed_ua) >> 52) & 0xF
+    if planet == 0:
+        raise ValueError("address has no planet index")
+    layout = planet_layout_from_address(int(packed_ua) & ~(0xF << 52))
+    return planet_radius_for_size_class(layout[planet - 1]["type"])
+
+
+def locate_building_sector_by_address(mseed: int, packed_ua: int) -> LatLong | None:
+    """mSeed -> lat/long from a planet address alone (seed + radius derived)."""
+
+    from galaxy import planet_seed
+
+    return locate_building_sector_by_seed(
+        mseed,
+        planet_seed=planet_seed(packed_ua),
+        planet_radius=planet_radius_from_address(packed_ua),
+    )
+
+
 def planet_generation_subseeds(planet_seed: int) -> tuple[int, ...]:
     """The 26 sub-seeds cGcPlanet::Generate draws from the planet seed.
 

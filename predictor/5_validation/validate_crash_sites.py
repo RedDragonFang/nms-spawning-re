@@ -494,6 +494,7 @@ def main():
     validate_known_site_roundtrip()
     validate_crashed_ship_scalars()
     validate_sector_transform_ground_truth()
+    validate_planet_radius_derivation()
     validate_mseed_sector_enumeration()
     validate_planet_seed_anchor()
     validate_content_seed_index0()
@@ -984,25 +985,20 @@ def validate_known_site_roundtrip():
 # ---------------------------------------------------------------------------
 
 FIXTURE_SYSTEM_UA = 0x2700FC164930
-# Planet radii for the 14-mSeed fixture system (5.97). k=0 is live-recorded
-# (98304.0 -> divisions 412, July 2026 known-site fixture). The rest were
-# recovered 2026-11-10 by searching VoronoiPointDivisions candidates until the
-# planet's live mSeeds enumerated (sector ids depend on radius only through
-# divisions; lat/long does not depend on radius at all):
-#   k=1, k=3 -> divisions 546 (radius 130048 = 127*1024 is the only multiple
-#               of 1024 giving it);
-#   k=2, k=4, k=5 -> divisions 66 (only 15360 = 15*1024 gives it at spacing
-#               250). Physically odd for a planet; which (radius, spacing) the
-#               game used there is an open question, but divisions 66 is
-#               pinned by 6/6 exact 64-bit mSeed matches.
-FIXTURE_PLANET_RADII = {
-    0: 98304.0,  # live
-    1: 130048.0,
-    2: 15360.0,
-    3: 130048.0,
-    4: 15360.0,
-    5: 15360.0,
+# Planet radii for the 14-mSeed fixture system (5.97). Since 2026-11-11 they
+# are derived offline (size class == planet_layout body type -> FUN_1416a2bd0
+# table). Ground truth they must match: k=0 98304 (live), and the divisions
+# that the live mSeeds enumerate at (412 / 546 / 66, found by search before
+# the derivation existed). k=2/4/5 are moons (radius 15360).
+FIXTURE_PLANET_RADII_EXPECTED = {
+    0: 98304.0, 1: 130048.0, 2: 15360.0, 3: 130048.0, 4: 15360.0, 5: 15360.0,
 }
+
+
+def _fixture_radius(k):
+    from crash_sites import planet_radius_from_address
+
+    return planet_radius_from_address(FIXTURE_SYSTEM_UA | (k + 1) << 52)
 
 
 def _fixture_planet_seed(k):
@@ -1163,7 +1159,7 @@ def validate_mseed_sector_enumeration():
     for k, wanted in sorted(by_planet.items()):
         planet_seed = _fixture_planet_seed(k)
         _, sector_seed = planet_voronoi_seeds(planet_seed)
-        divisions = voronoi_point_divisions(FIXTURE_PLANET_RADII[k])
+        divisions = voronoi_point_divisions(_fixture_radius(k))
         remaining = set(wanted)
         for _face, _i, _j, _cube, sector_id in enumerate_building_sector_ids(
             voronoi_sector_seed=sector_seed, voronoi_divisions=divisions
@@ -1179,7 +1175,7 @@ def validate_mseed_sector_enumeration():
     ll = locate_building_sector_by_seed(
         0x49D8774AD0A1153D,
         planet_seed=_fixture_planet_seed(3),
-        planet_radius=FIXTURE_PLANET_RADII[3],
+        planet_radius=_fixture_radius(3),
     )
     assert ll is not None
     assert abs(ll.latitude - 25.46) < 0.01 and abs(ll.longitude - 130.11) < 0.01, ll
@@ -1245,6 +1241,35 @@ def validate_building_class_attribution():
     assert spawn_row_building_class(33, counts_b) == (20, "DistressSignal")
     assert spawn_row_building_class(38, counts_a) is None
     print("crash-site spawn-row class attribution (cell ranges, BuildingClassEnum): PASS")
+
+def validate_planet_radius_derivation():
+    """Planet radius from the address: layout body type -> size class -> radius.
+
+    Live anchors: system 0x2700fc164930 k=0 radius 98304 (July fixture) and
+    Umio, system 0x2500fc164930 k=0 seed 0x9aee5f1f64bacf32, radius 64512
+    (read live 2026-07). The other fixture radii are pinned by the divisions
+    their live mSeeds enumerate at.
+    """
+
+    from crash_sites import (
+        planet_radius_for_size_class,
+        planet_radius_from_address,
+        voronoi_point_divisions,
+    )
+    from galaxy import planet_seed
+
+    assert [planet_radius_for_size_class(c) for c in range(5)] == [
+        130048.0, 98304.0, 64512.0, 15360.0, 523264.0,
+    ]
+    for k, radius in FIXTURE_PLANET_RADII_EXPECTED.items():
+        assert _fixture_radius(k) == radius, (k, _fixture_radius(k), radius)
+    assert [voronoi_point_divisions(_fixture_radius(k)) for k in range(6)] == [
+        412.0, 546.0, 66.0, 546.0, 66.0, 66.0,
+    ]
+    umio = 0x2500FC164930 | 1 << 52
+    assert planet_seed(umio) == 0x9AEE5F1F64BACF32
+    assert planet_radius_from_address(umio) == 64512.0
+    print("crash-site planet radius from address (size class table): PASS (2 live radii + 6 divisions pins)")
 
 if __name__ == "__main__":
     main()
