@@ -31,3 +31,6 @@ recovered/**/NMS.exe.c*
 # Decompiler output and third-party headers in the working copy too
 predictor/**/ghidra_exports/
 predictor/**/renms_reference/
+
+# Catalogs regenerated from game paks (extracted game content)
+predictor/data/crash_sites/fixtures/planetbuildingtable_catalog.json
