@@ -1,0 +1,220 @@
+     1| {
+     2|  "pid": 1706478,
+     3|  "note": "live descriptor runs captured at crashed-ship site",
+     4|  "selections": [
+     5|   {
+     6|    "addr": "0x89956400",
+     7|    "n": 5,
+     8|    "ids": [
+     9|     "_HEAD_BIRD",
+    10|     "_HBACC_2",
+    11|     "_WINGS_4",
+    12|     "_BODY_BIRD",
+    13|     "_TAIL_BAT"
+    14|    ],
+    15|    "kind": "selection"
+    16|   },
+    17|   {
+    18|    "addr": "0x8b8f2900",
+    19|    "n": 6,
+    20|    "ids": [
+    21|     "_HEAD_BAT",
+    22|     "_HBAT_0",
+    23|     "_WINGS_2",
+    24|     "_W2ACC_1",
+    25|     "_BODY_BIRD",
+    26|     "_TAIL_BAT"
+    27|    ],
+    28|    "kind": "selection"
+    29|   },
+    30|   {
+    31|    "addr": "0x8b9165e0",
+    32|    "n": 7,
+    33|    "ids": [
+    34|     "_HEAD_BIRD",
+    35|     "_HBACC_1",
+    36|     "_WINGS_2",
+    37|     "_W2ACC_0",
+    38|     "_BODY_BIRD",
+    39|     "_TAIL_THIN",
+    40|     "_TTHINACC_3"
+    41|    ],
+    42|    "kind": "selection"
+    43|   },
+    44|   {
+    45|    "addr": "0x9a09c2c0",
+    46|    "n": 4,
+    47|    "ids": [
+    48|     "_HULL_A",
+    49|     "_WINGS_1",
+    50|     "_HULL_A",
+    51|     "_WINGS_2"
+    52|    ],
+    53|    "kind": "selection"
+    54|   },
+    55|   {
+    56|    "addr": "0x981c8000",
+    57|    "n": 5,
+    58|    "ids": [
+    59|     "_MANTIS_A",
+    60|     "_ARMS_NULL",
+    61|     "_BODY_1XRARE",
+    62|     "_TRUNK_NULL2",
+    63|     "_LEGS_2"
+    64|    ],
+    65|    "kind": "selection"
+    66|   },
+    67|   {
+    68|    "addr": "0x981c9890",
+    69|    "n": 6,
+    70|    "ids": [
+    71|     "_TAIL_THIN",
+    72|     "_COW_FLOATXRARE",
+    73|     "_WINGS_A",
+    74|     "_BODY_COW",
+    75|     "_BCA_COWHUMP",
+    76|     "_EXT_BACKSPINESX"
+    77|    ],
+    78|    "kind": "selection"
+    79|   },
+    80|   {
+    81|    "addr": "0x9a0a35d0",
+    82|    "n": 3,
+    83|    "ids": [
+    84|     "_WINGSR_NONE2",
+    85|     "_WINGSR_NONE3",
+    86|     "_WINGSRIGHT_NONE"
+    87|    ],
+    88|    "kind": "selection"
+    89|   },
+    90|   {
+    91|    "addr": "0x9a0a3680",
+    92|    "n": 4,
+    93|    "ids": [
+    94|     "_WINGSR_A4",
+    95|     "_WINGSR_A5",
+    96|     "_WINGSRIGHT_A5",
+    97|     "_WINGSRIGHT_A6"
+    98|    ],
+    99|    "kind": "selection"
+   100|   },
+   101|   {
+   102|    "addr": "0x9a0a3bc0",
+   103|    "n": 4,
+   104|    "ids": [
+   105|     "_WINGSR_C4",
+   106|     "_WINGSR_C5",
+   107|     "_WINGSRIGHT_C5",
+   108|     "_WINGSRIGHT_C6"
+   109|    ],
+   110|    "kind": "selection"
+   111|   },
+   112|   {
+   113|    "addr": "0x9a0a4000",
+   114|    "n": 4,
+   115|    "ids": [
+   116|     "_WINGSR_E5",
+   117|     "_WINGSR_E6",
+   118|     "_WINGSRIGHT_E6",
+   119|     "_WINGSRIGHT_E7"
+   120|    ],
+   121|    "kind": "selection"
+   122|   },
+   123|   {
+   124|    "addr": "0x9a0a4130",
+   125|    "n": 6,
+   126|    "ids": [
+   127|     "_WRF5_NULL",
+   128|     "_WF4A_NULL",
+   129|     "_WINGSR_F4",
+   130|     "_WINGSR_F5",
+   131|     "_WINGSRIGHT_F5",
+   132|     "_WINGSRIGHT_F6"
+   133|    ],
+   134|    "kind": "selection"
+   135|   },
+   136|   {
+   137|    "addr": "0x9a0a4280",
+   138|    "n": 5,
+   139|    "ids": [
+   140|     "_WINGSR_F4",
+   141|     "_WINGSR_F5",
+   142|     "_WINGSRIGHT_F5",
+   143|     "_WINGSRIGHT_F6",
+   144|     "_WRG5_NULL"
+   145|    ],
+   146|    "kind": "selection"
+   147|   },
+   148|   {
+   149|    "addr": "0x9a0a43b0",
+   150|    "n": 4,
+   151|    "ids": [
+   152|     "_WINGSR_G4",
+   153|     "_WINGSR_G5",
+   154|     "_WINGSRIGHT_G5",
+   155|     "_WINGSRIGHT_G6"
+   156|    ],
+   157|    "kind": "selection"
+   158|   },
+   159|   {
+   160|    "addr": "0x9a0a4a20",
+   161|    "n": 4,
+   162|    "ids": [
+   163|     "_WINGSR_I4",
+   164|     "_WINGSR_I5",
+   165|     "_WINGSRIGHT_I5",
+   166|     "_WINGSRIGHT_I6"
+   167|    ],
+   168|    "kind": "selection"
+   169|   },
+   170|   {
+   171|    "addr": "0x980da2e0",
+   172|    "n": 5,
+   173|    "ids": [
+   174|     "_SNAKE_A",
+   175|     "_SET_B",
+   176|     "_HEAD_SANDWORM",
+   177|     "_BODY_CENTIPEDE",
+   178|     "_TAIL_CENTIPEDE"
+   179|    ],
+   180|    "kind": "selection"
+   181|   },
+   182|   {
+   183|    "addr": "0x981337d0",
+   184|    "n": 3,
+   185|    "ids": [
+   186|     "_BODY_BLOB",
+   187|     "_BOC_ARMTENT",
+   188|     "_BOB_MHAWK"
+   189|    ],
+   190|    "kind": "selection"
+   191|   },
+   192|   {
+   193|    "addr": "0x981c65d0",
+   194|    "n": 4,
+   195|    "ids": [
+   196|     "_HEAD_GRUNT",
+   197|     "_GHACCS_2",
+   198|     "_GH2ACCS_E",
+   199|     "_BODY_GRUNTFLOAT"
+   200|    ],
+   201|    "kind": "selection"
+   202|   },
+   203|   {
+   204|    "addr": "0x981c6ea0",
+   205|    "n": 3,
+   206|    "ids": [
+   207|     "_BODY_EEL",
+   208|     "_ACC_FINS2",
+   209|     "_ACC2_EELEYES"
+   210|    ],
+   211|    "kind": "selection"
+   212|   },
+   213|   {
+   214|    "addr": "0x981c7770",
+   215|    "n": 7,
+   216|    "ids": [
+   217|     "_HEAD_SLOTH",
+   218|     "_HS1EAR_1",
+   219|     "_HSACC1_0",
+   220|     "_BODY_SLOTH",

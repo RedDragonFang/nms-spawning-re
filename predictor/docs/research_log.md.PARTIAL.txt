@@ -1,0 +1,320 @@
+     1| # NMS Spawn Predictor — Research Log
+     2| 
+     3| A phase-by-phase journal. Newest progress appended under each phase heading.
+     4| 
+     5| > This is chronological. Early hypotheses and “pending” notes are retained as
+     6| > research history and are superseded by later confirmed entries. For current
+     7| > usage and capability status, see [Local Usage Guide](local_usage.md).
+     8| 
+     9| ---
+    10| 
+    11| ## Phase 1: Environment Setup
+    12| 
+    13| ### Environment reality check (deviation from brief)
+    14| The brief assumed a standard Fedora system using `sudo dnf install`. Actual host:
+    15| 
+    16| - **OS: Bazzite 44 (Fedora Kinoite, immutable/atomic)** — `RELEASE_TYPE=stable`, kernel `7.0.9-ogc3.2.fc44`.
+    17| - On an atomic distro the base image is read-only; `sudo dnf install` does **not** persist normally (you'd use `rpm-ostree install` + reboot). To avoid rebooting and touching the base OS, toolchains are installed in **userspace via Homebrew** (`/home/linuxbrew/.linuxbrew/bin/brew`), which is already present. `distrobox` is also available as a fallback.
+    18| - Home is `/var/home/admin` (ostree layout). Paths in the brief that use `~` resolve correctly; scripts that hard-code `Path.home()` work because `$HOME=/var/home/admin`.
+    19| 
+    20| ### Pre-installed tools
+    21| Present: `python3` (**3.14.5**), `pip3`, `git`, `unzip`, `curl`, `strings`, `flatpak`, `distrobox`, `brew`, `rpm-ostree`.
+    22| Missing (being installed via brew): `dotnet`, `java`, `node`/`npm`.
+    23| 
+    24| ### Game files verified
+    25| - `Binaries/NMS.exe` — PE32+ x86-64, **82 MB**, 8 sections.
+    26| - `GAMEDATA/PCBANKS/` — **97 `.pak` files** (PSARC archives) + `BankSignatures.bin`.
+    27| - `GAMEDATA/FullLog.txt` present (telemetry/event log, not a build manifest).
+    28| 
+    29| ### NMS version detection
+    30| - Version string **`5.97`** found in NMS.exe.
+    31| - Telemetry `build` field in FullLog.txt: **`170671`**.
+    32| - **Implication:** MBINCompiler must be a release that supports NMS **5.x / 5.97**. The `latest` MBINCompiler release should be used; if a decompile reports a version mismatch, fall back to the release tagged for the matching game version.
+    33| 
+    34| ### Toolchain install
+    35| - `brew install dotnet@8` — running (background).
+    36| - `openjdk@21` (for Ghidra, Phase 3) — pending.
+    37| - `node` (for Phase 6 UI) — deferred until Phase 6.
+    38| 
+    39| ### PAK extraction — outcome
+    40| - **Major deviation:** NMS 5.97 `.pak` files are **HGPAK** (Hello Games custom, zstd block-compressed), **not PSARC**. PSARCTool ships no Linux binaries anyway. Wrote a pure-Python reader: `1_extraction/hgpak.py` (format fully documented in algorithm_notes.md). Verified by full round-trip on `NMSARC.globals.pak` (42 files) and `NMSARC.MetadataEtc.pak` (47,235 files, 565MB stream).
+    41| - Located all spawn-relevant files via cheap manifest scan across all 97 paks:
+    42|   - `NMSARC.globals.pak`: gcsolargenerationglobals, gcaispaceshipglobals, gcspaceshipglobals, gcgameplayglobals, gcgalaxyglobals, gcbuildableshipglobals.
+    43|   - `NMSARC.Precache.pak`: metadata/reality/tables/inventorytable, nms_reality_gcproceduraltechnologytable, metadata/simulation/space/aispaceshipmanager, .../npcs/npcspawntable, .../environment/planetbuildingtable.
+    44| - Extracted 11 raw payloads to `data/mbin_extracted/_raw/`.
+    45| 
+    46| ### Tooling installed (userspace, no base-OS changes)
+    47| - dotnet@8 (8.0.128), openjdk@21 (21.0.11) via brew. MBINCompiler v6.45.0-pre1 (native linux build, runs with `DOTNET_ROOT` set). Built a custom `tools/mbinx` C# helper around `libMBIN.dll` for headerless decompile + reflection.
+    48| 
+    49| _Status: **complete** (extraction works; decompile blocked — see Phase 2)._
+    50| 
+    51| ---
+    52| 
+    53| ## Phase 2: MBIN Analysis
+    54| 
+    55| ### Key obstacle (see docs/BLOCKERS.md → BLOCKER-1)
+    56| HGPAK stores **headerless** MBIN payloads. Supplying the class name to `libMBIN` should decompile them, but **every** target fails at its first `List<>` field — confirmed **struct drift**: no released libMBIN (6.43/6.44/6.45) matches NMS 5.97's struct layouts. The official MBINCompiler fails too (even with a reconstructed header). This is an external blocker (decompiler not updated for this build).
+    57| 
+    58| ### Best-effort recovery (done)
+    59| - `2_mbin_analysis/raw_mine.py` produced `docs/mbin_field_reference.md`:
+    60|   - **libMBIN field schema** (offset/type/name) for the key globals — the *intended* structure, recovered via reflection. Reliable for field identity and pre-first-list scalar offsets.
+    61|   - **Embedded strings** per file (resource IDs, ship-type/effect IDs, table keys, file refs).
+    62|   - **Candidate weight/probability floats** with offsets (pre-drift values are field-mappable; later ones are candidates only).
+    63| - Net result: structure and string enums recovered; exact post-list numeric tables are NOT cleanly decoded. Exotic/class/slot probability extraction therefore deferred to Phase 3 (NMS.exe) + community baselines.
+    64| 
+    65| _Status: **partial** — blocked on clean decompile; best-effort data captured._
+    66| 
+    67| ## Phase 3: Ghidra Analysis
+    68| 
+    69| ### Headless run — solved two infra blockers, completed 2026-06-24
+    70| - **Freeze blocker:** running Ghidra uncapped drove this 15.5 GB box into swap and froze the desktop (kernel evicting plasmashell/compositor). Fix: run inside a memory-capped systemd user unit (`systemd-run --user --unit=ghidra-nms --collect -p MemoryMax=8G -p MemorySwapMax=2G ...`). cgroup v2 `memory` controller is delegated to the user slice. Physical RAM capped at 8 GB ⇒ desktop never evicted; survives Claude session teardown.
+    71| - **OOM blocker:** with `MemorySwapMax=0`, the whole-program decompiler analyzers (native `decompile` workers ~1.5 GB each) hit the 8 GB ceiling and got OOM-killed mid-analysis (always at DecompilerSwitchAnalyzer). Fix: disable `Decompiler Switch Analysis` + `Decompiler Parameter ID` — `analyze_targets.py` does its own targeted decompilation, so they're unneeded. Peak then 7 GB, ~18 min wall.
+    72| - **Jython→PyGhidra:** Ghidra **12.1.2** dropped Jython; `.py` scripts need PyGhidra (CPython+jpype). System Python 3.14 too new for bundled jpype (≤3.13). Set up `brew python@3.13` venv at `tools/pyghidra-venv` (offline-installed pyghidra 3.1.0). Driver: `3_exe_analysis/run_pyghidra_analysis.py` (uses `open_project`/`program_loader`/`analyze`/`ghidra_script`), launched via `3_exe_analysis/run_pyghidra.sh`.
+    73| 
+    74| ### Output (`data/ghidra_exports/`)
+    75| - `constants.json` (137 KB), `targets.json` (139 KB), **3720** decompiled pseudocode files.
+    76| - PRNG cascade located by constants: FMix02 c1/c2 (1656/1667 hits, 1086 funcs), murmur3 fmix c1/c2 (482/1287), splitmix golden (20). `kiRandContext 0x5A75FB99`: 0 hits.
+    77| - **Caveat:** RTTI symbol-name targeting matched ~0 — functions came out as `FUN_xxxxxxxx` (not demangled). All 1086 targets are from constant references, not the NAME_TARGETS list. Earlier assumption that NMS.exe exposes usable RTTI function names did not hold in this run; demangling/name recovery is an open follow-up.
+    78| 
+    79| _Status: **complete** (run succeeded; readable-name recovery is a follow-up)._
+    80| 
+    81| ## Phase 4: Seed Engine Implementation
+    82| 
+    83| ### Bit-level reconciliation against Ghidra pseudocode (2026-06-24)
+    84| Traced the seed cascade through `data/ghidra_exports/pseudocode/` and reconciled against `4_seed_engine/`. Three high-confidence corrections applied to `prng.py` (details + function addresses in docs/ghidra_findings.md → "Phase 4"):
+    85| 1. **Context multiplier** is `0x5A76F899` (=1517746329), not `0x5A75FB99` (transposed-digit doc error; old value has 0 hits). prng.py's decimal was already correct — fixed the hex label.
+    86| 2. **Finaliser shifts are 33/33/33**, not 33/31/31 (clean ref FUN_140dd6e50). Removed the resulting double `^>>33` in `gen_uint64`/`gen_seed`.
+    87| 3. **Int range** uses integer multiply-high `(state32*N)>>32` (Lemire), not float. Switched `gen_int32_range`.
+    88| 
+    89| Located `GenSeed` (FUN_140e11250: writes cTkSeed{value,valid=1}). Recorded the exact observed ShuffleState advance + finaliser-input recombination as the **Phase 5 bit-validation target** — it doesn't match the prior coupled-uint32 guesses, so `shuffle_state` is left flagged TBD rather than guess-rewritten. prng.py + seed_engine.py still run.
+    90| 
+    91| _Status: **partial** — core finaliser/context/range confirmed; exact ShuffleState state-threading + per-generator draw order pending Phase 5 empirical validation._
+    92| 
+    93| ## Phase 5: Validation
+    94| 
+    95| ### Ground-truth pipeline + first results (2026-06-24)
+    96| Built a save-decode toolchain (`5_validation/hg_save.py` lz4 blocks; `deobfuscate.py` via libNOM/MBINCompiler key map; `extract_ground_truth.py`). Decoded the player's save → `data/known_spawns/validation_set.json`: **166 SolarSystem discoveries** (+112 Planet, 49 Animal, 47 Flora, 44 Mineral, 16 Sector), 6 ship seeds+classes, player addresses.
+    97| 
+    98| **CONFIRMED — packed UniverseAddress int layout** (`portal.py::unpack_universe_address`), found by matching the player's PreviousUniverseAddress against the discovery set:
+    99| `X[0:12]s | Z[12:24]s | Y[24:32]s | Reality[32:40] | SSI[40:52] | Planet[52:56]`.
+   100| 
+   101| **CONFIRMED — `DD.VP` semantics:** per-entity procedural seed. SolarSystem `VP=["0x..."]` (the system seed); Planet `VP=["0x...", idx]`; Animal `VP=[5×"0x..."]`; Sector `VP=["0x...",n]`. So `VP[0]` for a system is the address-derived system seed = the exact target for `address_to_system_seed`.
+   102| 
+   103| **Ruled out:** `system_seed = fmix64(bitpack(address))` and `= one-shot GenSeed(bitpack(address))` — 0/166 matches across 5 packings. ⇒ the real VoxelToSeed treats X/Y/Z as 3D voxel coordinates in a spatial hash, not a flat bitpack. **Open:** isolate VoxelToSeed (search 3-int-coord → seed functions, or brute-force 3D-hash structures against the 166 pairs).
+   104| 
+   105| **Other findings:** supercharged "SpecialSlots" are NOT persisted (runtime-gen from seed) ⇒ slot prediction needs game-running or a seed→slot DB to validate empirically. NameGen confirmed `(rng*N)>>32` range form + per-purpose salts (e.g. `+0xe64916` for `NAMEGEN_SPACESTATION`). nmsce.com = attribute-level Firestore DB (validates seed→economy/race/ships, useful once pipeline is bit-correct).
+   106| 
+   107| _Status: **in progress** — packing + VP semantics confirmed; VoxelToSeed reconstruction is the open core._
+   108| 
+   109| ### VoxelToSeed reconstruction attempts (B then A) — 2026-06-24
+   110| **B (empirical, done):** ruled out `seed=fmix64(bitpack(addr))` and `=one-shot GenSeed(bitpack(addr))` (0/166, 5 packings). Same-voxel grouping: 22 voxels hold up to 21 visited systems each, SSI sparse to ~500 ⇒ a voxel holds 100s of systems indexed by SSI. **Finaliser is invertible** (xorshift-33 self-inverse; C1/C2 modular inverses) — inverting VP exposes a pre-image that is **random vs SSI** ⇒ system seed is a genuine multi-round hash, not a simple combine. Harness ready: 166 (decoded addr → VP[0]) pairs, instant pass/fail.
+   111| 
+   112| **A (find the function, partial):** name search = 0 (functions are `FUN_xxx`). NMS.exe has 7856 RTTI type names but **no PDB**, and the seed generators are **non-virtual** ⇒ RTTI re-run won't name them. ReNMS/skyscraper headers give **structs only** (e.g. `StarSystemKeyAttributes`), not bodies. The address→seed hash is **inlined** inside large generator functions (candidates extracting SSI `>>0x28` + fmix: FUN_14137e690/14155fba0/14136f050/140f661d0…, 249–1555 lines). Streaming RNG draw confirmed present (state = uint32 at obj+0xe30; advance `s*K`, lo/hi recombine, fmix).
+   113| 
+   114| **Remaining options:** (1) hand-read a candidate generator to extract the inlined coord→seed hash (laborious but deterministic); (2) re-run Ghidra exporting these large functions fully + their callees to trace the address argument to the hash; (3) accept structural-only engine and validate downstream attributes via nmsce once a candidate hash exists. No quick win identified.
+   115| 
+   116| ### CONFIRMED — exact cTkPersonalRNG advance + GenSeed (2026-06-24)
+   117| Hand-read FUN_14137e690 = **cGcPlayerExperienceDirector::PrepareEncounter** (lambda name in the decompile). Lines 88-98 are the bit-exact stateful cTkPersonalRNG (state = two uint32 at obj+0xe30/+0xe34):
+   118| ```
+   119| w  = s0*K + s1 ; lo = w & 0xffffffff ; w2 = (w>>32) + lo*K
+   120| s0,s1 = w2&0xffffffff, w2>>32                      # new state
+   121| fin   = (s0>>1) ^ ((s0<<32)|lo)                    # finaliser input
+   122| seed  = fin*C1 ; (^>>33)*C2 ; ^>>33                # NO leading ^>>33
+   123| ```
+   124| Ported into `prng.py` (`_step`/`_final`/`gen_seed`) — resolves the long-standing shuffle_state TBD. int/float draw extraction (32-bit source) still estimated.
+   125| 
+   126| **VP still not reproduced:** `gen_seed(reseed(packed_address))` = 0/166. So the per-system RNG is seeded from a *hash* of the address (and/or SSI-indexed iteration), not the raw packed address — the seeding input is set by code not yet read. Engine RNG core is now real; the address→initial-seed step remains the open core.
+   127| 
+   128| ### GenSeed is invertible — cascade peeled two layers (2026-06-24)
+   129| Built `5_validation/seed_invert.py`: GenSeed is invertible (xorshift-33 self-inverse; C1/C2 modular inverses; state recoverable up to ~3-way ambiguity since K<2**32 — true state always among candidates, verified 20000/20000).
+   130| 
+   131| Findings using it on the 166 VPs:
+   132| - Systems within a voxel are **NOT** sequential GenSeed draws from one stream (no step-distance match up to 6000 steps) ⇒ each system is reseeded independently.
+   133| - Peeled VP → **reseed seed H** (the cTkSeed that seeds each system's RNG; ~2.84 candidates/system). H is **NOT** the raw address nor `fmix64(address)` (0/166 for ua / low40 / voxel36 / XYZSSI packings).
+   134| 
+   135| ⇒ Structure is a **multi-level GenSeed cascade**: `address → voxel/galaxy RNG → per-system reseed H → system VP`. Reproducing VP needs the **top of the cascade** — how the voxel/galaxy RNG is seeded from (X,Y,Z,Reality) and how SSI selects the system. That lives in the galaxy-generation code (not yet read); pure inversion can't bridge it because each layer adds candidate ambiguity. **Next:** read the galaxy/voxel generator (functions seeding an mRNG from voxel coords) to get the cascade root, then drive it forward through the confirmed GenSeed to hit the 166-pair oracle.
+   136| 
+   137| ### CASCADE ROOT FOUND + VALIDATED — planet seeds reproduced from address (2026-06-24)
+   138| Hand-read **FUN_1412174f0** (solar-system / planet generator). It decodes the packed address (X<<0x14>>0x14, SSI=(addr>>0x28)&0xfff, etc. — our exact packing), then **seeds a cTkPersonalRNG directly from address+SSI** (lines 111-116):
+   139| ```
+   140| fin = (((SSI<<8|Reality) >> 1) ^ packed_addr) * C1 ; h = (fin ^ fin>>33) * C2
+   141| s0  = ((h>>32)>>1) ^ (h&0xffffffff)   (+1 if 0)
+   142| s1  = rot16(s0base) ^ (h>>32) ^ s0base
+   143| ```
+   144| then draws the planet seeds. Ported to **`4_seed_engine/galaxy.py`** (`system_rng`).
+   145| 
+   146| **VALIDATION: 112/112 planet seeds in the player's save are reproduced** from the galactic address (`5_validation/validate_planets.py`, membership over GenInt prefixes). This confirms end-to-end: UA packing + address→RNG seeding + exact GenSeed.
+   147| 
+   148| Also **fixed `prng.py`**: the base shuffle is ONE multiply (`w=s0*K+s1`, split) = GenInt granularity; GenSeed = TWO shuffles + finaliser. (Previously gen_int used the 2-shuffle advance.)
+   149| 
+   150| **Still open:** (1) exact per-planet draw index — needs a faithful port of FUN_1412174f0's interleaved loop (GenInt type-draw + GenSeed + conditional extra-body insertions); membership is 112/112 but position varies. (2) The **SolarSystem** VP (system seed) comes from the *parent galaxy* generator, still to be located — `gen_seed(reseed(address))`=0/166 but planet generation proves the seeding form, so the system seed is likely one specific draw of a galaxy-level RNG seeded similarly from the voxel.
+   151| 
+   152| ### CONFIRMED — SolarSystem VP hash, 166/166 (2026-06-24)
+   153| The parent system generators **FUN_141227420** (lines 108-112) and
+   154| **FUN_141226b20** (lines 187-191) write the SolarSystem seed directly from the
+   155| packed system address:
+   156| ```
+   157| h = (ua ^ 0x1DDA411120D4608B) * 0x9DDFEA08EB382D69
+   158| h = (h ^ (h >> 47) ^ ua)      * 0x9DDFEA08EB382D69
+   159| vp = (h ^ (h >> 47))          * 0x9DDFEA08EB382D69
+   160| ```
+   161| (all operations uint64; the multiplier is the unsigned form of
+   162| `-0x622015F714C7D297`). Ported as `galaxy.py::system_seed` and validated by
+   163| `5_validation/validate_systems.py`: **166/166** exact matches.
+   164| 
+   165| ### Per-planet loop structure ported (2026-06-24)
+   166| Decompiled missing helper **FUN_141216950** and reconciled the output fields used
+   167| by FUN_1412174f0. For ordinary systems the engine:
+   168| 1. completes a type/moon insertion prepass for `base_count`;
+   169| 2. emits all base `GenSeed`s contiguously in planet-slot order;
+   170| 3. emits `additional_count` (0-2) bodies with interleaved type draws and seeds,
+   171|    including conditional type-3 child insertions.
+   172| 
+   173| This explains the former apparent seed position drift: saved planet `P` is always
+   174| the output record at `P-1`; only appended bodies have extra draws between seeds.
+   175| The state machine is ported as `galaxy.py::planet_layout`. Given the key-attribute
+   176| counts/flags, it reproduces all **112/112** saved seeds at their exact P slots.
+   177| Remaining address-only work: port the SpookyHash-backed key-attribute/count
+   178| generation in FUN_141216440/FUN_141216950 so callers need not supply those fields.
+   179| 
+   180| ### ADDRESS-ONLY SYSTEM + PLANET CASCADE COMPLETE (2026-06-24)
+   181| The apparent SpookyHash state in FUN_141216440 was identified exactly as
+   182| **Random123 Threefry4x64-20**:
+   183| - key = `[packed_address & 0xffffffffff, 0, 0, 0]`
+   184| - counter block = `(SSI-1) // 8`
+   185| - selected uint32 lane = `(SSI-1) % 8` (low/high halves in order)
+   186| - parity key = `0x1BD11BDAA9FC1A22`
+   187| 
+   188| The standard zero-key/zero-counter reference vector matches:
+   189| `09218ebde6c85537 55941f5266d86105 4bd25e16282434dc ee29ec846bd2e40b`.
+   190| 
+   191| Ported the count-relevant FUN_141216950 path as
+   192| `galaxy.py::planet_key_attributes`, including:
+   193| - the SSI `<120` prime-system count path;
+   194| - normal `1..6` base count;
+   195| - the 30% star-type override and its suppression of PrimePlanetCount;
+   196| - PrimePlanetCount/insertion-limit draw;
+   197| - the intervening attribute draws;
+   198| - `GcSolarGenerationGlobals::PercentChanceExtraPrime` handling.
+   199| 
+   200| Added `planet_layout_from_address()` and `planet_seed()`. No count brute force or
+   201| save-derived input is needed. Exact validation:
+   202| - SolarSystem VP: **166/166**
+   203| - Planet VP at the saved one-based P slot: **112/112**
+   204| - Threefry reference vector: **PASS**
+   205| 
+   206| Run all three with `python 5_validation/validate_galaxy.py`.
+   207| 
+   208| ## Phase 6: UI
+   209| 
+   210| ### In-game validation companion plan (2026-06-24)
+   211| The existing Flask/static-page prototype still calls the obsolete structural
+   212| `seed_engine.py` and presents unvalidated ship/crash-site/slot guesses. It should
+   213| be refactored around the now-confirmed galaxy cascade.
+   214| 
+   215| Planned first product: a read-only local browser companion that watches the
+   216| active Proton `save*.hg`, takes stable temporary snapshots, decodes the current
+   217| UniverseAddress and new discovery records, displays the validated system/planet
+   218| layout, and records automatic 166/112-style checks in an append-only SQLite
+   219| database. A runtime DLL/mod bridge is deferred until ship, crash-site, and
+   220| special-slot hooks are needed.
+   221| 
+   222| Detailed milestones, API, safety rules, UI screens, and exit gates:
+   223| `docs/in_game_validation_plan.md`.
+   224| 
+   225| ### First downstream generator port: StarSystemKeyAttributes core (2026-06-24)
+   226| Mapped FUN_141216950's output directly onto the ReNMS struct order and ported:
+   227| trading class, base wealth, conflict, race, star type, guide-star tag, anomaly,
+   228| planet count, PrimePlanetCount, and the intermediate probability rolls.
+   229| Enum names were independently recovered from libMBIN reflection.
+   230| 
+   231| At this stage the runtime arrays that convert base attributes into empty,
+   232| abandoned, or pirate systems were unresolved. They were subsequently extracted
+   233| from NMS 5.97 memory; see “solar globals and ship weights extracted” below.
+   234| Added `galaxy.py::system_key_attributes` plus confidence-labelled
+   235| `4_seed_engine/predictor.py`. The Flask backend and static system explorer now
+   236| use the real generator instead of `seed_engine.py`'s placeholder ship/site logic.
+   237| 
+   238| ### Civilian spaceship pool and model selector ported (2026-06-24)
+   239| Traced the first concrete ship path through three functions:
+   240| 
+   241| - **FUN_1415137f0** builds the system's civilian ship pool. It reads one of the
+   242|   12-float `SpaceshipWeightings` rows, skips class IDs 0 and 5, allocates
+   243|   `max(1, trunc(poolSize * weight / totalWeight + 0.5))` entries per remaining
+   244|   positive class, and consumes one `GenSeed` per entry.
+   245| - **FUN_1415d9c40** consumes one PersonalRNG shuffle for a weighted class draw,
+   246|   filters the loaded model table by that class, then consumes one more shuffle
+   247|   for uniform model selection.
+   248| - **FUN_14151c030** hashes candidate seed + system seed and performs the
+   249|   deterministic class-8 override probability test.
+   250| 
+   251| Ported these table-driven algorithms to `4_seed_engine/ships.py`, with synthetic
+   252| draw-order regressions in `5_validation/validate_ships.py` and expert endpoints
+   253| `/api/ships/pool` and `/api/ships/select`.
+   254| 
+   255| At this stage two inputs remained before this could become an address-only
+   256| visible ship roster:
+   257| 
+   258| 1. `GcSolarGenerationGlobals` runtime values: the 12x weighting rows, pool size,
+   259|    and class-8 override probabilities. Their static `.data` addresses are zero
+   260|    initialized and populated from MBIN at runtime.
+   261| 2. The exact PersonalRNG state at the FUN_1415137f0 pool segment. The function
+   262|    initially seeds its RNG from the system cTkSeed, but several earlier solar
+   263|    generation helpers and draws advance it before pool creation.
+   264| 
+   265| The globals and upstream RNG trace were subsequently recovered below. The model
+   266| record table is still required before this can display named/visual ship models.
+   267| 
+   268| Follow-up inspection confirmed that the 1,248-byte
+   269| `gcsolargenerationglobals.global.mbin` HGPAK entry does not contain obvious
+   270| serialized values for `PercentChanceExtraPrime`, the civilian pool count, or
+   271| the post-list probability fields (including no little-endian integer 90).
+   272| Its bytes are coherent float-heavy asteroid-generation data beginning at file
+   273| offset zero. This explains why applying the current libMBIN root layout directly
+   274| fails: the entry appears to be a partial/list payload or build-specific global
+   275| override rather than a complete fixed-layout root object. Runtime-table recovery
+   276| must therefore come from the executable's default/global initialization path or
+   277| a read-only live dump, not by assigning current schema offsets to this payload.
+   278| 
+   279| ### Ship-pool upstream RNG traced to one collision branch (2026-06-24)
+   280| The feared “port the whole solar generator first” dependency is gone.
+   281| FUN_141516cb0 resets the object RNG from the system cTkSeed immediately before
+   282| the relevant late-space helpers. Direct decompilation of FUN_141519260,
+   283| FUN_1415188f0, FUN_141519610, FUN_14151b090, and FUN_14152d7f0 gives an exact
+   284| pool-boundary trace:
+   285| 
+   286| - 38 fixed shuffles before per-planet locator scatter;
+   287| - per base planet: one inclusive locator-count draw, three draws per attempt,
+   288|   plus a fourth draw for each attempt that survives the spatial collision test;
+   289| - 3 fixed shuffles after locator generation;
+   290| - 41 fixed shuffles total, plus the per-planet dynamic term.
+   291| 
+   292| Added `ships.py::ship_pool_rng_candidates`. Because only the count of surviving
+   293| attempts changes the RNG state—not their ordering—it enumerates a compact set of
+   294| exact pool-start states from system seed, base planet count, and
+   295| `LocatorScatterMinCount/MaxCount`. Added `/api/ships/trace` and regression tests.
+   296| 
+   297| At this stage the sole algorithmic gap before selecting one state was the
+   298| locator collision predicate/geometry in FUN_14151b090, while its count bounds
+   299| and ship weights were runtime-data gaps. Both were subsequently resolved below.
+   300| 
+   301| FUN_141516d10 populates the collision data as `cTkSphere` records made from
+   302| generated body centers and expanded body radii; FUN_14151b090 performs a
+   303| standard sphere-overlap test. The branch is therefore universal and fully
+   304| deterministic. The next code port is the body position/radius portion of
+   305| FUN_141516d10 so the exact candidate can be selected.
+   306| 
+   307| ### Body centers/radii and locator collision ported (2026-06-24)
+   308| Ported the relevant FUN_141516d10 geometry and FUN_140519140 Fibonacci-sphere
+   309| helper to `ships.py::generate_body_collision_spheres`:
+   310| 
+   311| - exact normal/massive body-type radius mapping;
+   312| - seeded non-moon azimuth/elevation/radial placement;
+   313| - split base/additional RNG streams;
+   314| - deterministic moon offsets;
+   315| - 1.5x expanded avoidance spheres.
+   316| 
+   317| Ported FUN_14151b090 locator generation and overlap testing as
+   318| `resolve_ship_pool_rng`. The locator minimum distance is 1.5x the current body
+   319| radius; its maximum is that plus the runtime
+   320| `LocatorScatterMaxDistanceFromPlanet`; locator collision radius is 500.

@@ -25,3 +25,9 @@ __pycache__/
 recovered/**/ghidra_exports/
 recovered/**/renms_reference/
 recovered/**/NMS.exe.c*
+
+# Save-derived data contains Steam ID / player name — never commit
+**/data/known_spawns/
+# Decompiler output and third-party headers in the working copy too
+predictor/**/ghidra_exports/
+predictor/**/renms_reference/

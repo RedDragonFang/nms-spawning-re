@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "game_version": "5.97",
+  "source": {
+    "kind": "read-only runtime memory extraction",
+    "captured_date": "2026-06-24",
+    "executable": "Binaries/NMS.exe",
+    "global_type": "GcSolarGenerationGlobals",
+    "preferred_root_address": "0x144F21E70",
+    "constructor": "FUN_1425942c0",
+    "notes": "Pointers, process IDs, timestamps, and mapping addresses were intentionally removed from this stable fixture."
+  },
+  "values": {
+    "solar_system_size": [8388608.0, 524288.0, 8388608.0],
+    "abandoned_system_probability": [0.0, 0.10000000149011612, 0.10000000149011612, 0.0, 0.3499999940395355],
+    "empty_system_probability": [0.0, 0.4000000059604645, 0.4000000059604645, 0.949999988079071, 0.20000000298023224],
+    "extreme_planet_chance": [0.20000000298023224, 0.20000000298023224, 0.6000000238418579, 0.25, 0.33000001311302185],
+    "pirate_system_probability": [0.25, 0.15000000596046448, 0.15000000596046448, 0.5, 0.05000000074505806],
+    "per_planet_angle_degrees": [60.0, 80.0],
+    "per_planet_elevation_degrees": [-30.0, 30.0],
+    "civilian_trader_spaceships_cache_count": 20,
+    "locator_chance_capital_ships": 5,
+    "locator_chance_pirates": 20,
+    "locator_max_count": 65,
+    "locator_max_distance_from_planet": 40000.0,
+    "locator_min_count": 30,
+    "percent_chance_extra_prime": 33,
+    "pirate_class_override_probability": 0.10000000149011612,
+    "pirate_class_override_probability_pirate_system": 0.8500000238418579,
+    "planet_invalid_asteroid_zone": 10000.0,
+    "solar_system_maximum_radius": 500000.0,
+    "solar_system_maximum_radius_massive": 1000000.0,
+    "massive_solar_systems": true
+  },
+  "spaceship_spawn_frequency_multipliers": [0.5, 2.0, 5.0, 2.0],
+  "spaceship_weighting_rows": [
+    {"alien_race": 0, "alien_race_name": "Traders", "weights": [0.0, 100.0, 50.0, 50.0, 100.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]},
+    {"alien_race": 1, "alien_race_name": "Warriors", "weights": [0.0, 50.0, 100.0, 50.0, 100.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]},
+    {"alien_race": 2, "alien_race_name": "Explorers", "weights": [0.0, 50.0, 50.0, 100.0, 100.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]},
+    {"alien_race": 3, "alien_race_name": "Robots", "weights": [0.0, 100.0, 100.0, 100.0, 100.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]},
+    {"alien_race": 4, "alien_race_name": "Atlas", "weights": [0.0, 100.0, 100.0, 100.0, 100.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]},
+    {"alien_race": 5, "alien_race_name": "Diplomats", "weights": [0.0, 100.0, 100.0, 100.0, 100.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]},
+    {"alien_race": 6, "alien_race_name": "Exotics", "weights": [0.0, 100.0, 100.0, 100.0, 100.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]},
+    {"alien_race": 7, "alien_race_name": "None", "weights": [0.0, 100.0, 100.0, 100.0, 100.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+  ]
+}

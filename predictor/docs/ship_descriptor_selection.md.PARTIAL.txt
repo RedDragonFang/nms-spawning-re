@@ -1,0 +1,280 @@
+     1| # Ship Descriptor Selection — Call Graph (Track A)
+     2| 
+     3| NMS 5.97, telemetry build 170671. Reverse-engineering notes for the
+     4| seed -> visible-parts path. Status: architecture mapped; the per-group option
+     5| roll is the one remaining worker to port.
+     6| 
+     7| ## Confirmed chain
+     8| 
+     9| ```text
+    10| cGcAISpaceshipManager::CacheShips         FUN_1415d8d80   (ship seed source)
+    11|   -> model ID / scene resolver            FUN_1415d99a0   (PORTED, ships.py)
+    12|   -> resource-manager request creation    FUN_1406047e0
+    13|        -> request-struct setup            FUN_140604220   (NOT selection; copies two
+    14|                                                             ~0x80B model records, inits
+    15|                                                             the request object)
+    16| ```
+    17| 
+    18| Model construction runs through the shared **modular customisation / descriptor**
+    19| system (`cGcModularCustomisationSlotItemData`, `TkModelDescriptorList`), which
+    20| ships, characters, and other procedural models all use.
+    21| 
+    22| ## Descriptor metadata layout (recovered)
+    23| 
+    24| Per-type descriptor metadata table base: `*(DAT_146b44dd8 + 0xcf8e8)`
+    25| (`+0xc3ff8` view inside the manager). Stride `0x290` per ship/model type
+    26| (type index 0..0x0A, matching the 12 ship-type ids).
+    27| 
+    28| ```text
+    29| type_meta = table + type*0x290
+    30|   +0x250  pointer to descriptor-group array
+    31|   +0x258 (600)  descriptor-group count
+    32| group stride = 0x128
+    33|   group +0xc0 / +0xc8   group TkID (16 bytes)   e.g. _TRUNK_, _BRANCH_, _LEAF_, _ACC_
+    34|   group +0xa8 / +0xd0 / +0xd8   option containers / selected-item arrays
+    35|   group +0x120 (byte)   per-group flag tested in the FNV pass (selection-present?)
+    36| ```
+    37| 
+    38| ## Functions
+    39| 
+    40| - `FUN_14057e060(mgr, type, groupId*)` — linear scan of the type's group array,
+    41|   returns the `0x128` group record whose TkID matches `groupId`. No RNG.
+    42| - `FUN_14057e0c0(mgr, out, type, groupId*)` — wraps `…060`, copies the group's
+    43|   selected slot-item pointers (`+0xd0`, count `+0xd8`) into a vector.
+    44| - `FUN_141045dd0(model, type, seed*, listCtx, flag)` — assembles the model:
+    45|   for each group, pulls its option TkIDs (via `…060`) into the model's selected
+    46|   vector (`model+0x38b4` count, `model+0x717` data); then runs an **FNV-1a 64**
+    47|   pass (`0xcbf29ce484222325` / `0x100000001b3`) over the chosen 16-byte IDs to
+    48|   derive the model hash. Takes ALL options or just the first per group depending
+    49|   on group flag `+0x34`.
+    50| - `FUN_14020c220` — model-generation/editor driver. Debug-menu-gated
+    51|   (`FUN_142bc0130(&DAT_146b3c3d0, "Active Model Descriptors" | "Generate Using
+    52|   Selected Items" | "Customisation Groups" | "Validation", …)`). Contains the
+    53|   PersonalRNG advance that produces the per-generation seed:
+    54| 
+    55| ```text
+    56| state = FUN_142b24b40(...)            # cTkPersonalRNG state (u32 x2)
+    57| state' = (s0*0x5A76F899 + s1); ...    # PersonalRNG step  (ports: prng.py)
+    58| seed   = FMix64Stafford02(state')     # *0x64DD81482CBD31D7, *-0x1C955A39EC9ED669
+    59| FUN_141045dd0(model, type, &seed, …)  # generate using that seed
+    60| ```
+    61| 
+    62| ## SOLVED — selection algorithm recovered (2026-06-25)
+    63| 
+    64| The selection is the classic `cTkModelResource` `TkModelDescriptorList` seed-walk,
+    65| not the modular-customisation resolution traced above (that only *resolves*
+    66| already-named selections and *loads* all options). Two functions hold it:
+    67| 
+    68| - `FUN_142b1dbb0(descData)` — rarity classifier on the `Name` field at `+0x44`:
+    69|   `xRARE`->1, `xNEVER`->2, `xWEIRD`->3, else 0.
+    70| - `FUN_142b20c10(ctx, list, groupIdx, filter, rng*, excludeList)` — pick one
+    71|   option from a group.
+    72| - `FUN_142b1d130(ctx, list, seed*, filter, excludeList)` — recursive tree walk.
+    73| 
+    74| Runtime `TkResourceDescriptorData` record = **0xC8 (200) bytes**, matching the
+    75| MBIN schema (Id 0x20, Children 0x10, ReferencePaths 0x10, Chance 0x4,
+    76| Name 0x80). The `Chance` float is **not** read by the selector — weighting is by
+    77| rarity class only.
+    78| 
+    79| ### Per-group pick — `FUN_142b20c10`
+    80| 
+    81| ```text
+    82| total = 0
+    83| for opt in group.options:
+    84|     if excluded(opt, excludeList): continue          # param_6 name-substring exclusion
+    85|     w = {NORMAL:20, xRARE:1, xWEIRD:20, xNEVER:0}[rarity(opt)]
+    86|     total += w
+    87| if total == 0: return none
+    88| # forced-match override: options whose Name contains `filter` (param_4)
+    89| forced = [opt for opt in group.options if filter in opt.Name and not excluded]
+    90| if   len(forced) == 1: return forced[0]
+    91| elif len(forced) >= 2: return forced[(rng_u32() * len(forced)) >> 32]
+    92| else:                                                  # weighted random
+    93|     roll = (rng_u32() * total) >> 32                   # Lemire uniform int in [0,total)
+    94|     acc = 0
+    95|     for opt in group.options (skipping excluded):
+    96|         w = weight(opt)
+    97|         if acc <= roll < acc + w: return opt
+    98|         acc += w
+    99| ```
+   100| 
+   101| `rng_u32()` = one PersonalRNG step `s64 = s0*0x5A76F899 + s1; s0,s1 = lo,hi`,
+   102| value = low 32 bits (no FMix here — FMix is only used when *deriving child seeds*).
+   103| 
+   104| ### Recursive walk — `FUN_142b1d130`
+   105| 
+   106| ```text
+   107| walk(list, seed, filter, exclude):
+   108|     rng = init_state(seed)            # seed-hash: if seed present,
+   109|                                       #   hi = rotl16(s0) ^ (s>>32) ^ s0 ; lo = s0 + (s0==0)
+   110|     for g in 0 .. list.group_count:   # groups in array order
+   111|         opt = FUN_142b20c10(list, g, filter, rng, exclude)
+   112|         if opt == none: continue
+   113|         record(opt.Id)               # FUN_140233e40 copies the 0x20-byte TkID to output
+   114|         for child in opt.Children:   # opt[5]=count, opt[4]=array
+   115|             child_seed = FMix64Stafford02(rng_step(rng))   # fresh derived seed each child
+   116|             walk(child, child_seed, filter, exclude)
+   117|         for ref in opt.ReferencePaths:                     # opt[7]=count, opt[6]=array
+   118|             ref_seed = FMix64Stafford02(rng_step(rng))
+   119|             walk(load(ref.path), ref_seed, &DAT_14327bcd0, …)   # default filter
+   120| ```
+   121| 
+   122| FMix step = `(((s&0xffffffff)>>1 ^ (s<<32|lo)) * 0x64DD81482CBD31D7)` then
+   123| `* -0x1C955A39EC9ED669` Stafford02 finalize — already ported in `prng.py`.
+   124| 
+   125| ### Answers to handoff Track A task 2
+   126| 
+   127| 1. Seed is transformed: PersonalRNG, one `rng_step` per pick; child/ref groups
+   128|    get a fresh FMix02-derived sub-seed.
+   129| 2. Group iteration order = descriptor-list array order; depth-first recursion
+   130|    into Children then ReferencePaths of the chosen option.
+   131| 3. Selection is **rarity-weighted** (NORMAL/WEIRD=20, RARE=1, NEVER=0), uniform
+   132|    among forced matches.
+   133| 4. `xRARE`/`xWEIRD`/`xNEVER` handled via the weights; `_NULL`-named options are
+   134|    ordinary options meaning "no part." `filter` (param_4) forces a named subtree
+   135|    (e.g. `_PLAYER_`); `exclude` (param_6) suppresses options by name substring.
+   136| 5. No separate secondary seed — one advancing PersonalRNG stream, sub-seeds
+   137|    derived by FMix02.
+   138| 
+   139| ### Baked descriptor body format (recovered 2026-06-25)
+   140| 
+   141| The Precache descriptor body is header-less and flattened. Little-endian,
+   142| offsets relative to the field that holds them:
+   143| 
+   144| ```text
+   145| MBIN list field (16 B):   i64 rel_offset | i32 count | u32 marker(0xAAAAAA01)
+   146|                           data at field_pos + rel_offset
+   147| 
+   148| TkResourceDescriptorList "group" (0x20 B):
+   149|   +0x00 Descriptors list -> TkResourceDescriptorData[count] (0xC8 each)
+   150|   +0x10 TypeId (NMSString 0x10)   _TRUNK_ _BRANCH_ _LEAF_ _ACC_
+   151| 
+   152| TkResourceDescriptorData "option" (0xC8 B):
+   153|   +0x00 Id (NMSString 0x20)
+   154|   +0x20 Children list  -> node wrappers (0x20 each)
+   155|   +0x30 ReferencePaths -> NMSString 0x10 (empty for ship procs)
+   156|   +0x40 Chance (float, unused by selection)
+   157|   +0x44 Name (NMSString 0x80)
+   158| 
+   159| node wrapper (0x20 B; what a Children entry points at):
+   160|   +0x00 secondary list + float, marker 0xEEEEEE01   (ignored)
+   161|   +0x10 list -> the child TkResourceDescriptorList group(s)
+   162| ```
+   163| 
+   164| Implemented in `4_seed_engine/descriptors.py` (`parse_file`, `select`). Parsed
+   165| trees emitted to `data/ship_descriptors/nms_5_97_<family>.json` for the five
+   166| standard part-descriptor families:
+   167| 
+   168| ```text
+   169| fighter 47 opts | dropship 147 | scientific 60 | shuttle 56 | s-class 8
+   170| ```
+   171| 
+   172| The living (bioship), solar (sailship) and sentinel (sentinelship) families carry
+   173| no descriptor-ID groups (parameter/geometry driven) and parse to empty trees.
+   174| Ship procs contain no ReferencePaths — each is self-contained.
+   175| 
+   176| `select(forest, seed)` ports `walk`+`weighted_pick` on `prng.py`. Verified
+   177| **deterministic** and **seed-sensitive**, e.g. fighter primary `_TRUNK_` root:
+   178| 
+   179| ```text
+   180| 0xf1766bcdcf6d73fe -> _TRUNK_D _ACC_D4    _BRANCH_D9 _LEAF_D9B
+   181| 0x000000000000042f -> _TRUNK_D _ACC_DNONE _BRANCH_D6 _LEAF_D6B
+   182| ```
+   183| 
+   184| ### Remaining before claiming verified appearance
+   185| 
+   186| - **Top-level entry**: the file's root `TkModelDescriptorList.List` is not cleanly
+   187|   located at 0x00; `find_roots()` infers roots by reference analysis and yields a
+   188|   primary `_TRUNK_` plus stray `_LEAF_` groups (likely LOD/variant duplicates).
+   189|   Pin the true root ordering.
+   190| - **Seed init from CacheShips**: confirm the ship appearance seed (e.g. the
+   191|   nmseeds.club 64-bit value) is passed directly as the walk seed, or transformed
+   192|   first. The walk's seed-scramble init is ported from FUN_142b1d130.
+   193| - **ID -> visible part mapping**: map `_BRANCH_*`/`_LEAF_*`/`_ACC_*` ids to
+   194|   recognizable parts (wing/wingtip/accessory) to compare against the
+   195|   `data/ship_descriptors/fixtures/` nmseeds.club seed+screenshot pairs.
+   196| 
+   197| ### Seed init + root resolution (2026-06-25, follow-up)
+   198| 
+   199| Walk entry recovered via xref (tools: 3_exe_analysis/xrefs.py):
+   200| 
+   201| ```text
+   202| FUN_142b1d570(ctx, name, seed, filter, ctx2):
+   203|     list = FUN_142b1dda0(name)          # resolve descriptor list by name
+   204|     if list: FUN_142b1d130(ctx, list, seed, filter, FUN_142b1e680(name, ctx2))
+   205| ```
+   206| 
+   207| (2) RESOLVED — the **appearance seed is passed straight through as the walk
+   208| seed (param_3)**; the only transform is the scramble-init inside FUN_142b1d130
+   209| already ported in `descriptors.select()`. There is no CacheShips-side
+   210| re-derivation: the ship's stored cTkSeed value (= the nmseeds.club 64-bit value)
+   211| is the walk seed. (Provenance that a ship's stored seed equals the nmseeds value
+   212| is by definition — those are the appearance seeds players enter.)
+   213| 
+   214| (1) PARTIAL — fighter_proc carries multiple body variants as distinct top-level
+   215| `_TRUNK_` groups: `_TRUNK_D` @0x770, `_TRUNK_F` @0x1ba0, and a `C`-series whose
+   216| trunk/branch sit in the unframed file-head (0x00–0x88; the leading
+   217| `_BRANCH_C9xRARE` and orphaned `_LEAF_C*` groups belong to it). The runtime
+   218| top-level list returned by FUN_142b1dda0 selects among these; `find_roots()`
+   219| surfaces the D/F trunks and the stray C leaves but does not yet frame the C
+   220| trunk or the ordering. This affects which body variant is picked first; the
+   221| per-group pick / rarity weights / recursion are unaffected. Full appearance
+   222| validation also needs a descriptor-id -> visible-part mapping (render the part
+   223| scenes or a community reference), which is the remaining gate before claiming a
+   224| seed matches a specific nmseeds.club screenshot.
+   225| 
+   226| ### Ship-instance seed offset recovered (Ghidra, 2026-06-25)
+   227| 
+   228| Ship appearance generation: `cGcAISpaceshipManager::CacheHangar(cTkModelResource&,
+   229| cGcPlanetColourData const&, cTkSeed const&)` = FUN_1415d8b20. The seed is the 3rd
+   230| arg and is passed straight to the descriptor-walk bridge FUN_142b1ce00.
+   231| 
+   232| Caller FUN_1415db680 caches a **ship instance** (param_2 = cGcSpaceshipComponent):
+   233| 
+   234| ```text
+   235| ship_component + 0x2b0   cTkSeed.value (u64)    <- the appearance seed
+   236| ship_component + 0x2b8   cTkSeed.valid (u32)    (0 => use null seed)
+   237| ship_component + 0x368   cTkModelResource (inline) -> resolved descriptor selection
+   238| ```
+   239| 
+   240| (lines 43-54: `local_3818=*(param_2+0x2b0); uStack_3810=*(param_2+0x2b8); ...;
+   241| FUN_1415d8b20(_, param_2+0x368, _, &local_3818)`.)
+   242| 
+   243| So **seed and selection live in the same object at fixed offsets** — no pointer
+   244| chase needed. The player ship's seed is also reachable at
+   245| `*(*(0x146B44DD8)+0x7008b0)+0x21a0` (FUN_1415d2910 line 153). NPC procedural ships
+   246| (fighter/hauler/explorer/shuttle at stations/trading posts) are cached the same
+   247| way with civilian-pool seeds the predictor already produces.
+   248| 
+   249| ### Live validation recipe (next session)
+   250| 
+   251| 1. Be near rendered procedural ships (a crashed fighter/hauler, or NPC ships at a
+   252|    station/trading post — NOT sentinel/s-class, which are parameter-driven).
+   253| 2. Scan for cGcSpaceshipComponent objects: read `+0x2b0` seed and `+0x368` model
+   254|    resource (-> its selection). `tools/scan_runtime_descriptors.py` already finds
+   255|    the selections; pair each with the seed at the owning component's `+0x2b0`.
+   256| 3. Run `descriptors.select(parse_file(<family>), seed)` and compare to the live
+   257|    selection. That closes seed -> parts end to end.
+   258| 
+   259| ### Scene-node visible module candidates (2026-06-25)
+   260| 
+   261| The later live scans showed that a full ship has a second visible-module layer
+   262| whose IDs are not present in any `*.descriptor.mbin`: cockpit/canopy/accessory,
+   263| wing/subwing/thruster/engine, and container/cargo selections. Those IDs are
+   264| recoverable from `*.SCENE.MBIN` module paths in `NMSARC.EntitySceneMBIN.pak`.
+   265| 
+   266| Added:
+   267| 
+   268| ```text
+   269| 1_extraction/extract_ship_scenes.py --modules
+   270| 4_seed_engine/scene_descriptors.py
+   271| data/ship_descriptors/nms_5_97_scene_modules.json
+   272| 4_seed_engine/ship_scene_catalog.py
+   273| data/ship_descriptors/nms_5_97_ship_scene_catalog.json
+   274| ```
+   275| 
+   276| `--modules` extracts 246 targeted spacecraft scene MBINs, not the whole scene
+   277| pak. `scene_descriptors.py` mines path-derived module IDs, e.g.
+   278| `COCKPITA` -> `_COCKPIT_A`, `CANOPYB` -> `_CANOPY_B`,
+   279| `CONTAINERC` -> `_CONTAINER_C`, `SUBWINGS_B/...` -> `_SUBWINGS_B`.
+   280| 

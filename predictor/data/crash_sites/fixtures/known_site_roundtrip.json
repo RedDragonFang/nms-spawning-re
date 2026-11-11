@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "nms_build": "170671 (5.97)",
+  "source": "curated known-site round-trip cases from placed_crashed_ship_target_25_46_130_11.json",
+  "system_ua_hex": "0x00002700fc164930",
+  "status": "partial: captured placed-site catalog round-trip; native terrain sample/window inputs absent",
+  "native_terrain_fields_required_for_selector_roundtrip": [
+    "voxel_generator_seed",
+    "planet_radius",
+    "terrain_sample_position",
+    "placement_table"
+  ],
+  "cases": [
+    {
+      "case_id": "placed-distress-k0-fighter-0x2acd2922bfa6b9dc",
+      "source_record": "data/crash_sites/fixtures/placed_crashed_ship_target_25_46_130_11.json records[1]",
+      "planet_k": 0,
+      "fixture_sector_id": "0x0000000000000001",
+      "fixture_building_index": 0,
+      "captured_site": {
+        "scene": "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+        "seed": 3084166549039659484,
+        "seed_hex": "0x2acd2922bfa6b9dc",
+        "world_position": [
+          182530.109375,
+          21959.533203,
+          -208069.0625
+        ],
+        "lat_long": [
+          4.536222,
+          138.740905
+        ],
+        "position_source": "matrix-signature"
+      },
+      "expected": {
+        "crash_type": "DISTRESSSIGNAL",
+        "building_type": "BASE",
+        "ship_model": "FIGHTER",
+        "ship_class": 2
+      },
+      "terrain_selector_inputs": null,
+      "missing_native_terrain_fields": [
+        "voxel_generator_seed",
+        "planet_radius",
+        "terrain_sample_position",
+        "placement_table"
+      ]
+    },
+    {
+      "case_id": "live-target-k3-distress-fighter-0x49d8774ad0a1153d",
+      "source_record": "data/crash_sites/fixtures/live_scan_20260629_223435_target_k3_distress.json records[7]",
+      "planet_k": 3,
+      "fixture_sector_id": "0x0000000000000002",
+      "fixture_building_index": 0,
+      "captured_site": {
+        "scene": "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+        "seed": 5321134122949743933,
+        "seed_hex": "0x49d8774ad0a1153d",
+        "world_position": [
+          1447254.125,
+          -37556.53125,
+          -46552.429688
+        ],
+        "lat_long": [
+          -1.485735,
+          91.842343
+        ],
+        "target_delta_degrees": 0.004866,
+        "position_source": "matrix-signature",
+        "terrain": {
+          "mp_region": "0x1429d2b8b",
+          "voxel_generator_seed": 5515581747158267940,
+          "voxel_generator_seed_hex": "0x4c8b486050ff3824",
+          "voxel_seed_valid_byte": 36,
+          "voxel_seed_valid_u32": 55060516,
+          "terrain_salt": 1994170175,
+          "terrain_salt_hex": "0x76dc9f3f"
+        }
+      },
+      "expected": {
+        "crash_type": "DISTRESSSIGNAL",
+        "building_type": "BASE",
+        "ship_model": "FIGHTER",
+        "ship_class": 2
+      },
+      "terrain_selector_inputs": {
+        "voxel_generator_seed": "0x4c8b486050ff3824",
+        "terrain_salt": "0x76dc9f3f"
+      },
+      "missing_native_terrain_fields": [
+        "planet_radius",
+        "terrain_sample_position",
+        "placement_table"
+      ]
+    }
+  ]
+}

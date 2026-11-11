@@ -1,0 +1,57 @@
+   330| seed  = rng.GenSeed()  # once per emitted pool entry
+   331| ```
+   332| 
+   333| Class 6 bypasses the special class override. Other classes may become class 8
+   334| through the deterministic seed/system hash and a runtime probability.
+   335| 
+   336| ### FUN_1415d9c40 — ambient model selection
+   337| 
+   338| For ordinary civilian selection (`param_2 < 2 && param_3 == 0`):
+   339| 
+   340| 1. sum the active 12-float weighting row;
+   341| 2. consume one base shuffle and map its uint32 fraction into that total;
+   342| 3. select a class by ordered weighted subtraction using `<=` boundaries;
+   343| 4. filter the loaded model array to records whose class field matches;
+   344| 5. consume one more base shuffle and select uniformly by multiply-high.
+   345| 
+   346| ### FUN_14151c030 — class-8 override
+   347| 
+   348| The gate hashes `candidateSeed ^ systemSeed` with the three-multiply
+   349| `0x9DDFEA08EB382D69` sequence, reseeds a PersonalRNG-shaped state from the
+   350| result, and compares its first uint32 fraction against one of two runtime
+   351| probabilities. The class-4 probability is selected only when the relevant
+   352| system flag is enabled.
+   353| 
+   354| Port: `4_seed_engine/ships.py`. Regression:
+   355| `5_validation/validate_ships.py`.
+   356| 
+   357| ### FUN_1415d99a0 — ship seed/class to model resource
+   358| 
+   359| `cGcAISpaceshipManager::CacheShips` calls this resolver for every generated
+   360| 0x40-byte preload record. Its manager-data pointer contains six model-ID vectors
+   361| at offsets `0x00..0x50` and the master model vector at `+0x60`.
+   362| 
+   363| The resolver uses the preload seed at `record+0x20` to Fisher-Yates shuffle the
+   364| selected type list. Each 32-byte ID is looked up in the sorted 0x40-byte model
+   365| vector. It returns the first record satisfying:
+   366| 
+   367| ```text
+   368| model.role      == preload.role
+   369| model.shipClass == preload.shipClass
+   370| role != 6 || model.frigateClass == preload.frigateClass
+   371| ```
+   372| 
+   373| `cGcAISpaceshipModelData` runtime layout:
+   374| 
+   375| ```text
+   376| 0x00  char[32] model ID
+   377| 0x20  char*    scene resource
+   378| 0x30  int      eAIShipRole
+   379| 0x34  int      eShipClass
+   380| 0x38  int      eFrigateClass
+   381| 0x40  stride
+   382| ```
+   383| 
+   384| NMS 5.97 contains 30 records. The extracted type lists and resources are stored
+   385| in `data/game_globals/nms_5_97_ship_models.json`; the port is
+   386| `ships.py::resolve_ai_ship_model`.
