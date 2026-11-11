@@ -43,7 +43,17 @@ systemd-run --user --unit=ghidra-nms-analyze --collect \
 
 rea 6.8.0 (installed via Homebrew) drives the same Ghidra. It sets `-Xmx` from `GHIDRA_HEADLESS_MAXMEM` (default 2G) and strips `_JAVA_OPTIONS`. The heap setting does not bound total memory, so the rea MCP server also runs inside a capped scope. To skip re-analysis, point it at the analyzed project with `REA_GHIDRA_PROJECT_PATH=/var/home/admin/nms-re-work/ghidra/NMS.gpr` and `REA_GHIDRA_PROGRAM_NAME=NMS.exe` [^rea-docs].
 
-## What actually happens (tested 2026-11-10)
+## Project reuse: fixed 2026-11-11
+
+The Homebrew `rea-agents` build (labelled 6.8.0) **has no existing-project support** and silently imported fresh. The source checkout `~/.local/share/rea/rea-9bea563` (same version label, newer build) does. The MCP registration in `~/.claude.json` now runs `~/.local/share/rea/rea-9bea563/scripts/rea.mjs`, with `REA_GHIDRA_PROJECT_PATH`/`REA_GHIDRA_PROGRAM_NAME` set and `TMPDIR=/var/home/admin/nms-re-work/rea-tmp` (backup: `~/.claude.json.bak-2026-11-11`).
+
+- Result: `import_mode: existing-project-private-copy-v1`; a decompile in under 45 s instead of about 14 minutes.
+- rea copies the 1 GB `NMS.rep` on each start. `TMPDIR` keeps that copy on disk; the default `/tmp` is tmpfs, i.e. RAM.
+- Batch decompiles without MCP: `/var/home/admin/nms-re-work/decomp/dump.sh <addr>...` in a capped `systemd-run` unit (see the 2026-11-11 log). Output `.c` files stay in `work/decomp/`, which is not committed.
+- Compare builds with `tools/decomp_diff.py` (address- and temp-normalized text diff) and `tools/decomp_consts.py` (ordered constant skeleton).
+- If the Homebrew package is upgraded, re-check before switching back: `grep -rl REA_GHIDRA_PROJECT_PATH <pkg>/dist`.
+
+## What happened before the fix (2026-11-10)
 
 rea **does not reuse** the pre-analyzed `NMS.gpr`. Its Ghidra provider uses an `ephemeral-source-immutable` import, so it re-imports `NMS.exe` into a temporary project and re-runs default auto-analysis on the first query after `open_binary`:
 

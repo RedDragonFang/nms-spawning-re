@@ -50,13 +50,29 @@ Every `cGcPlanet` building field moved by **+0xE0**: Spacing `0x32f4`→`0x33d4`
 
 Not compared yet: the 9 KB key-attribute function (5.97 `FUN_141216950`, current `FUN_1413546f0`).
 
+# Planet radius (2026-11-11)
+
+`FUN_141638d00` computes `radius = n*1024`, or `(n-1)*1024` when `n` is a power of two, where `n = FUN_1416a2bd0(size class at +0x3b80)`. With the global flag byte `0x1452f0a2c` set, the table is 0→128, 1→96, 2→64, 3→16, 4→512; with it clear, 0→32, 1→24, 2→16, 3→4, 4→128; anything else gives 8. The size class equals `galaxy.planet_layout`'s body type (0 Large, 1 Medium, 2 Small, 3 Moon, 4 Giant presumed).
+
+- Live anchors: fixture k=0 (type 1) = 98304, and Umio (system `0x2500fc164930` k=0, type 2) = 64512.
+- Enumeration-pinned: k=1 and k=3 (type 0) → divisions 546; k=2, k=4 and k=5 (type 3, moons) → divisions 66 at radius 15360. **The divisions-66 mystery was moons.**
+- The same flag byte gates a moon branch in the planet generator, so it's probably the "moons enabled" or new-size-scale switch. It must be set in the live game, since all observed radii fit the set table.
+
+`crash_sites.planet_radius_from_address` ports this; `validate_planet_radius_derivation` gates it.
+
+# Planet generator comparison (2026-11-11)
+
+5.97 `FUN_1412174f0` vs current `FUN_141355290`: the ordered constant skeleton is 93% identical. The differences are codegen, e.g. the GenSeed finalizer `x>>33 ^ x` is now emitted as a 32-bit `hi>>1 ^ lo`. The output struct moved (5.97 `+0x180..0x1a4` → current `+0x680..0x6a8`). Likely unchanged; it needs a post-update save to verify behaviour. The 5.97 key-attribute function (`FUN_141216950`) was never exported, so it can't be compared.
+
 # Surprises recorded
 
-- **Divisions 66 on three fixture planets.** k=0 enumerates at divisions 412 (radius 98304), and k=1 and k=3 at 546 (radius 130048). k=2, k=4 and k=5 match only at **66**, which at spacing 250 means radius 15360. All six of those mSeeds match exactly, so 66 is correct, but the radius looks physically wrong. Either these planet types (3 and 6) use a different radius source, or Spacing is overwritten later. This is an open question.
+- **Divisions 66 on three fixture planets.** k=2, k=4 and k=5 match only at divisions 66 (radius 15360). Resolved the same day: they are moons (see Planet radius above).
 - **Cell 31 vs enum.** A July note put the underwater distress scene at cell 31. The current enum has 31 = `WaterAbandoned` and 32 = `WaterDistressSignal`. Either the 5.97 enum was shifted by one before 31, or the note was wrong.
 - The recovered `terrain_sector_record` was the **pre-fix** double-precision version, despite a docstring claiming f32. Its old self-regression pins (`0xDF24E1300BBC4500` and others) were artifacts and were re-pinned.
 
 # Negative results (don't redo)
+
+- **Offline building-definition rows (63 × `GcBuildingDefinitionData`)**: not found in the extracted `planetbuildingtable.mbin` (104,040 B). It contains no −9999.0 (the 5.97 runtime MinHeight default), no fixed-stride −1 runs, and from `0x11950` on it holds LUSH biome metadata. So the extractor's body window spills into neighbouring Precache content, or the rows live elsewhere. Without these rows (and the lost runtime capture), `planet_placement_table` can't be built, so the predict tools can't be gated offline. The binary does load `METADATA/SIMULATION/ENVIRONMENT/PLANETBUILDINGTABLE.MBIN` as `GcBuildingDefinitionTable` (BuildingFiles, BuildingPlacement, ClusterLayouts). Time spent: about 25 minutes.
 
 - Divisions search, first pass: 80 candidates nearest 412 (divisions 242–580, radius about 57k–138k) found nothing for k=2/4/5. The second pass covered radius `1024*n`, n = 4..260; the only hit was divisions 66.
 - `search_bytes` through rea for the face tables found nothing (the tables are in `.data`); a direct file scan found them.

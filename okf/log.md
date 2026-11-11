@@ -2,6 +2,12 @@
 
 ## 2026-11-11
 
+**Update (later)**
+- rea project reuse fixed. The Homebrew build lacked it, so the MCP registration now points at the source-checkout build: a decompile takes under 45 s instead of about 14 minutes.
+- Planet radius ported (size-class table, ×1024); the divisions-66 planets are moons. 14/14 now runs from the address alone.
+- Planet generator: 93% skeleton match with 5.97.
+- Negative result: the 63 building-definition rows could not be found in the extracted table, so the predict tools stay blocked.
+
 **Session** — Binary unchanged (`99d4e94c…`, same as Steam). Re-ported the lost float32 Voronoi block, re-applied the slot-roll fix and class attribution, and pointed the data validators at the current game.
 - rea works but re-analyzes on first query (~14 min at the 8 GB cap); it doesn't reuse `NMS.gpr` ([ghidra-memory-capped](/playbooks/ghidra-memory-capped.md)).
 - The surviving `terrain_sector_record` was the pre-fix version; it was rewritten from the current decompile (`FUN_1419c2cb0`, identical to 5.97).
