@@ -124,6 +124,18 @@ class cTkPersonalRNG:
         self.s0 = u32(val)            # low 32  (GetLowValOf64)
         self.s1 = u32(val >> 32)      # high 32 (GetHighValOf64)
 
+    def reseed_scrambled(self, seed):
+        """SetSeed variant used by cGcPlanet::Generate (5.97 FUN_14154f870).
+
+        s0 = lo + (lo == 0); s1 = rotl16(lo) ^ hi ^ lo  (32-bit words).
+        Distinct from `reseed`'s plain lo/hi split.
+        """
+        val = seed.value if isinstance(seed, cTkSeed) else u64(seed)
+        lo = u32(val)
+        hi = u32(val >> 32)
+        self.s0 = u32(lo + (lo == 0))
+        self.s1 = u32((((lo >> 16) | (lo << 16)) & MASK32) ^ hi ^ lo)
+
     # --- core advance (CONFIRMED bit-exact, Phase 5) ---
     # Transcribed from FUN_14137e690 = cGcPlayerExperienceDirector::PrepareEncounter
     # (lines 88-98), where the cTkPersonalRNG state is two uint32 at obj+0xe30/+0xe34.

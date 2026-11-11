@@ -62,10 +62,10 @@ def main():
     # Forward smoke test: chain runs + is deterministic. Output varies with the
     # native source fields this smoke fixture does not include -> NOT a
     # correctness check.
-    synthetic = [cs.PlacementTableCell(building_index=i, probability=1.0, enabled=True)
-                 for i in range(10)]
+    synthetic = [cs.PlacementTableCell(building_index=i % 10, probability=1.0, enabled=True)
+                 for i in range(1000)]
     print("[INFO] sector/selector output vs synthetic sector inputs:")
-    for gs in (0.5, 1.0, 2.0, 4.0):
+    for gs in (1.0, 2.0, 4.0, 8.0):  # native search selects nothing below 1
         rec = cs.terrain_sector_record(pos, salt=0xABCD, radius=r * 0.5, grid_scale=gs)
         seed = cs.sector_selector_rng_seed(rec.sector_id)
         sel = cs.select_primary_building_for_sector(seed, synthetic, sector_seed=rec.sector_id)

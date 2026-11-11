@@ -39,6 +39,8 @@ from crash_sites import (  # noqa: E402
     scan_vehiclecrash_filename_entries,
     select_primary_building_for_sector,
     sector_selector_rng_seed,
+    slot_roll_index,
+    slot_roll_unit_float,
     terrain_cube_face_grid_descriptor,
     terrain_sector_sweep_from_cube_face_grids,
     terrain_noise3,
@@ -91,15 +93,36 @@ def main():
     assert abs(decorator_rng.gen_float() - 0.7377786238212138) < 1e-15
     assert decorator_rng.state == (0xBCDF0F55, 0x3C3E6D60)
 
+    # Native slot roll (f32 `* 999.0f` over the 1000-entry planet table with
+    # the 2^-32 + 2^-64 double normalizer; 5.97 0x1414d5daf == current
+    # 0x1416355xx). Words below sit on bin edges where the f32 path differs
+    # from a double-precision roll -- the bug that inflated July's false
+    # positives before the fix.
+    assert slot_roll_index(0) == 0
+    assert slot_roll_index(0xFFFFFFFF) == 999
+    assert slot_roll_index(0x00833405) == 2  # double-precision roll gives 1
+    assert slot_roll_index(0x01066809) == 4  # double-precision roll gives 3
+    assert slot_roll_index(0x0148020B) == 5  # double-precision roll gives 4
+    assert slot_roll_unit_float(0xBCDF0F55) == 0.7377786040306091
+    try:
+        select_primary_building_for_sector(
+            base, [PlacementTableCell(-1, 0.0, False)] * 10, sector_seed=0xABC
+        )
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-native table size must be rejected")
+    print("crash-site f32 x999 slot roll: PASS")
+
     placement_table = [
-        PlacementTableCell(-1, 0.0, False) for _ in range(10)
+        PlacementTableCell(-1, 0.0, False) for _ in range(1000)
     ]
-    placement_table[6] = PlacementTableCell(42, 1.0, True)
+    placement_table[665] = PlacementTableCell(42, 1.0, True)
     selected = select_primary_building_for_sector(
         base, placement_table, sector_seed=0xABC
     )
     assert selected.accepted
-    assert selected.table_slot == 6
+    assert selected.table_slot == 665
     assert selected.building_index == 42
     assert selected.seed == 0xABC
     assert selected.rng_state == (0xBCDF0F55, 0x3C3E6D60)
@@ -211,8 +234,10 @@ def main():
     assert abs(terrain.distance - 0.07705019414424896) < 1e-12
     sector_rng_seed = sector_selector_rng_seed(terrain.sector_id)
     assert sector_rng_seed == 0x23417BAE6DA25F17
-    sector_table = [PlacementTableCell(-1, 0.0, False) for _ in range(10)]
-    sector_table[8] = PlacementTableCell(7, 1.0, True)
+    sector_table = [
+        PlacementTableCell(7, 1.0, True) if slot >= 500 else PlacementTableCell(-1, 0.0, False)
+        for slot in range(1000)
+    ]
     sector_sweep = TerrainSectorSweep(
         source_positions=(WorldPosition(100.0, 0.0, 0.0),),
         sector_records=(terrain,),
@@ -225,8 +250,8 @@ def main():
     )
     assert len(sector_records) == 1
     assert len(sector_placements) == 1
-    assert sector_placements[0].selection.table_slot == 8
-    assert sector_placements[0].selection.probability_roll == 0.06794320815242827
+    assert sector_placements[0].selection.table_slot == 874
+    assert sector_placements[0].selection.probability_roll == 0.06794320791959763
     assert sector_records[0].building_indices[0] == 7
     assert sector_records[0].seeds[0] == terrain.sector_id
     assert terrain_sector_records(
@@ -285,8 +310,8 @@ def main():
     )
     assert sweep.sample_order == (0, 1)
     assert sweep.region_seed_offset == 0x2CEFB289
-    assert sweep.sector_records[0].sector_id == 0xDF24E1300BBC4500
-    assert sweep.sector_records[1].sector_id == 0x87F09A85115555FD
+    assert sweep.sector_records[0].sector_id == 0x1917FF6363C49A18
+    assert sweep.sector_records[1].sector_id == 0xCE9BC07F723EF83B
     grid = TerrainSampleGridDescriptor(
         x_count=2,
         y_count=2,
@@ -337,10 +362,12 @@ def main():
     assert cube_sweep.sample_order == (0, 1, 2, 3)
     assert cube_sweep.sector_records[0].face_index == 1
     assert cube_sweep.sector_records[2].face_index == 2
-    assert cube_sweep.sector_records[0].sector_id == 0x6762287AC514E367
-    assert cube_sweep.sector_records[2].sector_id == 0xDF24E1300BBC4500
-    cube_table = [PlacementTableCell(-1, 0.0, False) for _ in range(10)]
-    cube_table[8] = PlacementTableCell(7, 1.0, True)
+    assert cube_sweep.sector_records[0].sector_id == 0x5FF7870DFCB9060B
+    assert cube_sweep.sector_records[2].sector_id == 0x1917FF6363C49A18
+    cube_table = [
+        PlacementTableCell(7, 1.0, True) if slot >= 500 else PlacementTableCell(-1, 0.0, False)
+        for slot in range(1000)
+    ]
     cube_records, cube_placements = primary_sector_loop_from_cube_face_grids(
         cube_table,
         x_count=2,
@@ -353,10 +380,10 @@ def main():
         faces=(1, 2),
     )
     assert len(cube_placements) == 4
-    assert [p.selection.table_slot for p in cube_placements] == [5, 5, 8, 8]
+    assert [p.selection.table_slot for p in cube_placements] == [211, 211, 874, 874]
     assert [p.selection.accepted for p in cube_placements] == [False, False, True, True]
     assert len(cube_records) == 1
-    assert cube_records[0].sector_id == 0xDF24E1300BBC4500
+    assert cube_records[0].sector_id == 0x1917FF6363C49A18
 
     restricted = BuildingDefinitionData(
         restrictions=PlanetaryBuildingRestrictions(
@@ -436,11 +463,13 @@ def main():
         planet_has_no_npcs_override=True,
     )
 
+    # Current game (post 2026-11-08 update): 78 VEHICLECRASH records.
+    # History: NMS 5.97 had 110 (see okf finding update-changed-generation-data).
     vehicle_entries = scan_vehiclecrash_filename_entries()
-    assert len(vehicle_entries) == 110
+    assert len(vehicle_entries) == 78, len(vehicle_entries)
     variants = {entry.variant for entry in vehicle_entries}
     assert {"FLORACLUMP", "SPARSECLUMP", "BLANKETCLUMP", "FOREST"} <= variants
-    assert catalog_crash_type_counts() == {"VEHICLECRASH": 110}
+    assert catalog_crash_type_counts() == {"VEHICLECRASH": 78}
     assert classify_crash_building_record({
         "building_type": "BASE",
         "scene_paths": [
@@ -473,6 +502,7 @@ def main():
     validate_building_generator_entry_state()
     validate_voronoi_seed_derivation()
     validate_override_row_cell_map()
+    validate_building_class_attribution()
     validate_building_sector_locator()
     validate_planet_placement_table()
     validate_terrain_elevation_live_samples()
@@ -947,6 +977,274 @@ def validate_known_site_roundtrip():
     )
     print(f"crash-site known-site round-trip: PASS ({suffix})")
 
+
+# ---------------------------------------------------------------------------
+# Gates re-written 2026-11-10 after the data loss. Gates whose live fixtures
+# were lost print an explicit SKIP naming the missing data instead of passing.
+# ---------------------------------------------------------------------------
+
+FIXTURE_SYSTEM_UA = 0x2700FC164930
+# Planet radii for the 14-mSeed fixture system (5.97). k=0 is live-recorded
+# (98304.0 -> divisions 412, July 2026 known-site fixture). The rest were
+# recovered 2026-11-10 by searching VoronoiPointDivisions candidates until the
+# planet's live mSeeds enumerated (sector ids depend on radius only through
+# divisions; lat/long does not depend on radius at all):
+#   k=1, k=3 -> divisions 546 (radius 130048 = 127*1024 is the only multiple
+#               of 1024 giving it);
+#   k=2, k=4, k=5 -> divisions 66 (only 15360 = 15*1024 gives it at spacing
+#               250). Physically odd for a planet; which (radius, spacing) the
+#               game used there is an open question, but divisions 66 is
+#               pinned by 6/6 exact 64-bit mSeed matches.
+FIXTURE_PLANET_RADII = {
+    0: 98304.0,  # live
+    1: 130048.0,
+    2: 15360.0,
+    3: 130048.0,
+    4: 15360.0,
+    5: 15360.0,
+}
+
+
+def _fixture_planet_seed(k):
+    return planet_layout_seed(FIXTURE_SYSTEM_UA, k)
+
+
+def planet_layout_seed(system_ua, k):
+    from galaxy import planet_seed
+
+    return planet_seed(system_ua | (k + 1) << 52)
+
+
+def _skip_lost(name, what):
+    print(f"{name}: SKIP (fixture lost in 2026-11 data loss: {what})")
+
+
+def validate_voronoi_seed_derivation():
+    """planet_seed -> VoronoiPointSeed / VoronoiSectorSeed / VoronoiPointDivisions.
+
+    Live ground truth surviving the data loss: system 0x2700fc164930 k=0,
+    radius 98304.0 -> divisions 412.0, point seed 2888, sector seed 1991
+    (July 2026 known-site fixture, recovered from a Codex log). The full 6/6
+    live capture was lost; the other planets are covered indirectly by
+    validate_mseed_sector_enumeration (a wrong sector seed finds nothing).
+    """
+
+    from crash_sites import (
+        DEFAULT_VORONOI_SPACING,
+        planet_generation_subseeds,
+        planet_voronoi_seeds,
+        voronoi_point_divisions,
+    )
+
+    rng = cTkPersonalRNG()
+    rng.reseed_scrambled(0x0000000500000000)
+    assert (rng.s0, rng.s1) == (1, 5), (rng.s0, rng.s1)
+    rng.reseed_scrambled(0x0000000212345678)
+    assert (rng.s0, rng.s1) == (0x12345678, (0x56781234 ^ 0x2 ^ 0x12345678)), (rng.s0, rng.s1)
+
+    assert DEFAULT_VORONOI_SPACING == 250.0
+    assert len(planet_generation_subseeds(0x1234)) == 26
+    assert voronoi_point_divisions(98304.0) == 412.0
+    assert planet_voronoi_seeds(_fixture_planet_seed(0)) == (2888, 1991)
+    # Self-regression pins for the remaining fixture planets (derived, not live).
+    expected = {
+        1: (5194, 1565),
+        2: (7976, 124),
+        3: (6064, 8778),
+        4: (6117, 9934),
+        5: (8603, 9412),
+    }
+    for k, seeds in expected.items():
+        assert planet_voronoi_seeds(_fixture_planet_seed(k)) == seeds, k
+    print(
+        "crash-site voronoi seed derivation (planet_seed -> point/sector seed, divisions): "
+        "PASS (1 live planet + 5 regression pins)"
+    )
+
+
+def validate_sector_transform_ground_truth():
+    """Scalar FUN_1418215f0/FUN_1419c2cb0 port vs the lattice enumeration.
+
+    The 2026-07-02 live capture fixture is lost. What remains checkable:
+    native degenerate cases raise; for sample points spread over every face,
+    edge and corner, the scalar search's winning cube point is a lattice
+    feature point of the enumeration with the same sector id; and the
+    locator gate pins exact July lat/longs that depend on this transform.
+    """
+
+    from crash_sites import (
+        _building_grid_scale,
+        _fast_cell_sector_id,
+        building_placement_sector_record,
+        building_sector_cell_cube,
+        FACE_NORMAL,
+    )
+    import math as _math
+
+    try:
+        terrain_sector_record((1.0, 0.0, 0.0), salt=1, radius=100.0, grid_scale=0.5)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("grid_scale < 1 must raise")
+    try:
+        terrain_sector_record((0.0, 0.0, 0.0), salt=1, radius=100.0, grid_scale=16.0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("zero vector must raise")
+    try:
+        terrain_sector_record((1e7, 0.0, 0.0), salt=1, radius=100.0, grid_scale=16.0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("sample >= 160000 from every candidate must raise")
+
+    salt, radius, divisions = 1991, 98304.0, 412.0
+    grid_scale = _building_grid_scale(divisions)
+    lattice = {}
+    for face in range(6):
+        for i in range(-206, 207):
+            for j in (-206, -205, -1, 0, 1, 205, 206):
+                cell, sub = building_sector_cell_cube(face, i, j, grid_scale=grid_scale)
+                cube, sid = _fast_cell_sector_id(*(int(c) for c in cell), sub, salt)
+                lattice[cube] = sid
+            for j in range(-206, 207, 37):
+                cell, sub = building_sector_cell_cube(face, j, i, grid_scale=grid_scale)
+                cube, sid = _fast_cell_sector_id(*(int(c) for c in cell), sub, salt)
+                lattice[cube] = sid
+    checked = 0
+    for lat in range(-89, 90, 7):
+        for lon in range(-180, 180, 11):
+            phi, lam = _math.radians(lat + 0.37), _math.radians(lon + 0.61)
+            p = (
+                radius * _math.cos(phi) * _math.sin(lam),
+                radius * _math.sin(phi),
+                radius * _math.cos(phi) * _math.cos(lam),
+            )
+            rec = building_placement_sector_record(
+                p, voronoi_sector_seed=salt, planet_radius=radius, voronoi_divisions=divisions
+            )
+            key = (rec.cube_position.x, rec.cube_position.y, rec.cube_position.z)
+            if key in lattice:
+                assert lattice[key] == rec.sector_id
+                checked += 1
+            assert rec.distance < 600.0, rec
+            assert (rec.face_normal.x, rec.face_normal.y, rec.face_normal.z) in FACE_NORMAL
+    assert checked >= 20, checked
+    _skip_lost(
+        "crash-site sector transform live parity",
+        "sector_transform_ground_truth_20260702.json; exactness is covered by the locator lat/long pins",
+    )
+    print(f"crash-site sector transform vs lattice enumeration: PASS ({checked} samples on lattice rows)")
+
+
+def validate_mseed_sector_enumeration():
+    """Every live-captured crashed-ship mSeed is a direct sector_id (5.97, 14/14),
+    plus the human anchor: k=3 mSeed 0x49d8774ad0a1153d at visor (25.46, 130.11).
+    """
+
+    import json
+    from crash_sites import (
+        enumerate_building_sector_ids,
+        locate_building_sector_by_seed,
+        planet_voronoi_seeds,
+        voronoi_point_divisions,
+    )
+
+    fixture = json.loads(
+        (ROOT / "data" / "crash_sites" / "fixtures" / "placed_crashed_ships_runtime.json").read_text()
+    )
+    by_planet = {}
+    for record in fixture["records"]:
+        by_planet.setdefault(record["planet_k"], set()).add(record["seed"])
+    found = 0
+    total = sum(len(v) for v in by_planet.values())
+    for k, wanted in sorted(by_planet.items()):
+        planet_seed = _fixture_planet_seed(k)
+        _, sector_seed = planet_voronoi_seeds(planet_seed)
+        divisions = voronoi_point_divisions(FIXTURE_PLANET_RADII[k])
+        remaining = set(wanted)
+        for _face, _i, _j, _cube, sector_id in enumerate_building_sector_ids(
+            voronoi_sector_seed=sector_seed, voronoi_divisions=divisions
+        ):
+            if sector_id in remaining:
+                remaining.discard(sector_id)
+                if not remaining:
+                    break
+        assert not remaining, (k, [hex(s) for s in remaining])
+        found += len(wanted)
+    assert (found, total) == (14, 14), (found, total)
+
+    ll = locate_building_sector_by_seed(
+        0x49D8774AD0A1153D,
+        planet_seed=_fixture_planet_seed(3),
+        planet_radius=FIXTURE_PLANET_RADII[3],
+    )
+    assert ll is not None
+    assert abs(ll.latitude - 25.46) < 0.01 and abs(ll.longitude - 130.11) < 0.01, ll
+    assert abs(ll.latitude - 25.4662) < 1e-4 and abs(ll.longitude - 130.1126) < 1e-4, ll
+    print(
+        f"crash-site mSeed == building sector_id enumeration: PASS ({found}/{total}); "
+        f"human anchor k=3 -> ({ll.latitude:.4f}, {ll.longitude:.4f}) vs visor (25.46, 130.11)"
+    )
+
+
+def validate_planet_seed_anchor():
+    import json
+
+    fixture = json.loads(
+        (ROOT / "data" / "crash_sites" / "fixtures" / "planet_attrs_groundtruth.json").read_text()
+    )
+    for planet in fixture["planets"]:
+        assert _fixture_planet_seed(planet["k"]) == planet["seed"], planet["k"]
+    print(f"crash-site planet seed anchor (live cGcPlanet seed): PASS ({len(fixture['planets'])} planets)")
+    _skip_lost("crash-site planet seed anchor, second system", "the other 6 of the 12/12 live anchors")
+
+
+def validate_content_seed_index0():
+    _skip_lost("crash-site content seed index0", "content_seed_planet_constant live captures")
+
+
+def validate_content_seed_is_planet_constant():
+    _skip_lost("crash-site content seed planet constant", "content_seed_planet_constant live captures")
+
+
+def validate_generator_seed_anchor():
+    _skip_lost("crash-site generator seed anchor", "generator_seed_anchor live captures (+0x3a80)")
+
+
+def validate_building_generator_entry_state():
+    _skip_lost("crash-site building-generator entry RNG state", "reseed-cipher live capture")
+
+
+def validate_crashed_ship_scalars():
+    _skip_lost("crash-site crashed-ship scalars", "crashed_ship_scalars globals capture")
+
+def validate_building_class_attribution():
+    """Spawn rows -> building-definition cell -> BuildingClassEnum (2026-07-08 fix)."""
+
+    from crash_sites import (
+        BUILDING_CLASS_NAMES,
+        DISTRESS_SIGNAL_CELL,
+        PORTAL_CELL,
+        live_table_cell_ranges,
+        spawn_row_building_class,
+    )
+
+    assert len(BUILDING_CLASS_NAMES) == 63
+    assert (PORTAL_CELL, DISTRESS_SIGNAL_CELL) == (16, 20)
+    assert BUILDING_CLASS_NAMES[24] == "CrashedFreighter"
+    # The same row index means different classes on different planets.
+    counts_a = [0] * 63
+    counts_a[3], counts_a[16], counts_a[20] = 33, 1, 4
+    counts_b = [0] * 63
+    counts_b[3], counts_b[20] = 30, 6
+    assert live_table_cell_ranges(counts_a) == [(3, 0, 33), (16, 33, 34), (20, 34, 38)]
+    assert spawn_row_building_class(33, counts_a) == (16, "Portal")
+    assert spawn_row_building_class(33, counts_b) == (20, "DistressSignal")
+    assert spawn_row_building_class(38, counts_a) is None
+    print("crash-site spawn-row class attribution (cell ranges, BuildingClassEnum): PASS")
 
 if __name__ == "__main__":
     main()

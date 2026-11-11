@@ -601,6 +601,137 @@ def terrain_hash_position(cube_position: WorldPosition, salt: int) -> int:
     return u64(((h >> BUILD_MIX_SHIFT) ^ h) * BUILD_MIX_K)
 
 
+_F32 = struct.Struct("<f")
+_U32 = struct.Struct("<I")
+_F32_PI_OVER_6 = _F32.unpack(_F32.pack(math.pi / 6.0))[0]  # 0.5235988f literal
+
+
+def _floor_to_grid(value: float) -> int:
+    """Native `(float)(longlong)q - (q < t)` floor of an f32 value."""
+
+    q = _f32(value)
+    t = int(q)  # cvttss2si truncates toward zero
+    return t - 1 if q < t else t
+
+
+def _sign_f32(value: float) -> float:
+    if value > 0.0:
+        return 1.0
+    if value < 0.0:
+        return -1.0
+    return 0.0
+
+
+def _terrain_face_for_position(
+    sample: WorldPosition | tuple[float, float, float],
+) -> tuple[int, tuple[float, float, float]]:
+    """Dominant-axis cube-face select at the top of FUN_1418215f0.
+
+    Tie order is native: y wins unless x or z is strictly larger, then x wins
+    unless z is strictly larger. Returns (FACE_NORMAL index, normal).
+    """
+
+    if isinstance(sample, WorldPosition):
+        x, y, z = sample.x, sample.y, sample.z
+    else:
+        x, y, z = sample
+    ax, ay, az = abs(_f32(x)), abs(_f32(y)), abs(_f32(z))
+    if not (ay < ax or ay < az):
+        normal = (0.0, _sign_f32(y), 0.0)
+    elif not (ax < ay or ax < az):
+        normal = (_sign_f32(x), 0.0, 0.0)
+    else:
+        normal = (0.0, 0.0, _sign_f32(z))
+    try:
+        return FACE_NORMAL.index(normal), normal
+    except ValueError:
+        raise ValueError("cannot map zero vector to terrain sector") from None
+
+
+def _terrain_classify_sublattice(vector: tuple[float, float, float]) -> int:
+    """Six-way `dist^2 < 1e-6` classification against FACE_NORMAL (default 0)."""
+
+    for index, normal in enumerate(FACE_NORMAL):
+        dy = _f32(vector[1] - normal[1])
+        dx = _f32(vector[0] - normal[0])
+        dz = _f32(vector[2] - normal[2])
+        dist = _f32(_f32(_f32(dy * dy) + _f32(dx * dx)) + _f32(dz * dz))
+        if dist < TERRAIN_SECTOR_EPSILON:
+            return index
+    return 0
+
+
+def _terrain_cell_hash_words(x: float, y: float, z: float) -> tuple[int, int, int]:
+    """Jitter words for integer cell coords: returns (word_x, word_y, word_z)."""
+
+    a, b = TERRAIN_HASH_A, TERRAIN_HASH_B
+    word_z = _terrain_jitter_word(_f32(_f32(_f32(x * a) + y) + _f32(z * b)))
+    word_y = _terrain_jitter_word(_f32(_f32(_f32(y * a) + _f32(x * b)) + z))
+    word_x = _terrain_jitter_word(_f32(_f32(_f32(y * b) + x) + _f32(z * a)))
+    return word_x, word_y, word_z
+
+
+def _terrain_cell_cube(
+    cell: tuple[float, float, float], sub_index: int
+) -> tuple[float, float, float]:
+    """Jittered cube-space feature point for an integer lattice cell."""
+
+    x, y, z = cell
+    word_x, word_y, word_z = _terrain_cell_hash_words(x, y, z)
+    u_axis = FACE_U[sub_index]
+    v_axis = FACE_V[sub_index]
+    out = []
+    for axis, base, word in ((0, x, word_x), (1, y, word_y), (2, z, word_z)):
+        spread = _f32(u_axis[axis] + v_axis[axis])
+        jitter = _f32(_f32(spread * _terrain_jitter_float(word)) * TERRAIN_JITTER)
+        out.append(_f32(jitter + base))
+    return out[0], out[1], out[2]
+
+
+def _terrain_cube_to_surface(
+    cube: tuple[float, float, float], sub_index: int, radius: float, grid_scale: float
+) -> tuple[float, float, float]:
+    """Project a cube feature point onto the planet sphere (native f32 order)."""
+
+    eps = TERRAIN_QUANTIZE
+    nx, ny, nz = FACE_NORMAL[sub_index]
+    dx = _f32(cube[0] / grid_scale)
+    dy = _f32(cube[1] / grid_scale)
+    dz = _f32(cube[2] / grid_scale)
+    d = _f32(_f32(_f32(dy * ny) + _f32(dx * nx)) + _f32(dz * nz))
+    if d != 0.0:
+        dx, dy, dz = _f32(dx / d), _f32(dy / d), _f32(dz / d)
+    pair = None
+    if abs(nx) <= eps:
+        if eps < abs(ny):
+            pair = (_f32(dz * dz), _f32(dx * dx))
+        elif eps < abs(nz):
+            pair = (_f32(dy * dy), _f32(dx * dx))
+    else:
+        pair = (_f32(dz * dz), _f32(dy * dy))
+    if pair is not None:
+        r = _f32(math.sqrt(_f32(_f32(pair[0] + pair[1]) + 1.0)))
+        dx, dy, dz = _f32(dx / r), _f32(dy / r), _f32(dz / r)
+    dy = _f32(d * dy)
+    dx = _f32(d * dx)
+    dz = _f32(d * dz)
+    length = _f32(math.sqrt(_f32(_f32(_f32(dy * dy) + _f32(dx * dx)) + _f32(dz * dz))))
+    return (
+        _f32(_f32(dx / length) * radius),
+        _f32(_f32(dy / length) * radius),
+        _f32(_f32(dz / length) * radius),
+    )
+
+
+def _terrain_distance(
+    surface: tuple[float, float, float], sample: tuple[float, float, float]
+) -> float:
+    ex = _f32(surface[0] - sample[0])
+    ez = _f32(surface[2] - sample[2])
+    ey = _f32(surface[1] - sample[1])
+    return _f32(_f32(_f32(ey * ey) + _f32(ex * ex)) + _f32(ez * ez))
+
+
 def terrain_sector_record(
     position: WorldPosition | tuple[float, float, float],
     *,
@@ -610,80 +741,98 @@ def terrain_sector_record(
 ) -> TerrainSectorRecord:
     """Port the terrain sample -> 0x30-byte sector-record transform.
 
-    This is the reusable core of `FUN_142b2c550 -> FUN_1418215f0`: a float32
-    Voronoi nearest-feature-point search over jittered cube-face lattice
-    cells, projected back to the planet sphere, with the winning cell's cube
-    position hashed to the sector id consumed by `FUN_141183140`.
+    Float32-faithful transliteration of the Voronoi nearest-feature-point
+    search (5.97 `FUN_1418215f0`, current build `FUN_1419c2cb0`; identical
+    logic and constants). Every scalar SSE op is rounded through `_f32` in
+    native order; the binary has no FMA contractions, so this is bit-exact by
+    construction. Do not "simplify" the expression grouping.
 
-    Faithful transliteration of the decompile (validated bit-exact --
-    sector_id, cube, surface and distance -- against live captures on two
-    cube faces, 2026-07-02; see
-    data/crash_sites/fixtures/sector_transform_ground_truth_20260702.json).
-    Every arithmetic step is rounded to float32 via `_f32` to match the
-    native scalar-SSE code, so do not "simplify" expressions here: the
-    grouping mirrors the instruction-level rounding order.
+    Steps: dominant-axis face select; 1/65536 lattice quantize; 3x3 walk over
+    (u, v) cells with six-way sublattice classification and cube-edge
+    wrap-around; jitter hashed from integer lattice coords (113/57 weights);
+    projection to the sphere of `radius`; nearest candidate wins; its cube
+    point is hashed with `salt` into the sector id.
+
+    Degenerate native inputs (grid_scale < 1, or a sample >= 160000 units from
+    every candidate) leave the native outputs uninitialised; this port raises
+    ValueError instead.
     """
 
     if isinstance(position, WorldPosition):
-        sample = position
+        sample = (_f32(position.x), _f32(position.y), _f32(position.z))
     else:
-        sample = WorldPosition(*position)
+        sample = tuple(_f32(c) for c in position)
+    radius = _f32(radius)
+    grid_scale = _f32(grid_scale)
     if radius <= 0.0:
         raise ValueError("radius must be positive")
-    if grid_scale <= 0.0:
-        raise ValueError("grid_scale must be positive")
+    if grid_scale < 1.0:
+        raise ValueError("grid_scale must be >= 1 (native search selects nothing)")
 
     face_index, normal = _terrain_face_for_position(sample)
+    dominant = abs(_dot3(sample, normal))
+    normalized = tuple(
+        normal[axis] if normal[axis] != 0.0 else _f32(sample[axis] / dominant)
+        for axis in range(3)
+    )
+    coords = tuple(
+        _f32(
+            _floor_to_grid(_f32(_f32(_f32(c * grid_scale) * 65536.0) + 0.5))
+            * TERRAIN_QUANTIZE
+        )
+        for c in normalized
+    )
     u_axis = FACE_U[face_index]
     v_axis = FACE_V[face_index]
-    dominant = abs(_dot3((sample.x, sample.y, sample.z), normal))
-    if dominant == 0.0:
-        raise ValueError("cannot map zero vector to terrain sector")
-
-    normalized = (sample.x / dominant, sample.y / dominant, sample.z / dominant)
-    quantized = tuple(
-        _floor_to_grid((component * grid_scale * 65536.0) + 0.5)
-        for component in normalized
+    n_axis = FACE_NORMAL[face_index]
+    fu = float(math.floor(_dot3(u_axis, coords)))
+    fv = float(math.floor(_dot3(v_axis, coords)))
+    base = tuple(
+        _f32(_f32(_f32(v_axis[a] * fv) + _f32(u_axis[a] * fu)) + _f32(n_axis[a] * grid_scale))
+        for a in range(3)
     )
-    u0 = math.floor(_dot3(u_axis, quantized))
-    v0 = math.floor(_dot3(v_axis, quantized))
+    gsi = int(grid_scale)
 
-    best: tuple[float, tuple[float, float, float], tuple[float, float, float]] | None = None
-    sample_tuple = (sample.x, sample.y, sample.z)
+    best_distance = _f32(TERRAIN_SECTOR_BEST_INIT)
+    best = None
     for du in (-1, 0, 1):
         for dv in (-1, 0, 1):
-            base = _add3(
-                _add3(_mul3(u_axis, u0 + du), _mul3(v_axis, v0 + dv)),
-                _mul3(normal, grid_scale),
+            offset = tuple(
+                _f32(_f32(u_axis[a] * du) + _f32(v_axis[a] * dv)) for a in range(3)
             )
-            h0 = _terrain_jitter_word(base[1] + base[0] * TERRAIN_HASH_B + base[2] * TERRAIN_HASH_A)
-            h1 = _terrain_jitter_word(base[1] * TERRAIN_HASH_A + base[0] * TERRAIN_HASH_B + base[2])
-            h2 = _terrain_jitter_word(base[1] * TERRAIN_HASH_B + base[0] + base[2] * TERRAIN_HASH_A)
-            jittered = (
-                base[0] + (u_axis[0] + v_axis[0]) * _terrain_jitter_float(h2) * TERRAIN_JITTER,
-                base[1] + (u_axis[1] + v_axis[1]) * _terrain_jitter_float(h1) * TERRAIN_JITTER,
-                base[2] + (u_axis[2] + v_axis[2]) * _terrain_jitter_float(h0) * TERRAIN_JITTER,
-            )
-            direction = (jittered[0] / grid_scale, jittered[1] / grid_scale, jittered[2] / grid_scale)
-            direction_len = _length3(direction)
-            if direction_len == 0.0:
-                continue
-            surface = _mul3(direction, radius / direction_len)
-            distance = _length3((surface[0] - sample_tuple[0], surface[1] - sample_tuple[1], surface[2] - sample_tuple[2]))
-            if best is None or distance < best[0]:
-                best = (distance, jittered, surface)
+            iu = int(_dot3(u_axis, _add3(base, _mul3(u_axis, du))))
+            sub_index = face_index
+            if iu == gsi:
+                sub_index = _terrain_classify_sublattice(u_axis)
+            else:
+                iv = int(_dot3(v_axis, _add3(base, _mul3(v_axis, dv))))
+                if iv == gsi:
+                    sub_index = _terrain_classify_sublattice(v_axis)
+                elif iu < -gsi or iu > gsi:
+                    offset = tuple(_f32(v_axis[a] * dv - n_axis[a]) for a in range(3))
+                    sub_index = _terrain_classify_sublattice(_mul3(u_axis, -du))
+                elif iv < -gsi or iv > gsi:
+                    offset = tuple(_f32(u_axis[a] * du - n_axis[a]) for a in range(3))
+                    sub_index = _terrain_classify_sublattice(_mul3(v_axis, -dv))
+            cell = tuple(float(int(offset[a]) + int(base[a])) for a in range(3))
+            cube = _terrain_cell_cube(cell, sub_index)
+            surface = _terrain_cube_to_surface(cube, sub_index, radius, grid_scale)
+            dist_sq = _terrain_distance(surface, sample)
+            if not (_f32(best_distance * best_distance) <= dist_sq):
+                best = (cube, surface, sub_index)
+                best_distance = _f32(math.sqrt(dist_sq))
 
     if best is None:
-        raise ValueError("terrain sector transform produced no candidate")
-    distance, cube, surface = best
+        raise ValueError("terrain sector transform selected no candidate (>=160000 away)")
+    cube, surface, sub_index = best
     cube_position = WorldPosition(*cube)
     return TerrainSectorRecord(
         sector_id=terrain_hash_position(cube_position, salt),
-        distance=distance,
+        distance=_f32(math.sqrt(_terrain_distance(surface, sample))),
         surface_position=WorldPosition(*surface),
         cube_position=cube_position,
-        face_normal=WorldPosition(*normal),
-        face_index=face_index,
+        face_normal=WorldPosition(*FACE_NORMAL[sub_index]),
+        face_index=sub_index,
     )
 
 
@@ -804,6 +953,241 @@ def terrain_sector_record_from_native_inputs(
         radius=grid_scale,
         grid_scale=grid_scale,
     )
+
+
+# ---------------------------------------------------------------------------
+# Building-placement Voronoi lattice (re-ported 2026-11-10 after data loss).
+#
+# Seed path, 5.97 -> current build (same logic, planet fields shifted +0xE0):
+#   cGcPlanet::Generate       FUN_14154f870 -> FUN_1416c5a40
+#   Voronoi setup / divisions FUN_1414d9490 -> FUN_141638d00
+#   placement (seed draws)    FUN_1414db6d0 -> FUN_14163b270
+#   sector transform          FUN_1418215f0 -> FUN_1419c2cb0
+# ---------------------------------------------------------------------------
+
+# cGcPlanet::Generate stores 250.0f (0x437a0000) into GcPlanetBuildingData
+# Spacing immediately before the Voronoi setup call (5.97 +0x3294, current
+# +0x3374); both current call sites (FUN_1416c5a40, FUN_1416c7db0) do the same.
+DEFAULT_VORONOI_SPACING = 250.0
+PLANET_GENERATION_SUBSEED_COUNT = 26
+VORONOI_SUBSEED_INDEX = 3
+
+
+def planet_generation_subseeds(planet_seed: int) -> tuple[int, ...]:
+    """The 26 sub-seeds cGcPlanet::Generate draws from the planet seed.
+
+    A cTkPersonalRNG is scramble-seeded from the planet seed, then 13
+    iterations each store two consecutive GenSeed draws (stack entries
+    0x10 apart; entry index = (0x248 - stack offset) / 0x10 in 5.97).
+    """
+
+    rng = cTkPersonalRNG()
+    rng.reseed_scrambled(planet_seed)
+    return tuple(rng.gen_uint64() for _ in range(PLANET_GENERATION_SUBSEED_COUNT))
+
+
+def planet_voronoi_seeds(planet_seed: int) -> tuple[int, int]:
+    """(VoronoiPointSeed, VoronoiSectorSeed) derived from a planet seed.
+
+    Generate re-scramble-seeds the shared RNG from sub-seed entry 3 before the
+    Voronoi setup; the placement function's first two RNG uses are
+    `((s0 * 10000) >> 32) + 1` draws stored to VoronoiPointSeed then
+    VoronoiSectorSeed (current +0x33dc / +0x33e0).
+    """
+
+    rng = cTkPersonalRNG()
+    rng.reseed_scrambled(planet_generation_subseeds(planet_seed)[VORONOI_SUBSEED_INDEX])
+    point_seed = ((rng._shuffle() * 10000) >> 32) + 1
+    sector_seed = ((rng._shuffle() * 10000) >> 32) + 1
+    return point_seed, sector_seed
+
+
+def voronoi_point_divisions(planet_radius: float, spacing: float = DEFAULT_VORONOI_SPACING) -> float:
+    """VoronoiPointDivisions = 2 * ceilf((2r / spacing) * f32(pi/6) * 0.5), in f32."""
+
+    r = _f32(planet_radius)
+    if r <= 0.0 or spacing <= 0.0:
+        raise ValueError("planet_radius and spacing must be positive")
+    q = _f32(_f32(r + r) / _f32(spacing))
+    q = _f32(_f32(q * _F32_PI_OVER_6) * 0.5)
+    c = float(math.ceil(q))
+    return _f32(c + c)
+
+
+def _building_grid_scale(voronoi_divisions: float) -> float:
+    return _f32(_f32(voronoi_divisions) * 0.5)
+
+
+def building_sector_cell_cube(
+    face_index: int, i: int, j: int, *, grid_scale: float
+) -> tuple[tuple[float, float, float], int]:
+    """Integer lattice cell (face, u=i, v=j) -> (cell coords, sublattice index).
+
+    Cells on the +grid_scale edge of a face belong to the neighbouring
+    sublattice, exactly as the native 3x3 walk classifies its centre cell.
+    """
+
+    gsi = int(grid_scale)
+    u_axis, v_axis, n_axis = FACE_U[face_index], FACE_V[face_index], FACE_NORMAL[face_index]
+    cell = tuple(
+        float(int(u_axis[a] * i + v_axis[a] * j + n_axis[a] * grid_scale)) for a in range(3)
+    )
+    if i == gsi:
+        sub_index = _terrain_classify_sublattice(u_axis)
+    elif j == gsi:
+        sub_index = _terrain_classify_sublattice(v_axis)
+    else:
+        sub_index = face_index
+    return cell, sub_index
+
+
+def _fast_cell_sector_id(x: int, y: int, z: int, sub_index: int, salt: int) -> tuple[tuple[float, float, float], int]:
+    """Enumeration fast path: integer cell -> (cube, sector_id).
+
+    Same arithmetic as `_terrain_cell_cube` + `terrain_hash_position`; the
+    hash-word inputs are small integers and so exact in f32, which lets the
+    redundant roundings be skipped.
+    """
+
+    pack, unpack = _F32.pack, _U32.unpack
+    words = (
+        _terrain_jitter_word(float(y * 57 + x + z * 113)),
+        _terrain_jitter_word(float(y * 113 + x * 57 + z)),
+        _terrain_jitter_word(float(x * 113 + y + z * 57)),
+    )
+    u_axis, v_axis = FACE_U[sub_index], FACE_V[sub_index]
+    cube = []
+    for axis, base in ((0, x), (1, y), (2, z)):
+        spread = u_axis[axis] + v_axis[axis]
+        if spread == 0.0:
+            cube.append(float(base))
+            continue
+        jitter = _f32(_terrain_jitter_float(words[axis]) * TERRAIN_JITTER)
+        cube.append(_f32(spread * jitter + base))
+    cube_t = (cube[0], cube[1], cube[2])
+    return cube_t, terrain_hash_position(WorldPosition(*cube_t), salt)
+
+
+def enumerate_building_sector_ids(
+    *,
+    voronoi_sector_seed: int,
+    voronoi_divisions: float,
+    faces: tuple[int, ...] | None = None,
+):
+    """Yield (face_index, i, j, cube, sector_id) for every building lattice cell.
+
+    sector_id is a pure function of (integer cell, grid_scale =
+    VoronoiPointDivisions * 0.5, salt = VoronoiSectorSeed); no world frame or
+    radius is needed. Cells shared by two faces are yielded once.
+    """
+
+    grid_scale = _building_grid_scale(voronoi_divisions)
+    gsi = int(grid_scale)
+    seen: set[tuple[float, float, float, int]] = set()
+    for face_index in faces if faces is not None else range(len(FACE_NORMAL)):
+        for i in range(-gsi, gsi + 1):
+            for j in range(-gsi, gsi + 1):
+                cell, sub_index = building_sector_cell_cube(face_index, i, j, grid_scale=grid_scale)
+                key = (cell[0], cell[1], cell[2], sub_index)
+                if key in seen:
+                    continue
+                seen.add(key)
+                cube, sector_id = _fast_cell_sector_id(
+                    int(cell[0]), int(cell[1]), int(cell[2]), sub_index, voronoi_sector_seed
+                )
+                yield face_index, i, j, cube, sector_id
+
+
+def building_placement_sector_record(
+    position: WorldPosition | tuple[float, float, float],
+    *,
+    voronoi_sector_seed: int,
+    planet_radius: float,
+    voronoi_divisions: float,
+) -> TerrainSectorRecord:
+    """Sector record on the building-placement path.
+
+    Live-captured inputs (2026-07-02): salt = VoronoiSectorSeed (uint),
+    radius = full planet radius, grid_scale = VoronoiPointDivisions * 0.5.
+    """
+
+    return terrain_sector_record(
+        position,
+        salt=voronoi_sector_seed,
+        radius=planet_radius,
+        grid_scale=_building_grid_scale(voronoi_divisions),
+    )
+
+
+def building_sector_record_for_cell(
+    face_index: int,
+    i: int,
+    j: int,
+    *,
+    voronoi_sector_seed: int,
+    planet_radius: float,
+    voronoi_divisions: float,
+) -> TerrainSectorRecord:
+    """Sector record for a lattice cell, round-tripped through the transform.
+
+    Projects the cell's feature point onto the sphere, then runs the full
+    `terrain_sector_record` search from that surface point and checks it wins
+    its own cell.
+    """
+
+    grid_scale = _building_grid_scale(voronoi_divisions)
+    cell, sub_index = building_sector_cell_cube(face_index, i, j, grid_scale=grid_scale)
+    cube = _terrain_cell_cube(cell, sub_index)
+    surface = _terrain_cube_to_surface(cube, sub_index, _f32(planet_radius), grid_scale)
+    record = building_placement_sector_record(
+        surface,
+        voronoi_sector_seed=voronoi_sector_seed,
+        planet_radius=planet_radius,
+        voronoi_divisions=voronoi_divisions,
+    )
+    if (record.cube_position.x, record.cube_position.y, record.cube_position.z) != cube:
+        raise ValueError(
+            f"cell ({face_index}, {i}, {j}) surface point resolves to a different sector"
+        )
+    return record
+
+
+def locate_building_sector_by_seed(
+    mseed: int,
+    *,
+    planet_seed: int,
+    planet_radius: float,
+    spacing: float = DEFAULT_VORONOI_SPACING,
+    faces: tuple[int, ...] | None = None,
+) -> LatLong | None:
+    """Given a genuine per-building mSeed, find its lat/long purely offline.
+
+    mSeed IS the enumerated sector_id (mseed_equals_building_sector_id), so
+    this brute-force-matches `enumerate_building_sector_ids` (itself derived
+    from planet_seed alone via `planet_voronoi_seeds`/`voronoi_point_divisions`,
+    no live struct reads beyond planet_seed + planet_radius) and projects the
+    matching lattice cell onto the sphere. Replaces the old live
+    matrix-signature heap scan (`scan_crashed_ships.find_matrix_pos`), which
+    was unreliable -- see okf/tools/scan_crashed_ships.md.
+    """
+
+    _, voronoi_sector_seed = planet_voronoi_seeds(planet_seed)
+    voronoi_divisions = voronoi_point_divisions(planet_radius, spacing)
+    for face_index, i, j, _cube, sector_id in enumerate_building_sector_ids(
+        voronoi_sector_seed=voronoi_sector_seed,
+        voronoi_divisions=voronoi_divisions,
+        faces=faces,
+    ):
+        if sector_id == mseed:
+            record = building_sector_record_for_cell(
+                face_index, i, j,
+                voronoi_sector_seed=voronoi_sector_seed,
+                planet_radius=planet_radius,
+                voronoi_divisions=voronoi_divisions,
+            )
+            return world_position_to_lat_long(record.surface_position)
+    return None
+
 
 
 def terrain_sector_sample_order(count: int) -> tuple[int, ...]:
@@ -1306,6 +1690,27 @@ def crash_sites_from_generated_params(
     return out
 
 
+# Slot roll in FUN_1414d5d10 (5.97, objdump 0x1414d5daf) == current build
+# 0x1416355xx: `(float)(double(s0) * N) + 0.0f`, then `* 999.0f` and cvttss2si.
+# N is the double 2^-32 + 2^-64 (5.97 DAT_1448683a0, current 0x144bf46c8);
+# 999.0f is 5.97 DAT_144869f64 / current 0x144bf62f8.
+SLOT_ROLL_NORMALIZER = 2.0 ** -32 + 2.0 ** -64
+SLOT_ROLL_SCALE = 999.0
+SLOT_ROLL_TABLE_SIZE = 1000
+
+
+def slot_roll_unit_float(word: int) -> float:
+    """Native f32 unit float from a shuffle word (double multiply, cvtpd2ps, +0.0f)."""
+
+    return _f32(_f32(float(int(word) & MASK32) * SLOT_ROLL_NORMALIZER) + 0.0)
+
+
+def slot_roll_index(word: int) -> int:
+    """Native planet placement-table index in [0, 999] from a shuffle word."""
+
+    return int(_f32(slot_roll_unit_float(word) * SLOT_ROLL_SCALE))
+
+
 def select_primary_building_for_sector(
     rng: DecoratorRNG | int | cTkSeed | tuple[int, int],
     placement_table: list[PlacementTableCell] | tuple[PlacementTableCell, ...],
@@ -1322,13 +1727,13 @@ def select_primary_building_for_sector(
     """
 
     state = rng if isinstance(rng, DecoratorRNG) else DecoratorRNG(rng)
-    if not placement_table:
-        raise ValueError("placement_table must contain at least one cell")
+    if len(placement_table) != SLOT_ROLL_TABLE_SIZE:
+        raise ValueError(
+            f"placement_table must be the native {SLOT_ROLL_TABLE_SIZE}-entry planet table"
+        )
 
-    slot = int(state.gen_float() * len(placement_table))
-    if slot >= len(placement_table):
-        slot = len(placement_table) - 1
-    probability_roll = state.gen_float()
+    slot = slot_roll_index(state.shuffle())
+    probability_roll = slot_roll_unit_float(state.shuffle())
     cell = placement_table[slot]
 
     if not cell.enabled:
@@ -2057,6 +2462,68 @@ def planet_placement_table(
         bi += per_cell[cell]
 
     return table
+
+
+# GcBuildingClassification.BuildingClassEnum, read from the current binary's
+# reflection table ({u64 value, char* name} pairs at 0x144f8da80, 63 entries).
+# The 63 building-definition cells index this enum directly (cell 16 = Portal,
+# override-only; cell 20 = DistressSignal, the crashed-ship selector row).
+BUILDING_CLASS_NAMES = (
+    "None", "TerrainResource", "Shelter", "Abandoned", "Terminal", "Shop",
+    "Outpost", "Waypoint", "Beacon", "RadioTower", "Observatory", "Depot",
+    "Factory", "Harvester", "Plaque", "Monolith", "Portal", "Ruin", "Debris",
+    "DamagedMachine", "DistressSignal", "LandingPad", "Base", "MissionTower",
+    "CrashedFreighter", "GraveInCave", "StoryGlitch", "TreasureRuins",
+    "GameStartSpawn", "WaterCrashedFreighter", "WaterTreasureRuins",
+    "WaterAbandoned", "WaterDistressSignal", "NPCDistressSignal", "NPCDebris",
+    "LargeBuilding", "Settlement_Hub", "Settlement_LandingZone", "Settlement_Bar",
+    "Settlement_Tower", "Settlement_Market", "Settlement_Small",
+    "Settlement_SmallIndustrial", "Settlement_Medium", "Settlement_Large",
+    "Settlement_Monument", "Settlement_SheriffsOffice", "Settlement_Double",
+    "Settlement_Farm", "Settlement_Factory", "Settlement_Clump", "DroneHive",
+    "SentinelDistressSignal", "AbandonedRobotCamp", "RobotHead", "DigSite",
+    "AncientGuardian", "Settlement_Hub_Builders", "Settlement_FishPond",
+    "Settlement_Builders_RoboArm", "CargoDrop", "ScrapYard", "Crashed_Swarm",
+)
+PORTAL_CELL = BUILDING_CLASS_NAMES.index("Portal")
+DISTRESS_SIGNAL_CELL = BUILDING_CLASS_NAMES.index("DistressSignal")
+
+
+def live_table_cell_ranges(
+    per_cell_counts: list[int] | tuple[int, ...],
+) -> list[tuple[int, int, int]]:
+    """Spawn-row ranges per building-definition cell: [(cell, start, end), ...].
+
+    The cGcBuildingSpawnData array is filled cell by cell in ascending order,
+    each cell contributing its first-pass emit count (`region_building_count`'s
+    per-cell list, or a live capture's). `end` is exclusive; empty cells are
+    omitted. Row numbers are therefore per-planet: never treat a row index as a
+    class id (2026-07-08 lesson: row 33 was Portal on 229/223-row planets but
+    DistressSignal on a 209-row one).
+    """
+
+    ranges = []
+    start = 0
+    for cell, count in enumerate(per_cell_counts):
+        if count < 0:
+            raise ValueError("per-cell counts must be non-negative")
+        if count:
+            ranges.append((cell, start, start + count))
+        start += count
+    return ranges
+
+
+def spawn_row_building_class(
+    row: int,
+    per_cell_counts: list[int] | tuple[int, ...],
+) -> tuple[int, str] | None:
+    """Attribute one spawn-array row to (cell, BuildingClassEnum name)."""
+
+    for cell, start, end in live_table_cell_ranges(per_cell_counts):
+        if start <= row < end:
+            name = BUILDING_CLASS_NAMES[cell] if cell < len(BUILDING_CLASS_NAMES) else None
+            return cell, name
+    return None
 
 
 def scan_vehiclecrash_filename_entries(
