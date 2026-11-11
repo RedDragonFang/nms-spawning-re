@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "system_ua_hex": "0x00002700FC164930",
+  "source": "live FUN_14153c570/FUN_140233ce0 region selection",
+  "planets": [
+    {
+      "k": 0,
+      "seed": 4905005210246158651,
+      "seed_hex": "0x441214403a29993b",
+      "planet_type": 1,
+      "relic_gate": 21,
+      "live_array_count": 223,
+      "region_selection": {
+        "generator": "0x9a5d8dc0",
+        "planet_type_region": 1,
+        "requested_index_from_relic_gate": 21,
+        "slot_count": 32,
+        "slots_ptr": "0x36a60400",
+        "non_null_indices": [
+          1,
+          3,
+          7,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          27,
+          28,
+          29
+        ],
+        "selected_index": 21,
+        "selected_entry": "0x153c5000",
+        "selected_name_ptr": "0x3eac8b443eac8b44",
+        "selected_name": ""
+      },
+      "region_selection_error": null
+    },
+    {
+      "k": 1,
+      "seed": 17637666896303976307,
+      "seed_hex": "0xf4c5949804dd6f73",
+      "planet_type": 0,
+      "relic_gate": 27,
+      "live_array_count": 224,
+      "region_selection": {
+        "generator": "0x9a5d8dc0",
+        "planet_type_region": 0,
+        "requested_index_from_relic_gate": 27,
+        "slot_count": 32,
+        "slots_ptr": "0x36a65100",
+        "non_null_indices": [
+          1,
+          2,
+          3,
+          7,
+          13,
+          14,
+          15,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          27
+        ],
+        "selected_index": 27,
+        "selected_entry": "0x153bf000",
+        "selected_name_ptr": "0x3d4ccccd3d4ccccd",
+        "selected_name": ""
+      },
+      "region_selection_error": null
+    },
+    {
+      "k": 2,
+      "seed": 4545654299027714575,
+      "seed_hex": "0x3f1568804546320f",
+      "planet_type": 3,
+      "relic_gate": 27,
+      "live_array_count": 229,
+      "region_selection": {
+        "generator": "0x9a5d8dc0",
+        "planet_type_region": 3,
+        "requested_index_from_relic_gate": 27,
+        "slot_count": 32,
+        "slots_ptr": "0x36a64800",
+        "non_null_indices": [
+          1,
+          3,
+          17,
+          20,
+          22,
+          24,
+          27,
+          28,
+          29
+        ],
+        "selected_index": 27,
+        "selected_entry": "0x153df000",
+        "selected_name_ptr": "0x3d4ccccd3d4ccccd",
+        "selected_name": ""
+      },
+      "region_selection_error": null
+    },
+    {
+      "k": 3,
+      "seed": 17743158096418518218,
+      "seed_hex": "0xf63c5c480a9f34ca",
+      "planet_type": 0,
+      "relic_gate": 19,
+      "live_array_count": 223,
+      "region_selection": {
+        "generator": "0x9a5d8dc0",
+        "planet_type_region": 0,
+        "requested_index_from_relic_gate": 19,
+        "slot_count": 32,
+        "slots_ptr": "0x36a65100",
+        "non_null_indices": [
+          1,
+          2,
+          3,
+          7,
+          13,
+          14,
+          15,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          27
+        ],
+        "selected_index": 19,
+        "selected_entry": "0x153b8000",
+        "selected_name_ptr": null,
+        "selected_name": ""
+      },
+      "region_selection_error": null
+    },
+    {
+      "k": 4,
+      "seed": 11855555503223237154,
+      "seed_hex": "0xa48764eab08c6a22",
+      "planet_type": 6,
+      "relic_gate": 20,
+      "live_array_count": 187,
+      "region_selection": {
+        "generator": "0x9a5d8dc0",
+        "planet_type_region": 6,
+        "requested_index_from_relic_gate": 20,
+        "slot_count": 32,
+        "slots_ptr": "0x36a61700",
+        "non_null_indices": [
+          1,
+          17,
+          20,
+          21
+        ],
+        "selected_index": 20,
+        "selected_entry": "0x1cfc1800",
+        "selected_name_ptr": "0x3d4ccccd3d4ccccd",
+        "selected_name": ""
+      },
+      "region_selection_error": null
+    },
+    {
+      "k": 5,
+      "seed": 9110547418026725341,
+      "seed_hex": "0x7e6f2a9b60d5cfdd",
+      "planet_type": 3,
+      "relic_gate": 22,
+      "live_array_count": 223,
+      "region_selection": {
+        "generator": "0x9a5d8dc0",
+        "planet_type_region": 3,
+        "requested_index_from_relic_gate": 22,
+        "slot_count": 32,
+        "slots_ptr": "0x36a64800",
+        "non_null_indices": [
+          1,
+          3,
+          17,
+          20,
+          22,
+          24,
+          27,
+          28,
+          29
+        ],
+        "selected_index": 22,
+        "selected_entry": "0x153dc000",
+        "selected_name_ptr": "0x3d4ccccd3d4ccccd",
+        "selected_name": ""
+      },
+      "region_selection_error": null
+    }
+  ]
+}

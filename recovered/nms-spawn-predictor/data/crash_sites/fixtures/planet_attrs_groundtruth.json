@@ -1,0 +1,86 @@
+{
+  "system_ua_hex": "0x2700fc164930",
+  "system": "Korvax (validation target)",
+  "captured": "2026-06-28 live, in-game on this system",
+  "note": "Ground-truth per-planet count inputs + live +0x32b8 sizes. Offsets verified vs FUN_1414db6d0 decompile. Use to refine region_building_count OFFLINE (no game needed). Targets: 223/224/229/223/187/223.",
+  "planets": [
+    {
+      "k": 0,
+      "seed": 4905005210246158651,
+      "seed_hex": "0x441214403a29993b",
+      "predicted_planet_seed": 4905005210246158651,
+      "seed_anchor_match": true,
+      "planet_type": 1,
+      "water_level": 0.0,
+      "relic_gate": 21,
+      "corrupt_race": 0,
+      "scrap_flag": 0,
+      "live_array_count": 223
+    },
+    {
+      "k": 1,
+      "seed": 17637666896303976307,
+      "seed_hex": "0xf4c5949804dd6f73",
+      "predicted_planet_seed": 17637666896303976307,
+      "seed_anchor_match": true,
+      "planet_type": 0,
+      "water_level": 120.0,
+      "relic_gate": 27,
+      "corrupt_race": 0,
+      "scrap_flag": 0,
+      "live_array_count": 224
+    },
+    {
+      "k": 2,
+      "seed": 4545654299027714575,
+      "seed_hex": "0x3f1568804546320f",
+      "predicted_planet_seed": 4545654299027714575,
+      "seed_anchor_match": true,
+      "planet_type": 3,
+      "water_level": 0.0,
+      "relic_gate": 27,
+      "corrupt_race": 0,
+      "scrap_flag": 1,
+      "live_array_count": 229
+    },
+    {
+      "k": 3,
+      "seed": 17743158096418518218,
+      "seed_hex": "0xf63c5c480a9f34ca",
+      "predicted_planet_seed": 17743158096418518218,
+      "seed_anchor_match": true,
+      "planet_type": 0,
+      "water_level": 0.0,
+      "relic_gate": 19,
+      "corrupt_race": 0,
+      "scrap_flag": 0,
+      "live_array_count": 223
+    },
+    {
+      "k": 4,
+      "seed": 11855555503223237154,
+      "seed_hex": "0xa48764eab08c6a22",
+      "predicted_planet_seed": 11855555503223237154,
+      "seed_anchor_match": true,
+      "planet_type": 6,
+      "water_level": 0.0,
+      "relic_gate": 20,
+      "corrupt_race": 0,
+      "scrap_flag": 0,
+      "live_array_count": 187
+    },
+    {
+      "k": 5,
+      "seed": 9110547418026725341,
+      "seed_hex": "0x7e6f2a9b60d5cfdd",
+      "predicted_planet_seed": 9110547418026725341,
+      "seed_anchor_match": true,
+      "planet_type": 3,
+      "water_level": 0.0,
+      "relic_gate": 22,
+      "corrupt_race": 0,
+      "scrap_flag": 0,
+      "live_array_count": 223
+    }
+  ]
+}

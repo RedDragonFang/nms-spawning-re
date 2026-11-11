@@ -1,0 +1,61 @@
+   350|         "source_offsets": {
+   351|           "mp_region_from_building_mpPlanet_minus": "0x8",
+   352|           "voxel_seed_from_cGcRegionTerrain_plus": "0xab0",
+   353|           "voxel_seed_valid_from_cGcRegionTerrain_plus": "0xab8"
+   354|         }
+   355|       }
+   356|     },
+   357|     {
+   358|       "planet_k": 3,
+   359|       "planet": "0x9a2f0790",
+   360|       "building_mpPlanet_field": "0xa28f6ee0",
+   361|       "spawn_data": "0xacb2230",
+   362|       "scene": "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+   363|       "scene_short": "DISTRESSSIGNAL/DISTRESSSCENE.SCENE",
+   364|       "seed": 5321134122949743933,
+   365|       "seed_hex": "0x49d8774ad0a1153d",
+   366|       "ship_model": "FIGHTER",
+   367|       "ship_class": 2,
+   368|       "exotic": false,
+   369|       "matrix_addr": "0xa28f5dec",
+   370|       "position_addr": "0xa28f5e10",
+   371|       "position_source": "matrix-signature",
+   372|       "world_position": [
+   373|         1447254.125,
+   374|         -37556.53125,
+   375|         -46552.429688
+   376|       ],
+   377|       "lat_long": [
+   378|         -1.485735,
+   379|         91.842343
+   380|       ],
+   381|       "target_delta_degrees": 0.004866,
+   382|       "terrain": {
+   383|         "mp_region": "0x1429d2b8b",
+   384|         "voxel_generator_seed": 5515581747158267940,
+   385|         "voxel_generator_seed_hex": "0x4c8b486050ff3824",
+   386|         "voxel_seed_valid_byte": 36,
+   387|         "voxel_seed_valid_u32": 55060516,
+   388|         "terrain_salt": 1994170175,
+   389|         "terrain_salt_hex": "0x76dc9f3f",
+   390|         "source_offsets": {
+   391|           "mp_region_from_building_mpPlanet_minus": "0x8",
+   392|           "voxel_seed_from_cGcRegionTerrain_plus": "0xab0",
+   393|           "voxel_seed_valid_from_cGcRegionTerrain_plus": "0xab8"
+   394|         }
+   395|       }
+   396|     },
+   397|     {
+   398|       "planet_k": 4,
+   399|       "planet": "0x9a3c9800",
+   400|       "building_mpPlanet_field": "0xa2b5e720",
+   401|       "spawn_data": "0xacd1510",
+   402|       "scene": "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+   403|       "scene_short": "DISTRESSSIGNAL/DISTRESSSCENE.SCENE",
+   404|       "seed": 7179088337683468318,
+   405|       "seed_hex": "0x63a13ece82c5d01e",
+   406|       "ship_model": "SCIENTIFIC",
+   407|       "ship_class": 3,
+   408|       "exotic": false,
+   409|       "matrix_addr": null,
+   410|       "position_addr": null,

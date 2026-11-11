@@ -1,0 +1,1982 @@
+{
+ "nms-spawn-predictor/1_extraction/extract_ship_descriptors.py": {
+  "status": "complete",
+  "lines": 74,
+  "source": "reads@2026-06-26T03:20:24.693Z",
+  "last_good": "2026-06-26T03:20:24.693Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T03:20:24.693Z assembled from range reads"
+ },
+ "nms-spawn-predictor/1_extraction/extract_ship_scenes.py": {
+  "status": "complete",
+  "lines": 78,
+  "source": "add@2026-06-26T03:23:46.148Z",
+  "last_good": "2026-06-26T03:25:30.987Z",
+  "applied_hunks": 3,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T03:25:30.987Z update (3 hunks)"
+ },
+ "nms-spawn-predictor/1_extraction/hgpak.py": {
+  "status": "complete",
+  "lines": 165,
+  "source": "reads@2026-06-30T04:25:08.203Z",
+  "last_good": "2026-06-30T04:25:08.203Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 1,
+  "last_event": "2026-06-30T04:25:08.203Z assembled from range reads"
+ },
+ "nms-spawn-predictor/2_mbin_analysis/parse_planetbuildingtable.py": {
+  "status": "complete",
+  "lines": 159,
+  "source": "reads@2026-06-30T04:25:08.173Z",
+  "last_good": "2026-06-30T04:25:08.173Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:25:08.173Z assembled from range reads"
+ },
+ "nms-spawn-predictor/3_exe_analysis/decompile_addresses.py": {
+  "status": "complete",
+  "lines": 52,
+  "source": "reads@2026-06-28T00:50:45.378Z",
+  "last_good": "2026-06-28T00:50:45.378Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T00:50:45.378Z assembled from range reads"
+ },
+ "nms-spawn-predictor/3_exe_analysis/find_field_writers.py": {
+  "status": "complete",
+  "lines": 95,
+  "source": "reads@2026-06-30T04:25:38.839Z",
+  "last_good": "2026-06-30T04:25:38.839Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:25:38.839Z assembled from range reads"
+ },
+ "nms-spawn-predictor/3_exe_analysis/renms_reference/skyscraper/simulation/environment/regiondata/terrain/GcRegionTerrainFar.h": {
+  "status": "complete",
+  "lines": 39,
+  "source": "reads@2026-06-28T00:50:25.225Z",
+  "last_good": "2026-06-28T00:50:25.225Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T00:50:25.225Z assembled from range reads"
+ },
+ "nms-spawn-predictor/3_exe_analysis/renms_reference/skyscraper/simulation/environment/regiondecorators/GcRegionDecoratorBuildings.h": {
+  "status": "complete",
+  "lines": 80,
+  "source": "reads@2026-06-28T00:50:25.200Z",
+  "last_good": "2026-06-28T00:50:25.200Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T00:50:25.200Z assembled from range reads"
+ },
+ "nms-spawn-predictor/3_exe_analysis/renms_reference/skyscraper/simulation/solarsystem/buildings/GcBuilding.h": {
+  "status": "complete",
+  "lines": 76,
+  "source": "reads@2026-06-28T00:50:25.200Z",
+  "last_good": "2026-06-28T00:50:25.200Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T00:50:25.200Z assembled from range reads"
+ },
+ "nms-spawn-predictor/3_exe_analysis/renms_reference/skyscraper/simulation/solarsystem/buildings/GcPlanetBuildingGenerator.h": {
+  "status": "complete",
+  "lines": 39,
+  "source": "reads@2026-06-26T04:26:00.506Z",
+  "last_good": "2026-06-26T04:26:00.506Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T04:26:00.506Z assembled from range reads"
+ },
+ "nms-spawn-predictor/3_exe_analysis/run_decompile_addresses.sh": {
+  "status": "complete",
+  "lines": 9,
+  "source": "reads@2026-06-26T04:04:11.959Z",
+  "last_good": "2026-06-26T04:04:11.959Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T04:04:11.959Z assembled from range reads"
+ },
+ "nms-spawn-predictor/3_exe_analysis/run_xrefs.sh": {
+  "status": "complete",
+  "lines": 8,
+  "source": "reads@2026-06-28T00:51:24.674Z",
+  "last_good": "2026-06-28T00:51:24.674Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T00:51:24.674Z assembled from range reads"
+ },
+ "nms-spawn-predictor/3_exe_analysis/xrefs.py": {
+  "status": "complete",
+  "lines": 45,
+  "source": "reads@2026-06-28T00:50:45.358Z",
+  "last_good": "2026-06-28T00:50:45.358Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T00:50:45.358Z assembled from range reads"
+ },
+ "nms-spawn-predictor/4_seed_engine/crash_sites.py": {
+  "status": "approx",
+  "lines": 2156,
+  "source": "reads@2026-06-30T04:15:11.177Z",
+  "last_good": "2026-07-04T22:12:13.656Z",
+  "applied_hunks": 66,
+  "lost_hunks": 11,
+  "healed_reads": 25,
+  "last_event": "2026-07-04T22:12:13.656Z update (1 hunks)"
+ },
+ "nms-spawn-predictor/4_seed_engine/descriptors.py": {
+  "status": "complete",
+  "lines": 291,
+  "source": "reads@2026-06-26T04:13:05.797Z",
+  "last_good": "2026-06-26T04:13:05.797Z",
+  "applied_hunks": 0,
+  "lost_hunks": 6,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T04:13:05.797Z assembled from range reads"
+ },
+ "nms-spawn-predictor/4_seed_engine/first_wave.py": {
+  "status": "complete",
+  "lines": 71,
+  "source": "reads@2026-06-27T06:01:17.467Z",
+  "last_good": "2026-06-27T06:01:17.467Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 1,
+  "last_event": "2026-06-27T06:01:17.467Z assembled from range reads"
+ },
+ "nms-spawn-predictor/4_seed_engine/galaxy.py": {
+  "status": "partial",
+  "lines": 260,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 28,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T05:12:08.332Z update (no base, 1 hunks lost)"
+ },
+ "nms-spawn-predictor/4_seed_engine/game_globals.py": {
+  "status": "complete",
+  "lines": 69,
+  "source": "reads@2026-06-30T04:20:21.149Z",
+  "last_good": "2026-06-30T04:20:21.149Z",
+  "applied_hunks": 3,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:20:21.149Z assembled from range reads"
+ },
+ "nms-spawn-predictor/4_seed_engine/predictor.py": {
+  "status": "complete",
+  "lines": 827,
+  "source": "reads@2026-06-29T03:51:13.963Z",
+  "last_good": "2026-06-29T03:56:42.699Z",
+  "applied_hunks": 70,
+  "lost_hunks": 0,
+  "healed_reads": 5,
+  "last_event": "2026-06-29T03:56:42.699Z update (2 hunks)"
+ },
+ "nms-spawn-predictor/4_seed_engine/prng.py": {
+  "status": "complete",
+  "lines": 195,
+  "source": "reads@2026-06-28T01:02:58.927Z",
+  "last_good": "2026-06-28T01:02:58.927Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 1,
+  "last_event": "2026-06-28T01:02:58.927Z assembled from range reads"
+ },
+ "nms-spawn-predictor/4_seed_engine/scene_descriptors.py": {
+  "status": "complete",
+  "lines": 197,
+  "source": "reads@2026-06-26T03:45:23.700Z",
+  "last_good": "2026-06-26T03:45:23.700Z",
+  "applied_hunks": 14,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T03:45:23.700Z assembled from range reads"
+ },
+ "nms-spawn-predictor/4_seed_engine/ship_appearance.py": {
+  "status": "complete",
+  "lines": 44,
+  "source": "add@2026-06-26T04:14:41.633Z",
+  "last_good": "2026-06-26T04:14:41.633Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T04:14:41.633Z add"
+ },
+ "nms-spawn-predictor/4_seed_engine/ship_scene_catalog.py": {
+  "status": "complete",
+  "lines": 150,
+  "source": "reads@2026-06-26T03:45:23.695Z",
+  "last_good": "2026-06-26T03:45:42.055Z",
+  "applied_hunks": 5,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T03:45:42.055Z update (5 hunks)"
+ },
+ "nms-spawn-predictor/4_seed_engine/ships.py": {
+  "status": "complete",
+  "lines": 742,
+  "source": "add@2026-06-25T03:47:57.403Z",
+  "last_good": "2026-06-25T05:10:55.331Z",
+  "applied_hunks": 36,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T05:10:55.331Z update (4 hunks)"
+ },
+ "nms-spawn-predictor/4_seed_engine/terrain_elevation.py": {
+  "status": "complete",
+  "lines": 551,
+  "source": "reads@2026-07-04T22:09:38.438Z",
+  "last_good": "2026-07-04T22:09:38.438Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:09:38.438Z assembled from range reads"
+ },
+ "nms-spawn-predictor/5_validation/deobfuscate.py": {
+  "status": "complete",
+  "lines": 30,
+  "source": "reads@2026-06-27T05:46:37.362Z",
+  "last_good": "2026-06-27T05:46:37.362Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-27T05:46:37.362Z assembled from range reads"
+ },
+ "nms-spawn-predictor/5_validation/extract_ground_truth.py": {
+  "status": "partial",
+  "lines": 33,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/5_validation/hg_save.py": {
+  "status": "complete",
+  "lines": 50,
+  "source": "reads@2026-06-27T05:46:37.391Z",
+  "last_good": "2026-06-27T05:46:37.391Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-27T05:46:37.391Z assembled from range reads"
+ },
+ "nms-spawn-predictor/5_validation/validate_building_table.py": {
+  "status": "complete",
+  "lines": 92,
+  "source": "reads@2026-06-27T05:11:30.760Z",
+  "last_good": "2026-06-27T05:11:30.760Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-27T05:11:30.760Z assembled from range reads"
+ },
+ "nms-spawn-predictor/5_validation/validate_crash_sites.py": {
+  "status": "approx",
+  "lines": 952,
+  "source": "reads@2026-06-30T04:14:52.682Z",
+  "last_good": "2026-07-04T22:17:29.464Z",
+  "applied_hunks": 59,
+  "lost_hunks": 2,
+  "healed_reads": 8,
+  "last_event": "2026-07-04T22:17:29.464Z update (1 hunks)"
+ },
+ "nms-spawn-predictor/5_validation/validate_expert_boundaries.py": {
+  "status": "complete",
+  "lines": 74,
+  "source": "reads@2026-06-29T03:51:29.246Z",
+  "last_good": "2026-06-29T03:56:50.307Z",
+  "applied_hunks": 4,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-29T03:56:50.307Z update (1 hunks)"
+ },
+ "nms-spawn-predictor/5_validation/validate_first_wave.py": {
+  "status": "complete",
+  "lines": 37,
+  "source": "reads@2026-06-27T05:37:50.094Z",
+  "last_good": "2026-06-27T05:37:50.094Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-27T05:37:50.094Z assembled from range reads"
+ },
+ "nms-spawn-predictor/5_validation/validate_galaxy.py": {
+  "status": "complete",
+  "lines": 33,
+  "source": "reads@2026-06-25T05:34:39.814Z",
+  "last_good": "2026-06-25T05:34:39.814Z",
+  "applied_hunks": 2,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T05:34:39.814Z assembled from range reads"
+ },
+ "nms-spawn-predictor/5_validation/validate_planet_layout.py": {
+  "status": "complete",
+  "lines": 33,
+  "source": "reads@2026-06-25T04:24:56.838Z",
+  "last_good": "2026-06-25T04:24:56.838Z",
+  "applied_hunks": 5,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T04:24:56.838Z assembled from range reads"
+ },
+ "nms-spawn-predictor/5_validation/validate_ship_appearance.py": {
+  "status": "complete",
+  "lines": 82,
+  "source": "add@2026-06-26T04:13:38.466Z",
+  "last_good": "2026-06-26T04:13:38.466Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T04:13:38.466Z add"
+ },
+ "nms-spawn-predictor/5_validation/validate_ships.py": {
+  "status": "complete",
+  "lines": 205,
+  "source": "reads@2026-06-30T04:20:21.105Z",
+  "last_good": "2026-06-30T04:20:21.105Z",
+  "applied_hunks": 34,
+  "lost_hunks": 0,
+  "healed_reads": 1,
+  "last_event": "2026-06-30T04:20:21.105Z assembled from range reads"
+ },
+ "nms-spawn-predictor/5_validation/validate_system_attributes.py": {
+  "status": "complete",
+  "lines": 45,
+  "source": "add@2026-06-25T03:39:06.490Z",
+  "last_good": "2026-06-25T04:28:45.797Z",
+  "applied_hunks": 1,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T04:28:45.797Z update (1 hunks)"
+ },
+ "nms-spawn-predictor/5_validation/validate_systems.py": {
+  "status": "complete",
+  "lines": 26,
+  "source": "add@2026-06-25T03:04:38.503Z",
+  "last_good": "2026-06-25T03:04:38.503Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T03:04:38.503Z add"
+ },
+ "nms-spawn-predictor/6_ui/backend/app.py": {
+  "status": "complete",
+  "lines": 197,
+  "source": "reads@2026-06-29T03:50:57.958Z",
+  "last_good": "2026-06-29T03:50:57.958Z",
+  "applied_hunks": 17,
+  "lost_hunks": 13,
+  "healed_reads": 2,
+  "last_event": "2026-06-29T03:50:57.958Z assembled from range reads"
+ },
+ "nms-spawn-predictor/6_ui/frontend/index.html": {
+  "status": "complete",
+  "lines": 262,
+  "source": "reads@2026-06-29T03:51:29.239Z",
+  "last_good": "2026-06-29T03:54:14.130Z",
+  "applied_hunks": 14,
+  "lost_hunks": 20,
+  "healed_reads": 0,
+  "last_event": "2026-06-29T03:54:14.130Z update (4 hunks)"
+ },
+ "nms-spawn-predictor/AGENTS.md": {
+  "status": "complete",
+  "lines": 125,
+  "source": "reads@2026-07-04T22:09:25.279Z",
+  "last_good": "2026-07-04T22:09:25.279Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:09:25.279Z assembled from range reads"
+ },
+ "nms-spawn-predictor/README.md": {
+  "status": "complete",
+  "lines": 49,
+  "source": "reads@2026-06-29T03:54:52.162Z",
+  "last_good": "2026-06-29T03:55:21.324Z",
+  "applied_hunks": 5,
+  "lost_hunks": 0,
+  "healed_reads": 1,
+  "last_event": "2026-06-29T03:55:21.324Z update (1 hunks)"
+ },
+ "nms-spawn-predictor/data/crash_sites/fixtures/building_definitions_runtime.json": {
+  "status": "partial",
+  "lines": 80,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/crash_sites/fixtures/cluster_membership_runtime.json": {
+  "status": "partial",
+  "lines": 220,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/crash_sites/fixtures/known_site_roundtrip.json": {
+  "status": "complete",
+  "lines": 97,
+  "source": "reads@2026-06-30T04:29:10.378Z",
+  "last_good": "2026-06-30T04:37:44.433Z",
+  "applied_hunks": 3,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:37:44.433Z update (1 hunks)"
+ },
+ "nms-spawn-predictor/data/crash_sites/fixtures/live_scan_20260629_223435_target_k3_distress.json": {
+  "status": "partial",
+  "lines": 61,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/crash_sites/fixtures/placed_crashed_ship_target_25_46_130_11.json": {
+  "status": "complete",
+  "lines": 349,
+  "source": "reads@2026-06-30T04:19:50.061Z",
+  "last_good": "2026-06-30T04:19:50.061Z",
+  "applied_hunks": 0,
+  "lost_hunks": 1,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:19:50.061Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/crash_sites/fixtures/placed_crashed_ships_runtime.json": {
+  "status": "complete",
+  "lines": 262,
+  "source": "reads@2026-06-30T04:19:38.382Z",
+  "last_good": "2026-06-30T04:19:38.382Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:19:38.382Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/crash_sites/fixtures/planet_attrs_groundtruth.json": {
+  "status": "complete",
+  "lines": 86,
+  "source": "reads@2026-06-28T22:28:49.452Z",
+  "last_good": "2026-06-28T22:28:49.452Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T22:28:49.452Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/crash_sites/fixtures/planet_attrs_live_probe.json": {
+  "status": "lost",
+  "lines": 0,
+  "source": "deleted@2026-06-28T22:51:49.836Z",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T22:51:49.836Z delete"
+ },
+ "nms-spawn-predictor/data/crash_sites/fixtures/planet_attrs_runtime.json": {
+  "status": "partial",
+  "lines": 220,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/crash_sites/fixtures/region_selection_runtime.json": {
+  "status": "complete",
+  "lines": 203,
+  "source": "reads@2026-06-30T04:19:38.383Z",
+  "last_good": "2026-06-30T04:19:38.383Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:19:38.383Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/crash_sites/fixtures/target_vicinity_25_46_130_11.json": {
+  "status": "partial",
+  "lines": 220,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 1,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T23:21:39.485Z update (no base, 1 hunks lost)"
+ },
+ "nms-spawn-predictor/data/crash_sites/fixtures/terrain_elevation_live_20260704.json": {
+  "status": "partial",
+  "lines": 80,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/game_globals/nms_5_97_ship_models.json": {
+  "status": "complete",
+  "lines": 52,
+  "source": "add@2026-06-25T04:39:21.182Z",
+  "last_good": "2026-06-25T04:39:21.182Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T04:39:21.182Z add"
+ },
+ "nms-spawn-predictor/data/game_globals/nms_5_97_solar.json": {
+  "status": "complete",
+  "lines": 46,
+  "source": "add@2026-06-25T04:27:22.357Z",
+  "last_good": "2026-06-25T04:27:22.357Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T04:27:22.357Z add"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_140233ce0__140233ce0.c": {
+  "status": "complete",
+  "lines": 34,
+  "source": "reads@2026-06-28T22:29:11.409Z",
+  "last_good": "2026-06-28T22:29:11.409Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T22:29:11.409Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_140507e50__140507e50.c": {
+  "status": "partial",
+  "lines": 39,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1406047e0__1406047e0.c": {
+  "status": "complete",
+  "lines": 213,
+  "source": "reads@2026-06-25T05:11:51.754Z",
+  "last_good": "2026-06-25T05:11:51.754Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T05:11:51.754Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_141143610__141143610.c": {
+  "status": "partial",
+  "lines": 220,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_14115a130__14115a130.c": {
+  "status": "complete",
+  "lines": 61,
+  "source": "reads@2026-06-28T01:43:24.002Z",
+  "last_good": "2026-06-28T01:43:24.002Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T01:43:24.002Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_14115a7c0__14115a7c0.c": {
+  "status": "complete",
+  "lines": 117,
+  "source": "reads@2026-06-30T04:24:44.572Z",
+  "last_good": "2026-06-30T04:24:44.572Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:24:44.572Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_14115aea0__14115aea0.c": {
+  "status": "complete",
+  "lines": 76,
+  "source": "reads@2026-06-30T04:24:55.305Z",
+  "last_good": "2026-06-30T04:24:55.305Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:24:55.305Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_14115b1a0__14115b1a0.c": {
+  "status": "complete",
+  "lines": 122,
+  "source": "reads@2026-07-04T21:42:44.275Z",
+  "last_good": "2026-07-04T21:42:44.275Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T21:42:44.275Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_14115b500__14115b500.c": {
+  "status": "complete",
+  "lines": 623,
+  "source": "reads@2026-07-04T22:02:43.414Z",
+  "last_good": "2026-07-04T22:02:43.414Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:02:43.414Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_14115df30__14115df30.c": {
+  "status": "complete",
+  "lines": 91,
+  "source": "reads@2026-06-30T04:24:55.331Z",
+  "last_good": "2026-06-30T04:24:55.331Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:24:55.331Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_141160f80__141160f80.c": {
+  "status": "complete",
+  "lines": 27,
+  "source": "reads@2026-06-28T01:42:31.112Z",
+  "last_good": "2026-06-28T01:42:31.112Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T01:42:31.112Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1411658e0__1411658e0.c": {
+  "status": "partial",
+  "lines": 220,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_141173e30__141173e30.c": {
+  "status": "complete",
+  "lines": 35,
+  "source": "reads@2026-06-28T01:44:01.473Z",
+  "last_good": "2026-06-28T01:44:01.473Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T01:44:01.473Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_14117fbb0__14117fbb0.c": {
+  "status": "complete",
+  "lines": 188,
+  "source": "reads@2026-06-30T04:39:26.544Z",
+  "last_good": "2026-06-30T04:39:26.544Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:39:26.544Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_141182530__141182530.c": {
+  "status": "complete",
+  "lines": 157,
+  "source": "reads@2026-06-28T01:45:20.381Z",
+  "last_good": "2026-06-28T01:45:20.381Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T01:45:20.381Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_141183140__141183140.c": {
+  "status": "complete",
+  "lines": 762,
+  "source": "reads@2026-07-04T22:09:58.363Z",
+  "last_good": "2026-07-04T22:09:58.363Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:09:58.363Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_141187ca0__141187ca0.c": {
+  "status": "partial",
+  "lines": 260,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_141188ac0__141188ac0.c": {
+  "status": "complete",
+  "lines": 93,
+  "source": "reads@2026-06-28T01:12:55.824Z",
+  "last_good": "2026-06-28T01:12:55.824Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T01:12:55.824Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1411894c0__1411894c0.c": {
+  "status": "complete",
+  "lines": 606,
+  "source": "reads@2026-06-28T00:53:35.712Z",
+  "last_good": "2026-06-28T00:53:35.712Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T00:53:35.712Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_141192ce0__141192ce0.c": {
+  "status": "complete",
+  "lines": 472,
+  "source": "reads@2026-06-28T00:53:35.723Z",
+  "last_good": "2026-06-28T00:53:35.723Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T00:53:35.723Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_14119c6b0__14119c6b0.c": {
+  "status": "complete",
+  "lines": 10,
+  "source": "reads@2026-06-28T00:52:17.079Z",
+  "last_good": "2026-06-28T00:52:17.079Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T00:52:17.079Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_14119c7e0__14119c7e0.c": {
+  "status": "complete",
+  "lines": 13,
+  "source": "reads@2026-06-28T00:53:35.723Z",
+  "last_good": "2026-06-28T00:53:35.723Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T00:53:35.723Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_14119d250__14119d250.c": {
+  "status": "complete",
+  "lines": 20,
+  "source": "reads@2026-06-28T00:53:35.776Z",
+  "last_good": "2026-06-28T00:53:35.776Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T00:53:35.776Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1412161c0__1412161c0.c": {
+  "status": "complete",
+  "lines": 143,
+  "source": "reads@2026-06-25T03:11:18.838Z",
+  "last_good": "2026-06-25T03:11:18.838Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T03:11:18.838Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_141216440__141216440.c": {
+  "status": "complete",
+  "lines": 198,
+  "source": "reads@2026-06-25T02:59:36.825Z",
+  "last_good": "2026-06-25T02:59:36.825Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T02:59:36.825Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1412174f0__1412174f0.c": {
+  "status": "complete",
+  "lines": 277,
+  "source": "reads@2026-06-25T02:59:14.865Z",
+  "last_good": "2026-06-25T02:59:14.865Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T02:59:14.865Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_141226b20__141226b20.c": {
+  "status": "complete",
+  "lines": 335,
+  "source": "reads@2026-06-25T03:03:29.968Z",
+  "last_good": "2026-06-25T03:03:29.968Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T03:03:29.968Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_141227420__141227420.c": {
+  "status": "complete",
+  "lines": 258,
+  "source": "reads@2026-06-25T03:03:29.958Z",
+  "last_good": "2026-06-25T03:03:29.958Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T03:03:29.958Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_14137a5c0__14137a5c0.c": {
+  "status": "partial",
+  "lines": 142,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_14139e820__14139e820.c": {
+  "status": "complete",
+  "lines": 50,
+  "source": "reads@2026-06-26T04:09:36.927Z",
+  "last_good": "2026-06-26T04:09:36.927Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T04:09:36.927Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1414d58a0__1414d58a0.c": {
+  "status": "complete",
+  "lines": 83,
+  "source": "reads@2026-07-04T22:09:38.440Z",
+  "last_good": "2026-07-04T22:09:38.440Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:09:38.440Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1414d5b30__1414d5b30.c": {
+  "status": "complete",
+  "lines": 97,
+  "source": "reads@2026-06-28T01:03:29.118Z",
+  "last_good": "2026-06-28T01:03:29.118Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T01:03:29.118Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1414d5d10__1414d5d10.c": {
+  "status": "complete",
+  "lines": 333,
+  "source": "reads@2026-06-30T04:14:59.984Z",
+  "last_good": "2026-06-30T04:14:59.984Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:14:59.984Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1414d6680__1414d6680.c": {
+  "status": "complete",
+  "lines": 58,
+  "source": "reads@2026-07-04T22:09:38.489Z",
+  "last_good": "2026-07-04T22:09:38.489Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:09:38.489Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1414d6820__1414d6820.c": {
+  "status": "complete",
+  "lines": 1746,
+  "source": "reads@2026-06-30T04:15:34.952Z",
+  "last_good": "2026-06-30T04:15:34.952Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:15:34.952Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1414d9490__1414d9490.c": {
+  "status": "complete",
+  "lines": 100,
+  "source": "reads@2026-06-28T22:47:48.553Z",
+  "last_good": "2026-06-28T22:47:48.553Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T22:47:48.553Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1414da2f0__1414da2f0.c": {
+  "status": "complete",
+  "lines": 856,
+  "source": "reads@2026-07-04T22:09:58.382Z",
+  "last_good": "2026-07-04T22:09:58.382Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:09:58.382Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1414db6d0__1414db6d0.c": {
+  "status": "complete",
+  "lines": 569,
+  "source": "reads@2026-06-28T22:29:03.811Z",
+  "last_good": "2026-06-28T22:29:03.811Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T22:29:03.811Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1414dc660__1414dc660.c": {
+  "status": "complete",
+  "lines": 32,
+  "source": "reads@2026-06-26T04:23:15.067Z",
+  "last_good": "2026-06-26T04:23:15.067Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T04:23:15.067Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1414dc770__1414dc770.c": {
+  "status": "partial",
+  "lines": 220,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1414fae20__1414fae20.c": {
+  "status": "complete",
+  "lines": 38,
+  "source": "reads@2026-06-28T22:46:39.385Z",
+  "last_good": "2026-06-28T22:46:39.385Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T22:46:39.385Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_141501330__141501330.c": {
+  "status": "partial",
+  "lines": 260,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_14150deb0__14150deb0.c": {
+  "status": "complete",
+  "lines": 21,
+  "source": "reads@2026-06-26T04:23:15.011Z",
+  "last_good": "2026-06-26T04:23:15.011Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T04:23:15.011Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1415137f0__1415137f0.c": {
+  "status": "partial",
+  "lines": 575,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_141516d10__141516d10.c": {
+  "status": "partial",
+  "lines": 653,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_14153c570__14153c570.c": {
+  "status": "partial",
+  "lines": 56,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_14154f870__14154f870.c": {
+  "status": "partial",
+  "lines": 280,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_141551be0__141551be0.c": {
+  "status": "complete",
+  "lines": 24,
+  "source": "reads@2026-06-28T22:48:07.722Z",
+  "last_good": "2026-06-28T22:48:07.722Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T22:48:07.722Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1415d3e60__1415d3e60.c": {
+  "status": "partial",
+  "lines": 371,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1415d8d80__1415d8d80.c": {
+  "status": "partial",
+  "lines": 430,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1415d99a0__1415d99a0.c": {
+  "status": "complete",
+  "lines": 110,
+  "source": "reads@2026-06-25T04:35:45.085Z",
+  "last_good": "2026-06-25T04:35:45.085Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T04:35:45.085Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1415d9c40__1415d9c40.c": {
+  "status": "partial",
+  "lines": 250,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_14181e8f0__14181e8f0.c": {
+  "status": "complete",
+  "lines": 279,
+  "source": "reads@2026-07-04T21:44:54.144Z",
+  "last_good": "2026-07-04T21:44:54.144Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T21:44:54.144Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1418215f0__1418215f0.c": {
+  "status": "complete",
+  "lines": 503,
+  "source": "reads@2026-07-04T21:44:44.835Z",
+  "last_good": "2026-07-04T21:44:44.835Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T21:44:44.835Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_141a4f2e0__141a4f2e0.c": {
+  "status": "complete",
+  "lines": 12,
+  "source": "reads@2026-06-26T03:38:36.616Z",
+  "last_good": "2026-06-26T03:38:36.616Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T03:38:36.616Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_142081f00__142081f00.c": {
+  "status": "partial",
+  "lines": 160,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_14297c330__14297c330.c": {
+  "status": "complete",
+  "lines": 103,
+  "source": "reads@2026-07-04T21:50:57.164Z",
+  "last_good": "2026-07-04T21:50:57.164Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T21:50:57.164Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_14297e8f0__14297e8f0.c": {
+  "status": "complete",
+  "lines": 49,
+  "source": "reads@2026-07-04T21:42:44.293Z",
+  "last_good": "2026-07-04T21:42:44.293Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T21:42:44.293Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_14297ea50__14297ea50.c": {
+  "status": "complete",
+  "lines": 44,
+  "source": "reads@2026-07-04T21:42:44.294Z",
+  "last_good": "2026-07-04T21:42:44.294Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T21:42:44.294Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_1429824f0__1429824f0.c": {
+  "status": "complete",
+  "lines": 159,
+  "source": "reads@2026-07-04T21:51:22.690Z",
+  "last_good": "2026-07-04T21:51:22.690Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T21:51:22.690Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_142b16280__142b16280.c": {
+  "status": "complete",
+  "lines": 75,
+  "source": "reads@2026-06-26T03:38:36.616Z",
+  "last_good": "2026-06-26T03:38:36.616Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T03:38:36.616Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_142b16500__142b16500.c": {
+  "status": "complete",
+  "lines": 144,
+  "source": "reads@2026-06-26T03:38:36.616Z",
+  "last_good": "2026-06-26T03:38:36.616Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T03:38:36.616Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_142b16870__142b16870.c": {
+  "status": "complete",
+  "lines": 126,
+  "source": "reads@2026-06-26T03:38:13.369Z",
+  "last_good": "2026-06-26T03:38:13.369Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T03:38:13.369Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_142b180d0__142b180d0.c": {
+  "status": "complete",
+  "lines": 72,
+  "source": "reads@2026-06-26T03:38:13.405Z",
+  "last_good": "2026-06-26T03:38:13.405Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T03:38:13.405Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_142b1ce00__142b1ce00.c": {
+  "status": "complete",
+  "lines": 25,
+  "source": "reads@2026-06-26T03:37:52.255Z",
+  "last_good": "2026-06-26T03:37:52.255Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T03:37:52.255Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_142b1ce20__142b1ce20.c": {
+  "status": "complete",
+  "lines": 37,
+  "source": "reads@2026-06-26T03:37:52.261Z",
+  "last_good": "2026-06-26T03:37:52.261Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T03:37:52.261Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_142b1cf50__142b1cf50.c": {
+  "status": "complete",
+  "lines": 107,
+  "source": "reads@2026-06-26T03:38:13.397Z",
+  "last_good": "2026-06-26T03:38:13.397Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T03:38:13.397Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_142b1d570__142b1d570.c": {
+  "status": "complete",
+  "lines": 18,
+  "source": "reads@2026-06-26T03:37:40.989Z",
+  "last_good": "2026-06-26T03:37:40.989Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T03:37:40.989Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_142b1eea0__142b1eea0.c": {
+  "status": "complete",
+  "lines": 217,
+  "source": "reads@2026-06-26T03:38:13.369Z",
+  "last_good": "2026-06-26T03:38:13.369Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T03:38:13.369Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_142b20a20__142b20a20.c": {
+  "status": "complete",
+  "lines": 20,
+  "source": "reads@2026-06-26T03:38:36.661Z",
+  "last_good": "2026-06-26T03:38:36.661Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T03:38:36.661Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_142b287c0__142b287c0.c": {
+  "status": "complete",
+  "lines": 24,
+  "source": "reads@2026-07-04T21:42:32.033Z",
+  "last_good": "2026-07-04T21:42:32.033Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T21:42:32.033Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_142b28870__142b28870.c": {
+  "status": "complete",
+  "lines": 300,
+  "source": "reads@2026-07-04T21:42:32.010Z",
+  "last_good": "2026-07-04T21:42:32.010Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T21:42:32.010Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_142b292f0__142b292f0.c": {
+  "status": "complete",
+  "lines": 128,
+  "source": "reads@2026-07-04T21:33:07.886Z",
+  "last_good": "2026-07-04T21:33:07.886Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T21:33:07.886Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_142b2aee0__142b2aee0.c": {
+  "status": "complete",
+  "lines": 18,
+  "source": "reads@2026-06-28T01:26:52.654Z",
+  "last_good": "2026-06-28T01:26:52.654Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T01:26:52.654Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_142b2c480__142b2c480.c": {
+  "status": "complete",
+  "lines": 36,
+  "source": "reads@2026-06-28T01:26:52.662Z",
+  "last_good": "2026-06-28T01:26:52.662Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T01:26:52.662Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/ghidra_exports/pseudocode/FUN_142b2c550__142b2c550.c": {
+  "status": "complete",
+  "lines": 27,
+  "source": "reads@2026-06-30T04:24:55.306Z",
+  "last_good": "2026-06-30T04:24:55.306Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:24:55.306Z assembled from range reads"
+ },
+ "nms-spawn-predictor/data/re/current_claims_2026-06-29.jsonl": {
+  "status": "complete",
+  "lines": 13,
+  "source": "reads@2026-06-30T04:14:41.499Z",
+  "last_good": "2026-06-30T04:30:51.200Z",
+  "applied_hunks": 4,
+  "lost_hunks": 0,
+  "healed_reads": 1,
+  "last_event": "2026-06-30T04:30:51.200Z update (1 hunks)"
+ },
+ "nms-spawn-predictor/data/ship_descriptors/validation/live_selections.json": {
+  "status": "partial",
+  "lines": 220,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms-spawn-predictor/docs/BLOCKERS.md": {
+  "status": "complete",
+  "lines": 42,
+  "source": "reads@2026-06-29T03:47:31.277Z",
+  "last_good": "2026-06-29T03:47:31.277Z",
+  "applied_hunks": 0,
+  "lost_hunks": 2,
+  "healed_reads": 0,
+  "last_event": "2026-06-29T03:47:31.277Z assembled from range reads"
+ },
+ "nms-spawn-predictor/docs/README.md": {
+  "status": "complete",
+  "lines": 33,
+  "source": "reads@2026-06-30T02:50:30.315Z",
+  "last_good": "2026-06-30T02:50:30.315Z",
+  "applied_hunks": 4,
+  "lost_hunks": 0,
+  "healed_reads": 1,
+  "last_event": "2026-06-30T02:50:30.315Z assembled from range reads"
+ },
+ "nms-spawn-predictor/docs/algorithm_notes.md": {
+  "status": "lost",
+  "lines": 0,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 3,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T04:48:06.063Z update (no base, 2 hunks lost)"
+ },
+ "nms-spawn-predictor/docs/claude_handoff.md": {
+  "status": "complete",
+  "lines": 454,
+  "source": "reads@2026-06-30T02:50:41.634Z",
+  "last_good": "2026-06-30T02:50:41.634Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T02:50:41.634Z assembled from range reads"
+ },
+ "nms-spawn-predictor/docs/codex_handoff_track_b_offline.md": {
+  "status": "partial",
+  "lines": 411,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 21,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T01:52:19.223Z update (no base, 2 hunks lost)"
+ },
+ "nms-spawn-predictor/docs/crash_site_generation.md": {
+  "status": "complete",
+  "lines": 308,
+  "source": "reads@2026-06-30T04:14:32.664Z",
+  "last_good": "2026-06-30T04:30:06.063Z",
+  "applied_hunks": 9,
+  "lost_hunks": 0,
+  "healed_reads": 2,
+  "last_event": "2026-06-30T04:30:06.063Z update (3 hunks)"
+ },
+ "nms-spawn-predictor/docs/current_truth_2026-06-29.md": {
+  "status": "complete",
+  "lines": 203,
+  "source": "reads@2026-06-30T04:27:43.806Z",
+  "last_good": "2026-06-30T04:31:18.789Z",
+  "applied_hunks": 2,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:31:18.789Z update (2 hunks)"
+ },
+ "nms-spawn-predictor/docs/finish_plan.md": {
+  "status": "complete",
+  "lines": 158,
+  "source": "reads@2026-06-30T04:14:41.470Z",
+  "last_good": "2026-06-30T04:14:41.470Z",
+  "applied_hunks": 7,
+  "lost_hunks": 0,
+  "healed_reads": 1,
+  "last_event": "2026-06-30T04:14:41.470Z assembled from range reads"
+ },
+ "nms-spawn-predictor/docs/first_wave_live_runbook.md": {
+  "status": "complete",
+  "lines": 103,
+  "source": "reads@2026-06-29T03:47:31.289Z",
+  "last_good": "2026-06-29T03:47:31.289Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-29T03:47:31.289Z assembled from range reads"
+ },
+ "nms-spawn-predictor/docs/first_wave_research.md": {
+  "status": "complete",
+  "lines": 127,
+  "source": "reads@2026-06-27T06:01:07.005Z",
+  "last_good": "2026-06-27T06:01:07.005Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-27T06:01:07.005Z assembled from range reads"
+ },
+ "nms-spawn-predictor/docs/ghidra_findings.md": {
+  "status": "partial",
+  "lines": 57,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 13,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T04:48:06.063Z update (no base, 1 hunks lost)"
+ },
+ "nms-spawn-predictor/docs/gpt_handoff.md": {
+  "status": "complete",
+  "lines": 63,
+  "source": "reads@2026-06-30T02:50:41.635Z",
+  "last_good": "2026-06-30T02:50:41.635Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 1,
+  "last_event": "2026-06-30T02:50:41.635Z assembled from range reads"
+ },
+ "nms-spawn-predictor/docs/handoff_chatgpt_finish.md": {
+  "status": "complete",
+  "lines": 185,
+  "source": "reads@2026-06-29T03:47:31.290Z",
+  "last_good": "2026-06-29T03:47:31.290Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-29T03:47:31.290Z assembled from range reads"
+ },
+ "nms-spawn-predictor/docs/handoff_offline_finish_re.md": {
+  "status": "complete",
+  "lines": 229,
+  "source": "reads@2026-06-30T04:24:44.545Z",
+  "last_good": "2026-06-30T04:24:44.545Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:24:44.545Z assembled from range reads"
+ },
+ "nms-spawn-predictor/docs/holistic_re_plan.md": {
+  "status": "complete",
+  "lines": 282,
+  "source": "add@2026-06-29T04:09:22.028Z",
+  "last_good": "2026-06-29T04:09:22.028Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-29T04:09:22.028Z add"
+ },
+ "nms-spawn-predictor/docs/in_game_validation_plan.md": {
+  "status": "complete",
+  "lines": 349,
+  "source": "reads@2026-06-25T04:47:20.003Z",
+  "last_good": "2026-06-25T05:13:16.435Z",
+  "applied_hunks": 26,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T05:13:16.435Z update (1 hunks)"
+ },
+ "nms-spawn-predictor/docs/local_usage.md": {
+  "status": "complete",
+  "lines": 247,
+  "source": "reads@2026-06-26T03:57:15.326Z",
+  "last_good": "2026-06-29T03:55:21.324Z",
+  "applied_hunks": 10,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-29T03:55:21.324Z update (2 hunks)"
+ },
+ "nms-spawn-predictor/docs/mbin_field_reference.md": {
+  "status": "partial",
+  "lines": 220,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 1,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T04:47:45.316Z update (no base, 1 hunks lost)"
+ },
+ "nms-spawn-predictor/docs/multi_agent_continue_prompt.md": {
+  "status": "complete",
+  "lines": 92,
+  "source": "reads@2026-06-30T03:02:45.107Z",
+  "last_good": "2026-06-30T03:02:45.107Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T03:02:45.107Z assembled from range reads"
+ },
+ "nms-spawn-predictor/docs/new_session_handoff_prompt.md": {
+  "status": "complete",
+  "lines": 69,
+  "source": "reads@2026-06-30T04:13:03.896Z",
+  "last_good": "2026-06-30T04:13:03.896Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:13:03.896Z assembled from range reads"
+ },
+ "nms-spawn-predictor/docs/prediction_scope.md": {
+  "status": "complete",
+  "lines": 131,
+  "source": "reads@2026-06-30T04:14:41.499Z",
+  "last_good": "2026-06-30T04:14:41.499Z",
+  "applied_hunks": 6,
+  "lost_hunks": 0,
+  "healed_reads": 1,
+  "last_event": "2026-06-30T04:14:41.499Z assembled from range reads"
+ },
+ "nms-spawn-predictor/docs/qwen_initial_learning_prompt.md": {
+  "status": "complete",
+  "lines": 237,
+  "source": "add@2026-06-29T04:09:22.028Z",
+  "last_good": "2026-06-29T04:09:22.028Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-29T04:09:22.028Z add"
+ },
+ "nms-spawn-predictor/docs/qwen_project_setup_guide.md": {
+  "status": "complete",
+  "lines": 270,
+  "source": "add@2026-06-29T04:09:22.028Z",
+  "last_good": "2026-06-29T04:09:22.028Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-29T04:09:22.028Z add"
+ },
+ "nms-spawn-predictor/docs/research_log.md": {
+  "status": "partial",
+  "lines": 320,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 26,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T04:01:25.686Z update (no base, 1 hunks lost)"
+ },
+ "nms-spawn-predictor/docs/save_validation.md": {
+  "status": "complete",
+  "lines": 144,
+  "source": "reads@2026-06-26T03:57:15.326Z",
+  "last_good": "2026-06-26T03:57:15.326Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T03:57:15.326Z assembled from range reads"
+ },
+ "nms-spawn-predictor/docs/ship_descriptor_selection.md": {
+  "status": "partial",
+  "lines": 280,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 4,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T03:53:36.140Z update (no base, 2 hunks lost)"
+ },
+ "nms-spawn-predictor/docs/track_b_acceptance_next_session.md": {
+  "status": "complete",
+  "lines": 109,
+  "source": "add@2026-07-04T22:19:55.719Z",
+  "last_good": "2026-07-04T22:19:55.719Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:19:55.719Z add"
+ },
+ "nms-spawn-predictor/docs/track_b_terrain_elevation_port_next_session.md": {
+  "status": "complete",
+  "lines": 219,
+  "source": "reads@2026-07-04T22:10:07.975Z",
+  "last_good": "2026-07-04T22:10:07.975Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:10:07.975Z assembled from range reads"
+ },
+ "nms-spawn-predictor/docs/track_b_terrain_elevation_port_wip.py": {
+  "status": "complete",
+  "lines": 542,
+  "source": "reads@2026-07-04T21:55:35.924Z",
+  "last_good": "2026-07-04T21:55:35.924Z",
+  "applied_hunks": 37,
+  "lost_hunks": 0,
+  "healed_reads": 1,
+  "last_event": "2026-07-04T21:55:35.924Z assembled from range reads"
+ },
+ "nms-spawn-predictor/okf/findings/index.md": {
+  "status": "complete",
+  "lines": 24,
+  "source": "reads@2026-07-04T22:17:51.649Z",
+  "last_good": "2026-07-04T22:18:47.153Z",
+  "applied_hunks": 2,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:18:47.153Z update (1 hunks)"
+ },
+ "nms-spawn-predictor/okf/findings/sector_transform_voronoi.md": {
+  "status": "complete",
+  "lines": 55,
+  "source": "reads@2026-07-04T22:00:01.341Z",
+  "last_good": "2026-07-04T22:00:01.341Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:00:01.341Z assembled from range reads"
+ },
+ "nms-spawn-predictor/okf/findings/selector_site_is_override_list_cell20.md": {
+  "status": "complete",
+  "lines": 97,
+  "source": "reads@2026-07-04T22:17:51.696Z",
+  "last_good": "2026-07-04T22:17:51.696Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:17:51.696Z assembled from range reads"
+ },
+ "nms-spawn-predictor/okf/findings/terrain_acceptance_gate.md": {
+  "status": "complete",
+  "lines": 74,
+  "source": "add@2026-07-04T22:18:47.153Z",
+  "last_good": "2026-07-04T22:18:47.153Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:18:47.153Z add"
+ },
+ "nms-spawn-predictor/okf/findings/terrain_elevation_height_port.md": {
+  "status": "complete",
+  "lines": 52,
+  "source": "reads@2026-07-04T22:09:32.878Z",
+  "last_good": "2026-07-04T22:09:32.878Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:09:32.878Z assembled from range reads"
+ },
+ "nms-spawn-predictor/okf/index.md": {
+  "status": "complete",
+  "lines": 53,
+  "source": "reads@2026-07-04T22:09:25.313Z",
+  "last_good": "2026-07-04T22:09:25.313Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:09:25.313Z assembled from range reads"
+ },
+ "nms-spawn-predictor/okf/modules/crash_sites.md": {
+  "status": "complete",
+  "lines": 57,
+  "source": "reads@2026-07-04T22:17:51.677Z",
+  "last_good": "2026-07-04T22:18:47.153Z",
+  "applied_hunks": 4,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:18:47.153Z update (2 hunks)"
+ },
+ "nms-spawn-predictor/okf/modules/index.md": {
+  "status": "complete",
+  "lines": 20,
+  "source": "reads@2026-07-04T21:56:39.709Z",
+  "last_good": "2026-07-04T22:00:39.816Z",
+  "applied_hunks": 1,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:00:39.816Z update (1 hunks)"
+ },
+ "nms-spawn-predictor/okf/modules/terrain_elevation.md": {
+  "status": "complete",
+  "lines": 34,
+  "source": "reads@2026-07-04T22:09:32.906Z",
+  "last_good": "2026-07-04T22:09:32.906Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:09:32.906Z assembled from range reads"
+ },
+ "nms-spawn-predictor/okf/open_questions/index.md": {
+  "status": "complete",
+  "lines": 14,
+  "source": "reads@2026-07-04T22:18:03.913Z",
+  "last_good": "2026-07-04T22:18:47.153Z",
+  "applied_hunks": 2,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:18:47.153Z update (1 hunks)"
+ },
+ "nms-spawn-predictor/okf/open_questions/sector_placement_table_filter.md": {
+  "status": "complete",
+  "lines": 937,
+  "source": "reads@2026-07-04T21:29:12.415Z",
+  "last_good": "2026-07-04T22:19:22.987Z",
+  "applied_hunks": 9,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:19:22.987Z update (2 hunks)"
+ },
+ "nms-spawn-predictor/okf/tracks/track_b_crashed_ships.md": {
+  "status": "complete",
+  "lines": 175,
+  "source": "reads@2026-07-04T22:09:32.878Z",
+  "last_good": "2026-07-04T22:19:22.987Z",
+  "applied_hunks": 10,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:19:22.987Z update (3 hunks)"
+ },
+ "nms-spawn-predictor/okf/validators/index.md": {
+  "status": "complete",
+  "lines": 20,
+  "source": "reads@2026-07-04T21:56:39.710Z",
+  "last_good": "2026-07-04T21:56:39.710Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T21:56:39.710Z assembled from range reads"
+ },
+ "nms-spawn-predictor/okf/validators/validate_crash_sites.md": {
+  "status": "complete",
+  "lines": 32,
+  "source": "reads@2026-07-04T22:18:03.883Z",
+  "last_good": "2026-07-04T22:18:47.153Z",
+  "applied_hunks": 4,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:18:47.153Z update (2 hunks)"
+ },
+ "nms-spawn-predictor/requirements.txt": {
+  "status": "complete",
+  "lines": 1,
+  "source": "add@2026-06-25T04:45:09.743Z",
+  "last_good": "2026-06-25T04:45:09.743Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T04:45:09.743Z add"
+ },
+ "nms-spawn-predictor/run_local.sh": {
+  "status": "complete",
+  "lines": 25,
+  "source": "reads@2026-06-28T22:51:02.341Z",
+  "last_good": "2026-06-28T22:51:02.341Z",
+  "applied_hunks": 1,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-28T22:51:02.341Z assembled from range reads"
+ },
+ "nms-spawn-predictor/tools/capture_placement_table.py": {
+  "status": "complete",
+  "lines": 200,
+  "source": "reads@2026-07-04T22:11:33.604Z",
+  "last_good": "2026-07-04T22:11:33.604Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:11:33.604Z assembled from range reads"
+ },
+ "nms-spawn-predictor/tools/capture_planet_attrs.py": {
+  "status": "complete",
+  "lines": 417,
+  "source": "reads@2026-06-30T04:39:26.532Z",
+  "last_good": "2026-06-30T04:39:26.532Z",
+  "applied_hunks": 12,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:39:26.532Z assembled from range reads"
+ },
+ "nms-spawn-predictor/tools/crash_roundtrip_smoke.py": {
+  "status": "complete",
+  "lines": 85,
+  "source": "reads@2026-06-30T04:29:10.343Z",
+  "last_good": "2026-06-30T04:30:21.766Z",
+  "applied_hunks": 5,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:30:21.766Z update (5 hunks)"
+ },
+ "nms-spawn-predictor/tools/dump_runtime_building_defs.py": {
+  "status": "complete",
+  "lines": 258,
+  "source": "reads@2026-07-04T22:11:21.113Z",
+  "last_good": "2026-07-04T22:11:21.113Z",
+  "applied_hunks": 7,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-07-04T22:11:21.113Z assembled from range reads"
+ },
+ "nms-spawn-predictor/tools/dump_runtime_globals.py": {
+  "status": "complete",
+  "lines": 166,
+  "source": "reads@2026-06-25T04:24:14.072Z",
+  "last_good": "2026-06-25T04:24:14.072Z",
+  "applied_hunks": 2,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T04:24:14.072Z assembled from range reads"
+ },
+ "nms-spawn-predictor/tools/dump_runtime_ship_models.py": {
+  "status": "complete",
+  "lines": 158,
+  "source": "add@2026-06-25T04:36:59.646Z",
+  "last_good": "2026-06-25T04:36:59.646Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-25T04:36:59.646Z add"
+ },
+ "nms-spawn-predictor/tools/mbinx/Program.cs": {
+  "status": "complete",
+  "lines": 104,
+  "source": "reads@2026-06-26T03:21:12.246Z",
+  "last_good": "2026-06-26T03:21:12.246Z",
+  "applied_hunks": 0,
+  "lost_hunks": 3,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T03:21:12.246Z assembled from range reads"
+ },
+ "nms-spawn-predictor/tools/probe_first_wave.py": {
+  "status": "complete",
+  "lines": 138,
+  "source": "reads@2026-06-27T05:16:33.552Z",
+  "last_good": "2026-06-27T05:16:33.552Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-27T05:16:33.552Z assembled from range reads"
+ },
+ "nms-spawn-predictor/tools/scan_crash_sites.py": {
+  "status": "complete",
+  "lines": 283,
+  "source": "reads@2026-06-30T04:39:17.050Z",
+  "last_good": "2026-06-30T04:39:17.050Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:39:17.050Z assembled from range reads"
+ },
+ "nms-spawn-predictor/tools/scan_crashed_ships.py": {
+  "status": "complete",
+  "lines": 592,
+  "source": "reads@2026-06-30T04:39:46.110Z",
+  "last_good": "2026-06-30T04:40:57.672Z",
+  "applied_hunks": 33,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T04:40:57.672Z update (5 hunks)"
+ },
+ "nms-spawn-predictor/tools/scan_runtime_descriptors.py": {
+  "status": "complete",
+  "lines": 159,
+  "source": "reads@2026-06-26T03:20:24.702Z",
+  "last_good": "2026-06-26T03:20:24.702Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-26T03:20:24.702Z assembled from range reads"
+ },
+ "nms/NMS.exe.c": {
+  "status": "partial",
+  "lines": 4042,
+  "source": "",
+  "last_good": "",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": ""
+ },
+ "nms/crash_site_predictor.py": {
+  "status": "complete",
+  "lines": 665,
+  "source": "reads@2026-06-30T02:38:01.486Z",
+  "last_good": "2026-06-30T02:41:52.339Z",
+  "applied_hunks": 24,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T02:41:52.339Z update (2 hunks)"
+ },
+ "nms/handoff_bundle/README.md": {
+  "status": "complete",
+  "lines": 14,
+  "source": "add@2026-06-30T02:52:16.770Z",
+  "last_good": "2026-06-30T02:52:16.770Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T02:52:16.770Z add"
+ },
+ "nms/handoff_bundle/data/re/current_claims_2026-06-29.jsonl": {
+  "status": "complete",
+  "lines": 9,
+  "source": "add@2026-06-30T02:52:16.770Z",
+  "last_good": "2026-06-30T02:52:16.770Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T02:52:16.770Z add"
+ },
+ "nms/handoff_bundle/docs/current_truth_2026-06-29.md": {
+  "status": "complete",
+  "lines": 196,
+  "source": "add@2026-06-30T02:52:16.770Z",
+  "last_good": "2026-06-30T02:52:16.770Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T02:52:16.770Z add"
+ },
+ "nms/handoff_bundle/docs/multi_agent_continue_prompt.md": {
+  "status": "complete",
+  "lines": 92,
+  "source": "add@2026-06-30T02:52:16.770Z",
+  "last_good": "2026-06-30T02:52:16.770Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T02:52:16.770Z add"
+ },
+ "nms/handoff_bundle/docs/new_session_handoff_prompt.md": {
+  "status": "complete",
+  "lines": 69,
+  "source": "add@2026-06-30T03:00:01.796Z",
+  "last_good": "2026-06-30T03:00:01.796Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T03:00:01.796Z add"
+ },
+ "nms/validate_crash_site_predictor.py": {
+  "status": "complete",
+  "lines": 46,
+  "source": "reads@2026-06-30T02:42:30.486Z",
+  "last_good": "2026-06-30T02:42:30.486Z",
+  "applied_hunks": 0,
+  "lost_hunks": 0,
+  "healed_reads": 0,
+  "last_event": "2026-06-30T02:42:30.486Z assembled from range reads"
+ }
+}

@@ -1,0 +1,52 @@
+---
+type: Playbook
+title: Run Ghidra and rea on NMS.exe within 16 GB
+description: The launch recipe that keeps Ghidra from freezing the desktop or being OOM-killed on the 89 MB NMS binary.
+tags: [ghidra, rea, tooling, memory]
+status: draft
+generated:
+  by: claude-code/claude-opus-5-5
+  at: 2026-11-10T22:50:00-07:00
+sources:
+  - id: mem-ghidra
+    resource: ~/.claude/projects/-var-home-admin-Documents-No-Man-s-Sky/memory/ghidra-memory-cap-and-pyghidra.md
+    title: 5.97-era Ghidra memory notes
+  - id: rea-docs
+    resource: ~/.local/share/rea/rea-9bea563/docs/installation.md
+    title: rea installation guide, "Ghidra heap and CPU controls" and "Reuse an existing Ghidra project"
+---
+
+# Why
+
+The machine has 15.5 GB of RAM, and the desktop uses about 6–7 GB. Uncapped Ghidra pushed the box into swap and froze the desktop; it was not killed [^mem-ghidra]. Capping fixes the freeze, but the cap must also leave room for Ghidra's native decompiler processes. One runs per analysis thread, and they sit outside the Java heap.
+
+# Recipe (headless analysis)
+
+```bash
+W=/var/home/admin/nms-re-work
+systemd-run --user --unit=ghidra-nms-analyze --collect \
+  -p MemoryHigh=7G -p MemoryMax=8G -p MemorySwapMax=0 \
+  -p Nice=10 -p IOSchedulingClass=idle \
+  -p StandardOutput=file:$W/ghidra_analyze.log -p StandardError=file:$W/ghidra_analyze.log \
+  --setenv=JAVA_HOME=/home/linuxbrew/.linuxbrew/opt/openjdk@21 \
+  --setenv=GHIDRA_HEADLESS_MAXMEM=4G --working-directory=$W \
+  ~/.local/share/rea/ghidra_12.1.3/support/analyzeHeadless \
+  $W/ghidra NMS -import $W/bin/NMS.exe -overwrite -max-cpu 3
+```
+
+- `-max-cpu 3` is required. Without it, the 2026-11-10 run reached 8 GB in 3 minutes and was OOM-killed (12 cores, so about 12 decompiler processes).
+- `MemoryHigh` throttles and reclaims before `MemoryMax` kills, and the kill only affects the unit.
+- systemd units survive the end of an agent session; plain background jobs were killed at session boundaries before.
+- Ghidra rejects project paths containing `'`, so the project lives outside the "No Man's Sky…" folder.
+
+# rea
+
+rea 6.8.0 (installed via Homebrew) drives the same Ghidra. It sets `-Xmx` from `GHIDRA_HEADLESS_MAXMEM` (default 2G) and strips `_JAVA_OPTIONS`. The heap setting does not bound total memory, so the rea MCP server also runs inside a capped scope. To skip re-analysis, point it at the analyzed project with `REA_GHIDRA_PROJECT_PATH=/var/home/admin/nms-re-work/ghidra/NMS.gpr` and `REA_GHIDRA_PROGRAM_NAME=NMS.exe` [^rea-docs].
+
+# Other memory rules
+
+- Never read whole `.pak` files, whole memory regions or full decompile dumps into RAM; stream them. The old project OOM'd with exit 137 doing this.
+- Export pseudocode for targeted functions, not the whole program.
+
+[^mem-ghidra]: 5.97-era notes; the 8G cap with a 4G heap and all analyzers succeeded on the 82 MB binary.
+[^rea-docs]: rea docs.

@@ -1,0 +1,27 @@
+# Large / copyrighted game material — never commit
+/work
+*.exe
+*.dll
+*.pak
+*.mbin
+*.MBIN
+*.hg
+*.gpr
+*.rep/
+*.grez
+data/raw/
+data/extracted/
+data/decompile/
+data/recovered/
+
+# Local runtime
+logs/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Recovered decompiler output and third-party headers stay local
+recovered/**/ghidra_exports/
+recovered/**/renms_reference/
+recovered/**/NMS.exe.c*

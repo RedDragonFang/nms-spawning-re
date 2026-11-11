@@ -1,0 +1,80 @@
+     1| {
+     2|  "schema_version": 1,
+     3|  "nms_build": "170671 (5.97)",
+     4|  "source": "live process GcBuildingDefinitionTable.BuildingPlacement[63]",
+     5|  "pointer_chain": {
+     6|   "dat_146b44dd8_rebased": "0x146b44dd8",
+     7|   "interpretation": "deref",
+     8|   "manager": "0x9a0be010",
+     9|   "generator": "0x9a5d8dc0",
+    10|   "table": "0x7340000",
+    11|   "image_base": "0x140000000"
+    12|  },
+    13|  "entry_count": 63,
+    14|  "entries": [
+    15|   {
+    16|    "AABBOverrideMax": [
+    17|     0.0,
+    18|     0.0,
+    19|     0.0
+    20|    ],
+    21|    "AABBOverrideMin": [
+    22|     0.0,
+    23|     0.0,
+    24|     0.0
+    25|    ],
+    26|    "Density": [
+    27|     0.0,
+    28|     0.0,
+    29|     0.0,
+    30|     0.0,
+    31|     0.0,
+    32|     0.0,
+    33|     0.0,
+    34|     0.0
+    35|    ],
+    36|    "Flattening": 0,
+    37|    "WaterPlacement": 0,
+    38|    "ClusterSpacing": 0.0,
+    39|    "MaxHeight": 9999.0,
+    40|    "MinHeight": -9999.0,
+    41|    "NumModelsToGenerate": 0,
+    42|    "NumOverridesToGenerate": 0,
+    43|    "NumOverridesToGenerateWaterworlds": -1,
+    44|    "OverrideRadius": 0.0,
+    45|    "TextureNameHint": "",
+    46|    "ClusterLayout": "",
+    47|    "PlanetRestrictions": {
+    48|     "RequiresCorruptSentinels": false,
+    49|     "RequiresRelicWorld": false,
+    50|     "RequiresScrapWorld": false,
+    51|     "RequiresWater": false
+    52|    },
+    53|    "EnabledWhenPlanetHasNoNPCs": true,
+    54|    "GivesShelter": false,
+    55|    "IgnoreParticlesInAABB": false
+    56|   },
+    57|   {
+    58|    "AABBOverrideMax": [
+    59|     0.0,
+    60|     0.0,
+    61|     0.0
+    62|    ],
+    63|    "AABBOverrideMin": [
+    64|     0.0,
+    65|     0.0,
+    66|     0.0
+    67|    ],
+    68|    "Density": [
+    69|     0.0,
+    70|     0.0,
+    71|     0.0,
+    72|     0.0,
+    73|     0.0,
+    74|     0.0,
+    75|     0.0,
+    76|     0.0
+    77|    ],
+    78|    "Flattening": 0,
+    79|    "WaterPlacement": 0,
+    80|    "ClusterSpacing": 0.0,

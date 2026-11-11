@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "game_version": "5.97",
+  "source": {
+    "kind": "read-only runtime memory extraction",
+    "captured_date": "2026-06-24",
+    "executable": "Binaries/NMS.exe",
+    "global_type": "GcAISpaceshipManagerData",
+    "resolver": "FUN_1415d99a0",
+    "notes": "Runtime pointers and process-specific addresses were removed."
+  },
+  "ship_type_lists": [
+    {"ship_type": 0, "model_ids": ["FRIGATE_COMBAT", "FRIGATE_SCIENCE", "FRIGATE_INDUSTRIAL", "FRIGATE_DIPLOMATIC", "FRIGATE_SUPPORT", "FRIGATE_NORMANDY", "FRIGATE_LIVING", "FRIGATE_LIVING_PROC", "FRIGATE_PIRATE", "FRIGATE_GHOST", "BIGGS"]},
+    {"ship_type": 1, "model_ids": ["DROPSHIP", "SHUTTLE", "FIGHTER", "ROYAL", "SCIENTIFIC", "ALIEN", "SAILSHIP", "DROPSHIP_ROBOT", "FREIGHTER", "FREIGHTER_CAPTIAL", "FREIGHTER_SMALL", "FREIGHTER_TINY", "FRIGATE_COMBAT", "FRIGATE_SCIENCE", "FRIGATE_INDUSTRIAL", "FRIGATE_PIRATE", "FRIGATE_DIPLOMATIC", "FRIGATE_SUPPORT", "FRIGATE_NORMANDY", "FRIGATE_LIVING", "FRIGATE_LIVING_PROC", "FRIGATE_GHOST", "BIGGS"]},
+    {"ship_type": 2, "model_ids": ["FIGHTER", "DROPSHIP", "SCIENTIFIC", "SHUTTLE", "SAILSHIP", "SAILSHIP", "FREIGHTER_CAPITAL_PIRATE", "FRIGATE_PIRATE"]},
+    {"ship_type": 3, "model_ids": ["ROBOT", "FREIGHTER_POLICE"]},
+    {"ship_type": 4, "model_ids": []},
+    {"ship_type": 5, "model_ids": ["SWARM_DRONE", "FRIGATE_SWARM", "FREIGHTER_SWARM_HIVE"]}
+  ],
+  "models": [
+    {"index": 0, "id": "FIGHTER", "resource": "MODELS/COMMON/SPACECRAFT/FIGHTERS/FIGHTER_PROC.SCENE.MBIN", "role": 0, "ship_class": 2, "frigate_class": 0},
+    {"index": 1, "id": "DROPSHIP", "resource": "MODELS/COMMON/SPACECRAFT/DROPSHIPS/DROPSHIP_PROC.SCENE.MBIN", "role": 0, "ship_class": 1, "frigate_class": 0},
+    {"index": 2, "id": "SHUTTLE", "resource": "MODELS/COMMON/SPACECRAFT/SHUTTLE/SHUTTLE_PROC.SCENE.MBIN", "role": 0, "ship_class": 4, "frigate_class": 0},
+    {"index": 3, "id": "SCIENTIFIC", "resource": "MODELS/COMMON/SPACECRAFT/SCIENTIFIC/SCIENTIFIC_PROC.SCENE.MBIN", "role": 0, "ship_class": 3, "frigate_class": 0},
+    {"index": 4, "id": "SAILSHIP", "resource": "MODELS/COMMON/SPACECRAFT/SAILSHIP/SAILSHIP_PROC.SCENE.MBIN", "role": 0, "ship_class": 8, "frigate_class": 0},
+    {"index": 5, "id": "ROYAL", "resource": "MODELS/COMMON/SPACECRAFT/S-CLASS/S-CLASS_PROC.SCENE.MBIN", "role": 0, "ship_class": 6, "frigate_class": 0},
+    {"index": 6, "id": "ALIEN", "resource": "MODELS/COMMON/SPACECRAFT/S-CLASS/BIOPARTS/BIOSHIP_PROC.SCENE.MBIN", "role": 0, "ship_class": 7, "frigate_class": 0},
+    {"index": 7, "id": "ROBOT", "resource": "MODELS/COMMON/SPACECRAFT/SENTINELSHIP/SENTINELSHIP_PROC.SCENE.MBIN", "role": 0, "ship_class": 9, "frigate_class": 0},
+    {"index": 8, "id": "DROPSHIP_ROBOT", "resource": "MODELS/COMMON/SPACECRAFT/DROPSHIPS/DROPSHIP_PROC.SCENE.MBIN", "role": 0, "ship_class": 9, "frigate_class": 0},
+    {"index": 9, "id": "BIGGS", "resource": "MODELS/COMMON/SPACECRAFT/BIGGS/BIGGS.SCENE.MBIN", "role": 7, "ship_class": 10, "frigate_class": 0},
+    {"index": 10, "id": "FRIGATE_COMBAT", "resource": "MODELS/COMMON/SPACECRAFT/FRIGATES/COMBATFRIGATE.SCENE.MBIN", "role": 6, "ship_class": 0, "frigate_class": 0},
+    {"index": 11, "id": "FRIGATE_SCIENCE", "resource": "MODELS/COMMON/SPACECRAFT/FRIGATES/SCIENCEFRIGATE.SCENE.MBIN", "role": 6, "ship_class": 0, "frigate_class": 1},
+    {"index": 12, "id": "FRIGATE_INDUSTRIAL", "resource": "MODELS/COMMON/SPACECRAFT/FRIGATES/INDUSTRIALFRIGATE.SCENE.MBIN", "role": 6, "ship_class": 0, "frigate_class": 2},
+    {"index": 13, "id": "FRIGATE_DIPLOMATIC", "resource": "MODELS/COMMON/SPACECRAFT/FRIGATES/DIPLOMATICFRIGATE.SCENE.MBIN", "role": 6, "ship_class": 0, "frigate_class": 3},
+    {"index": 14, "id": "FRIGATE_SUPPORT", "resource": "MODELS/COMMON/SPACECRAFT/FRIGATES/SUPPORTFRIGATE.SCENE.MBIN", "role": 6, "ship_class": 0, "frigate_class": 4},
+    {"index": 15, "id": "FRIGATE_NORMANDY", "resource": "MODELS/COMMON/SPACECRAFT/FRIGATES/NORMANDYFRIGATE.SCENE.MBIN", "role": 6, "ship_class": 0, "frigate_class": 5},
+    {"index": 16, "id": "FRIGATE_LIVING", "resource": "MODELS/COMMON/SPACECRAFT/FRIGATES/LIVINGFRIGATE.SCENE.MBIN", "role": 6, "ship_class": 0, "frigate_class": 6},
+    {"index": 17, "id": "FRIGATE_LIVING_PROC", "resource": "MODELS/COMMON/SPACECRAFT/FRIGATES/LIVINGFRIGATE_PROC.SCENE.MBIN", "role": 6, "ship_class": 0, "frigate_class": 7},
+    {"index": 18, "id": "FRIGATE_GHOST", "resource": "MODELS/COMMON/SPACECRAFT/FRIGATES/GHOSTSHIPFRIGATE.SCENE.MBIN", "role": 6, "ship_class": 0, "frigate_class": 9},
+    {"index": 19, "id": "FRIGATE_PIRATE", "resource": "MODELS/COMMON/SPACECRAFT/INDUSTRIAL/PIRATECRUISER.SCENE.MBIN", "role": 6, "ship_class": 0, "frigate_class": 8},
+    {"index": 20, "id": "FRIGATE_SWARM", "resource": "MODELS/COMMON/SPACECRAFT/SWARM/SWARMFRIGATE.SCENE.MBIN", "role": 6, "ship_class": 0, "frigate_class": 10},
+    {"index": 21, "id": "FREIGHTER", "resource": "MODELS/COMMON/SPACECRAFT/INDUSTRIAL/FREIGHTER_PROC.SCENE.MBIN", "role": 2, "ship_class": 0, "frigate_class": 0},
+    {"index": 22, "id": "FREIGHTER_SMALL", "resource": "MODELS/COMMON/SPACECRAFT/INDUSTRIAL/FREIGHTERSMALL_PROC.SCENE.MBIN", "role": 4, "ship_class": 0, "frigate_class": 0},
+    {"index": 23, "id": "FREIGHTER_TINY", "resource": "MODELS/COMMON/SPACECRAFT/INDUSTRIAL/FREIGHTERTINY_PROC.SCENE.MBIN", "role": 5, "ship_class": 0, "frigate_class": 0},
+    {"index": 24, "id": "FREIGHTER_POLICE", "resource": "MODELS/COMMON/SPACECRAFT/POLICE/POLICEFREIGHTER.SCENE.MBIN", "role": 2, "ship_class": 0, "frigate_class": 0},
+    {"index": 25, "id": "FREIGHTER_CAPTIAL", "resource": "MODELS/COMMON/SPACECRAFT/INDUSTRIAL/CAPITALFREIGHTER_PROC.SCENE.MBIN", "role": 3, "ship_class": 0, "frigate_class": 0},
+    {"index": 26, "id": "FREIGHTER_CAPITAL_PIRATE", "resource": "MODELS/COMMON/SPACECRAFT/INDUSTRIAL/PIRATEFREIGHTER.SCENE.MBIN", "role": 3, "ship_class": 0, "frigate_class": 0},
+    {"index": 27, "id": "FREIGHTER_SWARM_HIVE", "resource": "MODELS/COMMON/SPACECRAFT/SWARM/SWARMHIVE.SCENE.MBIN", "role": 3, "ship_class": 0, "frigate_class": 0},
+    {"index": 28, "id": "CRASHSITE_SENTINEL", "resource": "MODELS/COMMON/SPACECRAFT/SENTINELSHIP/SENTINELSHIP_PROC.SCENE.MBIN", "role": 0, "ship_class": 9, "frigate_class": 0},
+    {"index": 29, "id": "SWARM_DRONE", "resource": "MODELS/COMMON/SPACECRAFT/SWARM/SWARM.SCENE.MBIN", "role": 8, "ship_class": 11, "frigate_class": 0}
+  ]
+}

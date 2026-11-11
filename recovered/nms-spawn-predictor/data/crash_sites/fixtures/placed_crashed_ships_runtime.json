@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "nms_build": "170671 (5.97)",
+  "source": "live placed cGcBuilding crash/distress heap scan",
+  "system_ua_hex": "0x00002700fc164930",
+  "manager": "0x9a0be010",
+  "loaded_planets": [
+    {
+      "k": 0,
+      "planet": "0x9a0c0640"
+    },
+    {
+      "k": 1,
+      "planet": "0x9a1996b0"
+    },
+    {
+      "k": 2,
+      "planet": "0x9a272720"
+    },
+    {
+      "k": 3,
+      "planet": "0x9a34b790"
+    },
+    {
+      "k": 4,
+      "planet": "0x9a424800"
+    },
+    {
+      "k": 5,
+      "planet": "0x9a4fd870"
+    }
+  ],
+  "record_count": 14,
+  "records": [
+    {
+      "planet_k": 0,
+      "planet": "0x9a0c0640",
+      "building_mpPlanet_field": "0x9e0ac720",
+      "spawn_data": "0xabc2230",
+      "scene": "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+      "scene_short": "DISTRESSSIGNAL/DISTRESSSCENE.SCENE",
+      "seed": 12520924757971627720,
+      "seed_hex": "0xadc342ba8a4aeec8",
+      "ship_model": "FIGHTER",
+      "ship_class": 2,
+      "exotic": false,
+      "matrix_addr": null,
+      "world_position": null
+    },
+    {
+      "planet_k": 0,
+      "planet": "0x9a0c0640",
+      "building_mpPlanet_field": "0x9e0b0cb0",
+      "spawn_data": "0xabc2230",
+      "scene": "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+      "scene_short": "DISTRESSSIGNAL/DISTRESSSCENE.SCENE",
+      "seed": 3084166549039659484,
+      "seed_hex": "0x2acd2922bfa6b9dc",
+      "ship_model": "FIGHTER",
+      "ship_class": 2,
+      "exotic": false,
+      "matrix_addr": "0x9e0b05ac",
+      "world_position": [
+        182530.109375,
+        21959.533203,
+        -208069.0625
+      ]
+    },
+    {
+      "planet_k": 1,
+      "planet": "0x9a1996b0",
+      "building_mpPlanet_field": "0xa25c2720",
+      "spawn_data": "0xaca2230",
+      "scene": "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+      "scene_short": "DISTRESSSIGNAL/DISTRESSSCENE.SCENE",
+      "seed": 14673255995360395556,
+      "seed_hex": "0xcba1e095e5d3c124",
+      "ship_model": "SHUTTLE",
+      "ship_class": 4,
+      "exotic": false,
+      "matrix_addr": null,
+      "world_position": null
+    },
+    {
+      "planet_k": 1,
+      "planet": "0x9a1996b0",
+      "building_mpPlanet_field": "0xa25c3b00",
+      "spawn_data": "0xaca3650",
+      "scene": "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE_UNDERWATER.SCENE.MBIN",
+      "scene_short": "DISTRESSSIGNAL/DISTRESSSCENE_UNDER",
+      "seed": 13668816167285248230,
+      "seed_hex": "0xbdb163e2372750e6",
+      "ship_model": "SHUTTLE",
+      "ship_class": 4,
+      "exotic": false,
+      "matrix_addr": null,
+      "world_position": null
+    },
+    {
+      "planet_k": 1,
+      "planet": "0x9a1996b0",
+      "building_mpPlanet_field": "0xa25c41a0",
+      "spawn_data": "0xaca2230",
+      "scene": "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+      "scene_short": "DISTRESSSIGNAL/DISTRESSSCENE.SCENE",
+      "seed": 5007932947077392793,
+      "seed_hex": "0x457fc07b7185e999",
+      "ship_model": "FIGHTER",
+      "ship_class": 2,
+      "exotic": false,
+      "matrix_addr": null,
+      "world_position": null
+    },
+    {
+      "planet_k": 1,
+      "planet": "0x9a1996b0",
+      "building_mpPlanet_field": "0xa25c44f0",
+      "spawn_data": "0xaca2770",
+      "scene": "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CRASHEDFREIGHTER/CRASHEDFREIGHTER.SCENE.MBIN",
+      "scene_short": "CRASHEDFREIGHTER/CRASHEDFREIGHTER.",
+      "seed": 7485903736487836680,
+      "seed_hex": "0x67e345c94c207c08",
+      "ship_model": "SCIENTIFIC",
+      "ship_class": 3,
+      "exotic": false,
+      "matrix_addr": "0xa25c448c",
+      "world_position": [
+        -639113.625,
+        98463.757812,
+        -434412.3125
+      ]
+    },
+    {
+      "planet_k": 2,
+      "planet": "0x9a272720",
+      "building_mpPlanet_field": "0xa276b720",
+      "spawn_data": "0xacd2230",
+      "scene": "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+      "scene_short": "DISTRESSSIGNAL/DISTRESSSCENE.SCENE",
+      "seed": 4819201904712225237,
+      "seed_hex": "0x42e13e995f4211d5",
+      "ship_model": "FIGHTER",
+      "ship_class": 2,
+      "exotic": false,
+      "matrix_addr": null,
+      "world_position": null
+    },
+    {
+      "planet_k": 2,
+      "planet": "0x9a272720",
+      "building_mpPlanet_field": "0xa276ec20",
+      "spawn_data": "0xacd2230",
+      "scene": "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+      "scene_short": "DISTRESSSIGNAL/DISTRESSSCENE.SCENE",
+      "seed": 10101789730256573706,
+      "seed_hex": "0x8c30c43cf3a1d50a",
+      "ship_model": "SCIENTIFIC",
+      "ship_class": 3,
+      "exotic": false,
+      "matrix_addr": "0xa276e1cc",
+      "world_position": [
+        -473351.0625,
+        -6363.29541,
+        -356265.03125
+      ]
+    },
+    {
+      "planet_k": 3,
+      "planet": "0x9a34b790",
+      "building_mpPlanet_field": "0xa2914720",
+      "spawn_data": "0xacb2230",
+      "scene": "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+      "scene_short": "DISTRESSSIGNAL/DISTRESSSCENE.SCENE",
+      "seed": 18257811354095015022,
+      "seed_hex": "0xfd60c6b148ed546e",
+      "ship_model": "DROPSHIP",
+      "ship_class": 1,
+      "exotic": false,
+      "matrix_addr": null,
+      "world_position": null
+    },
+    {
+      "planet_k": 3,
+      "planet": "0x9a34b790",
+      "building_mpPlanet_field": "0xa2916ee0",
+      "spawn_data": "0xacb2230",
+      "scene": "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+      "scene_short": "DISTRESSSIGNAL/DISTRESSSCENE.SCENE",
+      "seed": 5321134122949743933,
+      "seed_hex": "0x49d8774ad0a1153d",
+      "ship_model": "FIGHTER",
+      "ship_class": 2,
+      "exotic": false,
+      "matrix_addr": "0xa2915dec",
+      "world_position": [
+        1447254.125,
+        -37556.53125,
+        -46552.429688
+      ]
+    },
+    {
+      "planet_k": 4,
+      "planet": "0x9a424800",
+      "building_mpPlanet_field": "0xa2b7e720",
+      "spawn_data": "0xace1510",
+      "scene": "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+      "scene_short": "DISTRESSSIGNAL/DISTRESSSCENE.SCENE",
+      "seed": 7179088337683468318,
+      "seed_hex": "0x63a13ece82c5d01e",
+      "ship_model": "SCIENTIFIC",
+      "ship_class": 3,
+      "exotic": false,
+      "matrix_addr": null,
+      "world_position": null
+    },
+    {
+      "planet_k": 4,
+      "planet": "0x9a424800",
+      "building_mpPlanet_field": "0xa2b7fb00",
+      "spawn_data": "0xace1510",
+      "scene": "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+      "scene_short": "DISTRESSSIGNAL/DISTRESSSCENE.SCENE",
+      "seed": 8049721635544171824,
+      "seed_hex": "0x6fb65b2da3630530",
+      "ship_model": "FIGHTER",
+      "ship_class": 2,
+      "exotic": false,
+      "matrix_addr": null,
+      "world_position": null
+    },
+    {
+      "planet_k": 5,
+      "planet": "0x9a4fd870",
+      "building_mpPlanet_field": "0xa2d27720",
+      "spawn_data": "0xad02230",
+      "scene": "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+      "scene_short": "DISTRESSSIGNAL/DISTRESSSCENE.SCENE",
+      "seed": 15920293766780162298,
+      "seed_hex": "0xdcf03ed4e0cc10fa",
+      "ship_model": "SCIENTIFIC",
+      "ship_class": 3,
+      "exotic": false,
+      "matrix_addr": null,
+      "world_position": null
+    },
+    {
+      "planet_k": 5,
+      "planet": "0x9a4fd870",
+      "building_mpPlanet_field": "0xa2d2af70",
+      "spawn_data": "0xad02230",
+      "scene": "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+      "scene_short": "DISTRESSSIGNAL/DISTRESSSCENE.SCENE",
+      "seed": 10795233151180505616,
+      "seed_hex": "0x95d05f5afba28210",
+      "ship_model": "SHUTTLE",
+      "ship_class": 4,
+      "exotic": false,
+      "matrix_addr": null,
+      "world_position": null
+    }
+  ]
+}

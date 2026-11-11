@@ -1,0 +1,411 @@
+     1| # Codex Handoff — Track B: Offline Crashed-Ship / Crash-Site Finder
+     2| 
+     3| Project: `/var/home/admin/Documents/nms-spawn-predictor`
+     4| Game: No Man's Sky **5.97**, telemetry build **170671** (module preferred base
+     5| `0x140000000`, so Ghidra VAs map 1:1 to the live process).
+     6| Date authored: 2026-06-27.
+     7| 
+     8| > **STATUS UPDATE 2026-06-28** — Decisions: finish via LIVE CAPTURE; positions use
+     9| > COMMUNITY-SHARED coords (terrain-gen port not pursued). A live capture confirmed
+    10| > the Korvax system and the count-input offsets; two count bugs were fixed
+    11| > (WaterPlacement+0x74 vs Flattening+0x70; the `building_definition_emits` AND→OR
+    12| > structure + missing `mabUsedInCluster`). `region_building_count` is now faithful;
+    13| > residual vs live is a uniform +7 (cluster membership `table+0xfc00`) and k4 +43
+    14| > (planet_type→region selection) — each needs one small live capture. Durable
+    15| > offline ground truth saved (struct dumps + `planet_attrs_groundtruth.json`). New
+    16| > tool: `tools/capture_planet_attrs.py`. **The authoritative, current handoff is now
+    17| > `docs/handoff_offline_finish_re.md` (FINISH STATE section) + the track-b memory.**
+    18| 
+    19| ## Mission
+    20| 
+    21| Build the **offline** Track-B predictor: from a planet's address (packed
+    22| UniverseAddress / planet seed), output that planet's **crash / distress sites**
+    23| as `{lat, long, building-type, crashed-ship class/model (exotic=ROYAL)}`, with no
+    24| need to be in-game and no nav beacon — exactly what the community shares as
+    25| "crashed-ship coordinates that work for everyone." A live cross-check tool exists
+    26| but the deliverable is the offline computation.
+    27| 
+    28| **All the hard unknowns are already solved and validated (see "Validated facts").
+    29| What remains is one bounded engineering task: port the deterministic placement.**
+    30| 
+    31| ---
+    32| 
+    33| ## Validated facts (do not re-investigate — these are confirmed)
+    34| 
+    35| 1. **Crashes are deterministic — via the region RNG, NOT planet_base.** Players
+    36|    share crashed-ship coordinates that work offline because placement (positions)
+    37|    and identity (`mpaSeeds`) regenerate from the planet seed through the region
+    38|    RNG. **CORRECTION (2026-06-27, path A): the "planet_base is now deterministic"
+    39|    reversal was itself wrong.** Both `cGcPlanet+0x31a0` writers were re-read:
+    40|    `FUN_141547f90:196-207` draws it via `gen_seed()` from a PersonalRNG seeded by
+    41|    `FUN_142b24b40`/`FUN_142b2b470`, which **both literally call `GetTickCount64()`**
+    42|    (verified); `FUN_141554cd0` copies it from a runtime region-prefab row. So
+    43|    `+0x31a0` (and the `+0x68` content seed FMix'd from it) is per-session random.
+    44|    This is fine: it is **not** the validated identity source — fact #3 uses the
+    45|    region-RNG `mpaSeeds`. **Do not depend on planet_base; the offline finder never
+    46|    needs it.**
+    47| 
+    48| 2. **Position → lat/long (VALIDATED ±0.1°).** A building's world position
+    49|    `cTkVector3 mPos` converts to the in-game Analysis-Visor coordinates by:
+    50|    ```
+    51|    r    = |mPos|                 # = planet surface radius in that frame
+    52|    lat  = degrees(asin(mPos.y / r))
+    53|    long = degrees(atan2(mPos.x, mPos.z))
+    54|    ```
+    55|    Confirmed live: the explorer crash at in-game **lat −14.22 / long +68.49**
+    56|    read back as mean **lat −14.33 / long +68.38** from 4 loaded scene nodes
+    57|    (r ≈ 15,400). NMS axis convention: **y = up (latitude)**, `long = atan2(x, z)`.
+    58| 
+    59| 3. **Identity (seed → ship) VALIDATED.** A crash's ship class is
+    60|    `ships.select_civilian_model(seed, system_weights, model_classes)` → `class_id`;
+    61|    model via the 30-record table; **exotic = ship_class 6 = model "ROYAL"**.
+    62|    Predicted per-planet crash types (e.g. SHUTTLE + SCIENTIFIC/explorer) matched
+    63|    what the player found in-game (a shuttle and an explorer). NOTE: use the
+    64|    **per-building seed** (`cGcBuilding.mSeed` / placement `mpaSeeds`), NOT the
+    65|    shared `cGcBuildingSpawnData+0x68` def seed (that one is ~planet-level and
+    66|    resolves degenerately).
+    67| 
+    68| 4. **"Crashed exotic" caveat.** Every crash we resolved is a common class; no
+    69|    crash rolled ROYAL even though the system *pool* has one. Exotics generally
+    70|    come from the space station, not crashes. The user believes crashed ROYALs
+    71|    exist (rare); the weighted roll *includes* class 6, so they're possible-but-
+    72|    rare — the offline finder will report a ROYAL crash if/when a per-building seed
+    73|    rolls class 6. Don't gate the finder on it; just flag class 6.
+    74| 
+    75| ---
+    76| 
+    77| ## The deterministic chain to port
+    78| 
+    79| ```text
+    80| planet seed  (galaxy.planet_seed — VALIDATED 112/112)
+    81|   -> FUN_14154f870   seeds a cTkPersonalRNG from the planet seed (PersonalRNG
+    82|                      steps @129-139); region/building generation entry
+    83|      -> FUN_1414d9490   cGcPlanetBuildingGenerator building-generator entry
+    84|         -> FUN_1414db6d0   per-region placement over a 63-cell grid (0x3f):
+    85|               building counts = `rng*10000>>32 + 1` (stored at planet+0x32fc/+0x3300),
+    86|               per-cell eligibility = FUN_14150deb0,
+    87|               writes placed buildings to cGcPlanet+0x32b8 (cGcBuildingSpawnData[],
+    88|               stride 0xe0, count=iVar28), each filled by:
+    89|                 FUN_1414dc660   building-def fields (+0xa4/a8/ac/b4/bc/c0/d4/d5/98)
+    90|                 FUN_1414dc770   SetupBuildingFilenames -> content seed @+0x68
+    91|                                 = Murmur3-mix(slot_index, planet_base),
+    92|                                   K=0x9DDFEA08EB382D69 (=-0x622015F714C7D297), shift 47
+    93| ```
+    94| 
+    95| **The placement OUTPUT** (positions + per-building seeds + type indices) is the
+    96| `sAddBuildingParams` struct, produced per sector by the region decorator:
+    97| ```cpp
+    98| // cGcRegionDecoratorBuildings::sAddBuildingParams  (ReNMS)
+    99| cTkVector3 mInputPosition, mCenterPosition;
+   100| cTkSeed    mSectorID;
+   101| cTkVector3 mpaPositions[41];      // <-- WORLD POSITIONS (nav points)
+   102| cTkVector3 mpaDirections[41];
+   103| float      mpafDistances[41];
+   104| cTkSeed    mpaSeeds[41];          // <-- per-building identity seeds
+   105| int        mpaiBuildingIndices[41];  // <-- which building type (catalog index)
+   106| bool       mbaIsInitialSettlementBuilding[41];
+   107| ```
+   108| 
+   109| **What to port (the one remaining task):** the function(s) that fill
+   110| `sAddBuildingParams` (mpaPositions / mpaSeeds / mpaiBuildingIndices) from
+   111| `mSectorID` + the region RNG. That is the 63-cell grid → surface-position math in
+   112| / around `FUN_1414db6d0`. Find it via xrefs to `cGcRegionDecoratorBuildings`'s
+   113| add-building path (the caller of FUN_1414db6d0 is FUN_1414d9490; go up/around).
+   114| 
+   115| ### 2026-06-27 Codex update: placement function chain found
+   116| 
+   117| The `sAddBuildingParams` producer is on the region-decorator side, separate from
+   118| `FUN_1414db6d0`:
+   119| 
+   120| ```text
+   121| FUN_14115b500
+   122|   builds per-sector inputs and local sAddBuildingParams-shaped arrays
+   123|   -> FUN_141183140
+   124|        fills:
+   125|          param_3 = mpaPositions[41]
+   126|          param_4 = mpaDirections[41]
+   127|          param_5 = mpafDistances[41]
+   128|          param_6 = mpaSeeds[41]
+   129|          param_7 = mpaiBuildingIndices[41]
+   130|        -> FUN_1414d5d10
+   131|             chooses cGcBuildingSpawnData indices from planet+0x32b8,
+   132|             emits per-building seeds, and handles grouped buildings
+   133|             -> FUN_1414d6820 when more than one grouped/cluster entry emits
+   134|   -> FUN_141188ac0
+   135|        appends/dedupes the completed sAddBuildingParams record into
+   136|        cGcRegionDecoratorBuildings::maGeneratedBuildingParams
+   137| ```
+   138| 
+   139| Confirmed layout details from the decompile:
+   140| 
+   141| - `FUN_141188ac0` appends/copies records with stride **0x960**, matching ReNMS
+   142|   `sAddBuildingParams`.
+   143| - In that 0x960 record:
+   144|   - `+0x000` is `mInputPosition` (`cTkVector3` stored as 4 floats in this build).
+   145|   - `+0x010` is `mCenterPosition`.
+   146|   - `+0x020` is `mSectorID`.
+   147|   - `+0x030` is `mpaPositions[41]`.
+   148|   - `+0x2c0` is `mpaDirections[41]`.
+   149|   - `+0x550` is `mpafDistances[41]`.
+   150|   - `+0x600` is `mpaSeeds[41]`.
+   151|   - `+0x890` is `mpaiBuildingIndices[41]`.
+   152|   - `+0x934` is `mbaIsInitialSettlementBuilding[41]`.
+   153| - `FUN_141183140` returns 1 only when it successfully resolves a sector; it
+   154|   copies local candidate arrays into those output offsets in its final loop.
+   155| - `FUN_1414d5d10` is the next port target. It selects a spawn-data row by using
+   156|   `param_1[2]` as the 10-entry placement table generated by `FUN_1414db6d0`
+   157|   (`cell*0xc`: building index, probability, enabled byte), rejects sentinel
+   158|   scene codes `'$'` and `'9'`, writes the first selected index to `*param_11`,
+   159|   writes the first seed/sector id to `*param_10`, and emits additional grouped
+   160|   entries into `param_10[n]`/`param_11[n]`.
+   161| - The per-building seed emitted by `FUN_1414d5d10` uses the same PersonalRNG
+   162|   two-shuffle finalizer as `cTkPersonalRNG.gen_seed()`:
+   163|   `((lo2 >> 1) ^ ((lo2 << 32) | lo1)) * 0x64DD81482CBD31D7`,
+   164|   then `* 0xE36AA5C613612997` with `>>33` xors.
+   165| 
+   166| Useful decompiled files now present:
+   167| 
+   168| - `data/ghidra_exports/pseudocode/FUN_14115b500__14115b500.c`
+   169| - `data/ghidra_exports/pseudocode/FUN_141183140__141183140.c`
+   170| - `data/ghidra_exports/pseudocode/FUN_1414d5d10__1414d5d10.c`
+   171| - `data/ghidra_exports/pseudocode/FUN_141188ac0__141188ac0.c`
+   172| 
+   173| ### 2026-06-27 Codex update: primary placement selector ported
+   174| 
+   175| `4_seed_engine/crash_sites.py` now has a deterministic Python port of the
+   176| primary, ungrouped `FUN_1414d5d10` selector:
+   177| 
+   178| - `DecoratorRNG` exposes the raw two-uint32 shuffle state used by the decorator.
+   179| - `PlacementTableCell` models the 10-entry placement table cells
+   180|   `{building_index, probability, enabled}`.
+   181| - `select_primary_building_for_sector(...)` chooses the table slot, applies the
+   182|   enabled/probability/index/scene-code rejects, and emits the first `mpaSeeds`
+   183|   value (`sector_seed` / `param_5`).
+   184| - `world_position_to_lat_long(...)` ports the validated `asin(y/r)` /
+   185|   `atan2(x,z)` conversion.
+   186| - `GeneratedBuildingParams` models the logical 41-slot
+   187|   `sAddBuildingParams` output.
+   188| - `append_generated_params_dedup(...)` ports the semantic duplicate behavior of
+   189|   `FUN_141188ac0`.
+   190| - `crash_sites_from_generated_params(...)` extracts count/type/location rows
+   191|   from generated params once sector rows are available.
+   192| - `terrain_sector_record(...)` ports the core `FUN_1418215f0` terrain
+   193|   sample-to-sector transform: cube face selection, 1/65536 grid quantization,
+   194|   deterministic jitter, sphere projection, distance, and sector-id hash.
+   195| - `terrain_sector_records(...)` is the batch wrapper matching the
+   196|   `FUN_142b2c550` loop over sample positions.
+   197| - `terrain_sampler_sector_records(...)` ports the
+   198|   `FUN_14115aea0 -> FUN_142b2c550` wrapper: it applies the recovered pre-sector
+   199|   noise jitter, then performs the native `planet_radius * 0.5`
+   200|   sector-transform handoff.
+   201| - `terrain_noise3(...)` ports the scalar math behind `FUN_14181e8f0`: 3D
+   202|   simplex-style octave noise using the recovered permutation/gradient tables,
+   203|   contribution scale, amplitude decay, and final octave normalization.
+   204| - `terrain_noise_jitter_position(...)` ports the three `FUN_14115aea0`
+   205|   pre-sector displacement samples before sector hashing.
+   206| - `terrain_sector_sweep_from_samples(...)` ports the consumer side of
+   207|   `FUN_14115b500`: given the caller's already-enumerated sample positions, it
+   208|   builds jittered sector records, the native sequential sample-order buffer, and
+   209|   the `param_1+0x3a0` hash offset used by later per-region sampling calls.
+   210| - `terrain_sample_grid_positions(...)` ports the `FUN_14117fbb0` grid fill plus
+   211|   `FUN_14115df30` grid-coordinate-to-surface projection, using a
+   212|   `TerrainSampleGridDescriptor` for the terrain object's count/step/basis/face
+   213|   fields.
+   214| - `terrain_sector_sweep_from_grid(...)` connects that generated grid directly
+   215|   into the `FUN_14115b500` sector sweep consumer.
+   216| - `sector_selector_rng_seed(...)`, `place_primary_building_for_sector(...)`,
+   217|   and `primary_sector_loop_from_sweep(...)` port the primary `FUN_141183140`
+   218|   bridge from sector records into `FUN_1414d5d10`, including the recovered
+   219|   sector-id RNG seed mix and native generated-params dedupe.
+   220| 
+   221| The public facade `predictor.predict_crash_sites(...)` and Flask endpoint
+   222| `POST /api/crash-sites/predict` are also wired into the web app. They return the
+   223| final API shape with explicit `pending-sector-enumeration` planet rows rather
+   224| than fabricated counts/coordinates.
+   225| 
+   226| New helper decompiles captured for the next pass:
+   227| 
+   228| - `data/ghidra_exports/pseudocode/FUN_1414d6820__1414d6820.c`
+   229| - `data/ghidra_exports/pseudocode/FUN_1414d5b30__1414d5b30.c`
+   230| - `data/ghidra_exports/pseudocode/FUN_14115a7c0__14115a7c0.c`
+   231| - `data/ghidra_exports/pseudocode/FUN_14115aea0__14115aea0.c`
+   232| - `data/ghidra_exports/pseudocode/FUN_142b2c550__142b2c550.c`
+   233| - `data/ghidra_exports/pseudocode/FUN_1418215f0__1418215f0.c`
+   234| - `data/ghidra_exports/pseudocode/FUN_142b29860__142b29860.c`
+   235| - `data/ghidra_exports/pseudocode/FUN_142b29880__142b29880.c`
+   236| - `data/ghidra_exports/pseudocode/FUN_142b2c630__142b2c630.c`
+   237| - `data/ghidra_exports/pseudocode/FUN_142b29800__142b29800.c`
+   238| - `data/ghidra_exports/pseudocode/FUN_142b2c480__142b2c480.c`
+   239| 
+   240| Remaining blockers for actual per-planet crash counts/locations:
+   241| 
+   242| 1. Derive the `TerrainSampleGridDescriptor` fields from the planet/system seed
+   243|    path. **SCOPE CORRECTION (2026-06-27): this is NOT a bounded descriptor
+   244|    derivation — it is the full procedural TERRAIN-GENERATION subsystem.** The
+   245|    `param_5` terrain object passed into `FUN_14115a7c0` is a planet terrain
+   246|    descriptor holding a stack of ~16+ noise layers (layer descriptors at stride
+   247|    `0x84`: `+0xac0,+0xb44,+0xbc8,+0xc4c,…+0x10e0`), each evaluated by
+   248|    `FUN_142982010`; `FUN_14115b1a0` is the per-sample heightfield summer. The
+   249|    layer parameters are written by the planet/terrain generator
+   250|    (`FUN_1418b5110`, `FUN_1418b70d0`, `FUN_140445a90`, `FUN_1402e01f0`) from the
+   251|    planet seed. The region `salt`/`grid_scale`/`radius` consumed by the ported
+   252|    `terrain_sector_record` come from this same runtime object. So offline crash
+   253|    enumeration requires porting (a) seed -> noise-layer parameter generation and
+   254|    (b) the multi-octave heightfield evaluation, then sampling the sphere. This is
+   255|    a multi-thousand-line, research-grade effort and cannot be validated until the
+   256|    whole stack reproduces one known coordinate (anchor: explorer crash, system
+   257|    `0x2700FC164930`, lat -14.22 / long +68.49). Treat as a major dedicated track,
+   258|    not a finishing step. Cheaper validatable intermediate (deferred): the
+   259|    "known-site round-trip" — fit `grid_scale`+`salt` to the one captured crash
+   260|    world position and confirm `terrain_sector_record` -> selector yields
+   261|    DISTRESSSIGNAL + explorer, to test the already-ported chain in isolation.
+   262| 
+   263|    ### 2026-06-27: grid_scale + salt derivations DISCOVERED (salt is BOUNDED)
+   264| 
+   265|    The two inputs the known-site round-trip needs are NOT part of the heavy noise
+   266|    port — they are computable separately:
+   267| 
+   268|    - **grid_scale**: `DAT_1448693c0 = 0.5` (the `copysign(0.5,x)` rounding
+   269|      constant; verified by its `DAT | (uint)x & 0x80000000` usage). The `*0.5` in
+   270|      `FUN_14115aea0:34` is just `radius*0.5`. So the sector transform's effective
+   271|      scale = `planet_radius * 0.5` + the fixed `1/65536` quantization already in
+   272|      the ported `terrain_sector_record`. grid_scale is a function of planet
+   273|      radius only — no free magic constant.
+   274| 
+   275|    - **salt**: `salt = terrain_region_seed_offset(seed64)` (hash already ported),
+   276|      `seed64` = the voxel-generator seed at `cGcRegionTerrain+0xab0`, produced by
+   277|      NMS's deterministic GenerateData NAME-SEED TREE (not noise evaluation):
+   278|        `FUN_14293e7f0` (voxel-gen construction)
+   279|         -> `FUN_1418b5b90` seeds `"cTkVoxelGeneratorSettingsElement"`: class-name
+   280|            string hash (initial state `0x72c085e2ee7c6f27`) mixed with the parent
+   281|            seed via Murmur3 `K=0x9DDFEA08EB382D69`, then FMix-Stafford finalizer
+   282|            (`0x64DD81482CBD31D7` / `-0x1C955A39EC9ED669`).
+   283|         -> `FUN_1418b5110` recurses the noise-tree children with the same mix.
+   284|        Same name-hash + Murmur3 + FMix pattern already in `prng.py`. Root of the
+   285|        tree = planet seed / universe address. So salt is deterministic and
+   286|        planet-derived — porting it needs ONLY the seed tree (bounded), NOT the
+   287|        heightfield noise.
+   288| 
+   289|    **Revised plan:** port the GenerateData voxel-generator seed tree
+   290|    (FUN_14293e7f0 -> FUN_1418b5b90 -> FUN_1418b5110) from the planet seed to
+   291|    recover `seed64@+0xab0` -> salt; use `planet_radius*0.5` for grid_scale. The
+   292|    full noise port (blocker #1) is then required ONLY for whole-planet position
+   293|    ENUMERATION, not for validating a captured position. Next decompiles:
+   294|    FUN_14293e7f0, FUN_142b298a0 (class-name string-hash fn), and confirm the root
+   295|    seed at the FUN_14293e7f0 caller.
+   296| 
+   297|    #### 2026-06-27 RESOLVED: +0xab0 is authored template data, salt is a constant
+   298| 
+   299|    Capped Ghidra (writer-scan `3_exe_analysis/find_field_writers.py` + decompiles)
+   300|    showed the seed tree (FUN_14293e7f0 -> FUN_1418b5b90 -> FUN_1418b5110, and
+   301|    FUN_14222df00 / FUN_1418b1c40 / FUN_141c59880) is NMS's GenerateData REFLECTION
+   302|    SEED-WALK: each node checks a class type-tag, SpookyHashes its class name
+   303|    (FUN_142b298a0, seed `0x72c085e2ee7c6f27`), folds via `generate_data_mix`, and
+   304|    recurses — it only READS `+0xab0`. Every WRITER of `+0xab0` is a type-tagged
+   305|    copy/clone/deserialize (e.g. FUN_142228e40 gated on `0x7f665957`
+   306|    =cGcCutSceneComponentData; FUN_1429d4630 deep-copies; FUN_142031570 field copy)
+   307|    with NO RNG/mix constants near the store. So **`+0xab0` is an authored cTkSeed
+   308|    in the GcVoxelGeneratorData template — NOT derived from the planet seed.**
+   309| 
+   310|    Consequence: **`salt` is a per-terrain-template constant**; the sector grid is
+   311|    a fixed spatial tiling; **per-planet crash variation comes from the region-RNG
+   312|    placement path** (placement table + per-building `mpaSeeds`, planet-seed-derived
+   313|    via FUN_14154f870 -> FUN_1414db6d0), NOT from salt. This explains shareable
+   314|    coords (same template seed + same planet seed => same result). TO FINISH
+   315|    OFFLINE: get the authored GcVoxelGeneratorData Seed constant(s) (extract from
+   316|    metadata or capture `+0xab0` live once), then `salt =
+   317|    region_salt_from_voxel_seed(seed)`, `grid_scale = planet_radius*0.5`; the real
+   318|    remaining port is region-RNG placement (FUN_1414db6d0 cell->position +
+   319|    placement table), which is the planet-seed-derived per-planet content.
+   320| 2. Port `FUN_1414d6820` grouped-building spatial offsets.
+   321| 3. ~~Derive `cGcPlanet+0x31a0`~~ **RESOLVED-AS-NOT-NEEDED (path A):** `+0x31a0` is
+   322|    per-session random (`GetTickCount64`-seeded / prefab-copied) and is not the
+   323|    identity source. Removed from the critical path.
+   324| 
+   325| The direct caller `FUN_14115a7c0` calls `FUN_14115b500` after creating terrain
+   326| sample arrays. `FUN_14115b500` calls `FUN_14115aea0`, which jitters positions via
+   327| `FUN_14181e8f0`, then calls `FUN_142b2c550`/`FUN_1418215f0` to make 0x30-byte
+   328| sector records. `FUN_14115aea0`'s noise/radius handoff and `FUN_1418215f0` are
+   329| ported, the `FUN_14117fbb0`/`FUN_14115df30` sample grid generator is ported from
+   330| descriptor fields, and the consumer-side `FUN_14115b500` sweep wrapper is
+   331| ported. The remaining hard target for address/system-seed -> generated sectors
+   332| is deriving the terrain-object descriptor fields from deterministic planet
+   333| generation.
+   334| 
+   335| ### Open sub-questions for the port (reverse these)
+   336| - ~~**`planet_base`** (`cGcPlanet+0x31a0`)~~ **CLOSED (path A):** confirmed NOT
+   337|   offline-derivable and NOT required. Both writers re-read: `FUN_141547f90`
+   338|   `gen_seed()` from a `GetTickCount64`-seeded RNG; `FUN_141554cd0` prefab-copy.
+   339|   The `+0x68` content seed it feeds is per-session random and "resolves
+   340|   degenerately"; identity uses the region-RNG `mpaSeeds` (fact #3). Stop here.
+   341| - **cell → world position math**: how `mpaPositions` map a 63-cell grid onto the
+   342|   planet sphere (region center + cell offset + jitter, then projected to the
+   343|   surface of radius r). This is the core to port. Validate output lat/long via §2.
+   344| - **`mpaiBuildingIndices` → building type**: map the index to a row in the
+   345|   building-definition table / `planetbuildingtable_catalog.json`; crash types are
+   346|   `DISTRESSSIGNAL` / `CRASHEDFREIGHTER` / `VEHICLECRASH` (see scene strings below).
+   347| - **sector enumeration**: how the planet surface is divided into sectors, how many,
+   348|   and how each `mSectorID` is derived from the planet seed (region RNG).
+   349| 
+   350| ---
+   351| 
+   352| ## Crash/distress identification (scene strings, confirmed live)
+   353| 
+   354| Crash buildings' `cGcBuildingSpawnData` scene paths (pointer-stored, deref to read):
+   355| ```
+   356| MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN
+   357| MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/NPCDISTRESSSCENE.SCENE.MBIN
+   358| MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE_UNDERWATER...
+   359| MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CRASHEDFREIGHTER/CRASHEDFREIGHTER.SCENE.MBIN
+   360| MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CRASHEDFREIGHTER/CRASHEDFREIGHTER_UNDERWATER...
+   380| 
+   381| cGcPlanet { ...; cGcPlanetData mPlanetData; cGcPlanetGenerationInputData;
+   382|             unique_ptr<cGcPlanetControls>; cGcBuildingList mBuildings; cGcPlanetSpawnData;
+   383|             cTkSeed mShipStartBuildingSeed, mSurvivalStartBuildingSeed; ...
+   384|             cTkVector3 mPosition; ... }
+   385|             // cGcPlanet+0x32b8 = cGcBuildingSpawnData[] (def/placed spawn data, stride 0xe0, content seed @+0x68)
+   386| 
+   387| cGcBuildingList { cGcBuilding* mpaBuildingArray;
+   388|                   cTkVector<cGcBuilding*> mBuildingsByDistance, mBuildingsByID, maOutposts;
+   389|                   cTkVector3 mComparisonPosition; }
+   390| 
+   391| cGcBuilding { cTkMatrix34 mSpawnTM;       // +0x00; mPos at +0x24 = world position
+   392|               cGcFadeNode mFadeNode;       // LARGE (contains cTkFixedString<512>)
+   393|               cGcRegionTerrain* mpRegion; cGcPlanet* mpPlanet; cGcBuildingSpawnData* mpData;
+   394|               TkHandle mNode; cTkAttachmentPtr; cGcWFCBuildingState*;
+   395|               float mfDistanceSquared, mfArcDistance;
+   396|               cTkSeed mSeed;               // per-crash identity seed
+   397|               ePlacementState; eScanState; cGcRegionTerrainFar* mpOwningRegion;
+   398|               cTkSeed maSurroundingBuildings[40]; int miClusterIndex; }
+   399|               // NOTE: 5.97 may put a vtable at +0x00 (mSpawnTM at +0x08?) — verify live.
+   400| 
+   401| cGcRegionDecoratorBuildings { cGcRegionTerrainFar* mpRegion;
+   402|               cTkStackVector<cGcBuilding*,16> mBuildings;
+   403|               cTkStackVector<sAddBuildingParams,16> maGeneratedBuildingParams;  // the placement output, live
+   404|               cTkStackVector<cGcWFCBuildingState*,16> mWFCStates;
+   405|               TkHandle mGroupNode, mCrashedShipGroupNode; cGcPlanet* mpPlanet; ... }
+   406| 
+   407| cGcPlanetBuildingGenerator { cGcBuildingDefinitionTable* mpBuildingTable;
+   408|                              cGcSettlementColourTable* mpSettlementColourTable; bool mabUsedInCluster[52]; }
+   409| ```
+   410| 
+   411| ### Live pointer chain (verified, for validation tooling)
+   412| ```
+   413| P      = read_u64(0x146b44dd8)             # rebase by image_base if not 0x140000000
+   414| M      = read_u64(P + 0x7008b0)            # = cGcSolarSystem
+   415| planet[k] = M + 0x2630 + k*0xD9070         # k=0..5, inline maPlanets (LIVE planets)
+   416| building generator = M + 0x51adb0          # cGcPlanetBuildingGenerator (right after maPlanets)
+   417| ```
+   418| (The earlier `regen_task`/`+0x818` indirection was a red herring — `M+0x2630+k*0xD9070`
+   419| IS the live cGcPlanet; the `+0x32b8` arrays we read are its building spawn data.)
+   420| 
+   421| ---
+   422| 
+   423| ## What already exists (build ON this)
+   424| 
+   425| - `4_seed_engine/galaxy.py` — `planet_seed()` (112/112 validated), `system_seed()` (166/166).
+   426| - `4_seed_engine/prng.py` — `cTkPersonalRNG`, `fmix64_stafford02`,
+   427|   `unfmix64_stafford02` (FMix02 inverse: manager+0x68 → packed UA), `KI_RAND_CONTEXT=0x5A76F899`.
+   428| - `4_seed_engine/ships.py` — `select_civilian_model`, `resolve_ai_ship_model`,
+   429|   `weighted_ship_class`, `generate_civilian_ship_pool`, `SHIP_TYPE_*` names.
+   430| - `4_seed_engine/crash_sites.py` — content-seed mix (`BUILD_MIX_K`,

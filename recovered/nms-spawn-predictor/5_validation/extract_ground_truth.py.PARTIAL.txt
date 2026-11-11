@@ -1,0 +1,33 @@
+    60|       "VP:", ss[0]["DD"].get("VP"))
+    61| 
+    62| # --- save dataset ---
+    63| out = {
+    64|     "player_addresses": {
+    65|         "current": ga_struct(psd["UniverseAddress"]),
+    66|         "previous": ga_struct(psd["PreviousUniverseAddress"]),
+    67|     },
+    68|     "ships": [],
+    69|     "solarsystem_discoveries": [
+    70|         {"ua": r["DD"]["UA"], "ua_hex": "0x%X" % r["DD"]["UA"],
+    71|          "vp": r["DD"].get("VP"), "ts": r.get("OWS", {}).get("TS")}
+    72|         for r in ss
+    73|     ],
+    74| }
+    75| for s in psd["ShipOwnership"]:
+    76|     seed = s.get("Resource", {}).get("Seed")
+    77|     if not seed or seed[1] == "0x0":
+    78|         continue
+    79|     inv = s.get("Inventory", {})
+    80|     out["ships"].append({
+    81|         "seed": seed[1],
+    82|         "class": inv.get("Class", {}).get("InventoryClass"),
+    83|         "width": inv.get("Width"), "height": inv.get("Height"),
+    84|         "filename": s.get("Resource", {}).get("Filename"),
+    85|         "special_slots": inv.get("SpecialSlots", []),  # empty in save (runtime-gen)
+    86|     })
+    87| 
+    88| Path("data/known_spawns").mkdir(parents=True, exist_ok=True)
+    89| json.dump(out, open("data/known_spawns/validation_set.json", "w"), indent=1)
+    90| print("\nwrote data/known_spawns/validation_set.json:",
+    91|       len(out["ships"]), "ships,",
+    92|       len(out["solarsystem_discoveries"]), "system discoveries")
