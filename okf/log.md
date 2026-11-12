@@ -7,6 +7,12 @@
 - **Override crash sites solved up to terrain acceptance** ([override-crash-site-chain](/findings/override-crash-site-chain.md)). The override list sits at planet+0x33b8/+0x33c0; the generator draws uniform sphere samples from a planet-seed `cTkPersonalRNG` and builds the Shelter/DistressSignal/GameStartSpawn chain in 101-sample blocks. All 7 override crashes in the 5.97 fixture are samples (indices 0, 101, 505, 707, 909, 1518, 1569); the live planet's chain starts at sample 2. New gate `validate_override_chain_samples`; new `crash_sites.override_*` functions.
 - **Acceptance:** `terrain_elevation.py` works on the live terrain context (planet+0x2090): 314.3 vs 313.7 m and 174.3 vs 173.5 m at the anchor buildings. The override crash is the first sample ≥ water + 5 (planet 1: samples 0 and 1 underwater, sample 2 land), via the new `override_crash_site` and gate `validate_live_terrain_context`. The chain tail (links 2 and 4) still diverges; a slope cut doesn't fix it.
 - Applied the land check to the 422 rolled DistressSignal predictions on planet 1: **219 pass**, including the in-memory one (`0xb221d6506aaa42cb`, 150.4 m). Two of the sites recommended earlier for an in-game check are underwater: (13.37, 58.30) and (−18.87, 98.36). Updated list: `nms-re-work/live-26540391/predictions/crash_predictions_planet1.json` (`accepted_land`, `terrain_height`).
+- **Ships** ([ship-pool-and-part-walk-26540391](/findings/ship-pool-and-part-walk-26540391.md)):
+  - Pool: data byte-identical to the 5.97 fixtures, and the algorithm identical (now inlined in `FUN_141680920`).
+  - RNG prefix not recounted; the 21 predicted seeds are not in the surface snapshots, so a capture in space is needed.
+  - Part walk re-ported (ReferencePaths, `_PLAYER_`, group-skip, LOD normalisation, root list at 0x20). Owned ships #0, #4 and #8 match live 6-part windows exactly (entries 11–16, in order). New gate `validate_live_part_windows`.
+  - Corrected the ship-part-selection note: the `_TRUNK_/_LEAF_` claim came from plant data.
+  - Negative: the solar globals object was not found in the rw snapshot (searched for the Traders weighting row).
 - Negative: the colour-curve 999.0f users and the terrain-jitter batch caller are not placement code (details in the finding).
 
 ## 2026-11-11

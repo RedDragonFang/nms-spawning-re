@@ -36,6 +36,7 @@ Trust convention: no `verified` key means unverified. `verified` by a `human:` a
 
 # Findings and corrections
 
+* [ship-pool-and-part-walk-26540391](/findings/ship-pool-and-part-walk-26540391.md) — Ship pool data and code unchanged (prefix not live-checked); part walk re-ported with ReferencePaths and confirmed against 3 live ships.
 * [override-crash-site-chain](/findings/override-crash-site-chain.md) — The one override crashed ship per planet is the first point of the game-start chain of planet-seed sphere samples; 7/7 5.97 overrides and the live chain reproduced.
 * [offline-building-defs-and-type-attribution](/findings/offline-building-defs-and-type-attribution.md) — 63 building definitions read offline; 895/902 live site IDs roll accepted; 422 crashed-ship sites predicted on a live planet.
 * [live-capture-26540391-planet-seeds](/findings/live-capture-26540391-planet-seeds.md) — Planet seeds from the address confirmed 5/5 in live memory after the update; cGcPlanet stride now 0xD9170; capture tools' 5.97 offsets are stale.

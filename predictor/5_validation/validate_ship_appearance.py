@@ -26,36 +26,24 @@ def main():
         ROOT / "data/ship_descriptors/raw/"
         "models__common__spacecraft__fighters__fighter_proc.descriptor.mbin"
     )
-    forest = descriptors.parse_file(fighter_path)
-    sel_a = descriptors.select(forest, 0x0123456789ABCDEF)
-    sel_b = descriptors.select(forest, 0xFEDCBA9876543210)
-    sel_c = descriptors.select(forest, 0xF1766BCDCF6D73FE)
-    # Self-regression pins on the real fighter tree (fixed hgpak reader, build
-    # 26540391), not a live capture. History: before 2026-11-11 every raw
-    # extract was read at the wrong pak offset, so the "fighter" tree here (and
-    # in 5.97: _TRUNK_/_BRANCH_/_LEAF_ parts) was a plant descriptor. See okf
-    # finding hgpak-offset-base-bug. A 2026-11-11 check of 9 owned ships' predicted
-    # parts against a live snapshot was inconclusive (see okf log).
-    assert sel_a == [
-        {"group": "_ENGINE_", "id": "_ENGINE_D"},
-        {"group": "_WINGS_", "id": "_WINGS_I"},
-        {"group": "_ACC_", "id": "_ACC_A10"},
-        {"group": "_COCKPIT_", "id": "_COCKPIT_D"},
-    ], sel_a
-    assert sel_b == [
-        {"group": "_ENGINE_", "id": "_ENGINE_D"},
-        {"group": "_WINGS_", "id": "_WINGS_G"},
-        {"group": "_ACC_", "id": "_ACC_A4"},
-        {"group": "_COCKPIT_", "id": "_COCKPIT_B"},
-    ], sel_b
-    assert sel_c == [
-        {"group": "_ENGINE_", "id": "_ENGINE_B"},
-        {"group": "_WINGS_", "id": "_WINGS_E"},
-        {"group": "_ACC_", "id": "_ACC_NONE2"},
-        {"group": "_COCKPIT_", "id": "_COCKPIT_D"},
-    ], sel_c
+    forest = descriptors.parse_root_file(fighter_path)
+    lib = descriptors.DescriptorLibrary()
+    sel_a = descriptors.select(forest, 0x0123456789ABCDEF, lib)
+    sel_b = descriptors.select(forest, 0xFEDCBA9876543210, lib)
+    sel_c = descriptors.select(forest, 0xF1766BCDCF6D73FE, lib)
+    # Self-regression pins for the build-26540391 walk (FUN_142ddd8f0 port with
+    # ReferencePaths, LOD normalisation and the group-skip rules). The walk itself
+    # is checked against live memory in validate_live_part_windows below.
+    assert sel_a == ["_ENGINE_D", "_WINGS_D", "_COCKPIT_A", "_ANOSE_B", "_NOSEB_BASE",
+                     "_LOGO1_A2", "_NUMBER4_A4", "_NUMBER3_A3", "_LOGO2_A3",
+                     "_NUMBER2_A3", "_NUMBER1_A2"], sel_a
+    assert sel_b == ["_ENGINE_D", "_WINGS_A", "_ACC_NONE", "_COCKPIT_D", "_LOGOR_A2",
+                     "_LOGOL_A1"], sel_b
+    assert sel_c[:5] == ["_ENGINE_B", "_WINGS_J", "_ACC_A6", "_WINGSJ_MID", "_COCKPIT_A"], sel_c
+    assert len(sel_c) == 13
 
     print("ship proc descriptor selection determinism: PASS")
+    validate_live_part_windows()
     catalog_path = ROOT / "data/ship_descriptors/nms_5_97_ship_scene_catalog.json"
     live_path = ROOT / "data/ship_descriptors/validation/live_selections.json"
     if not (catalog_path.exists() and live_path.exists()):
@@ -96,6 +84,24 @@ def main():
     print("ship visible-module catalog coverage: PASS")
     print("ship appearance parity status: validation pending")
 
+
+def validate_live_part_windows():
+    """Predicted part lists vs live memory (build 26540391).
+
+    For three owned ships (seeds from the save), memory held 6 consecutive part
+    ids next to the ship's texture paths; each must be the exact slice [11:17]
+    of the walk's output. The windows mix main-tree and ReferencePath-descriptor
+    ids, so they only line up if the whole RNG path is right.
+    """
+    path = ROOT / "data/ship_descriptors/live_part_windows_26540391.json"
+    fx = json.loads(path.read_text())
+    lib = descriptors.DescriptorLibrary()
+    for ship in fx["ships"]:
+        raw = ROOT / "data/ship_descriptors/raw" / ship["descriptor"].replace("/", "__")
+        parts = descriptors.select(descriptors.parse_root_file(raw), int(ship["seed"], 16), lib)
+        start = ship["window_start"]
+        assert parts[start:start + len(ship["live_window"])] == ship["live_window"], (ship, parts)
+    print(f"ship part walk vs live memory windows: PASS ({len(fx['ships'])} ships, 6/6 in order each)")
 
 if __name__ == "__main__":
     main()

@@ -1,0 +1,51 @@
+{
+ "description": "Live ship part windows (build 26540391, scanner snapshot 2026-11-11): 6 consecutive 32-byte part ids found in memory next to each ship's texture paths. Seeds are the owned ships' Resource.Seed from the save.",
+ "game_build": 26540391,
+ "ships": [
+  {
+   "save_index": 0,
+   "family": "SENTINELSHIP",
+   "seed": "0xbbf6b007c6d76bb4",
+   "descriptor": "models/common/spacecraft/sentinelship/sentinelship_proc.descriptor.mbin",
+   "window_start": 11,
+   "live_window": [
+    "_SIDEENGINES_A2",
+    "_UNDERWING_A",
+    "_ASIDES_A2",
+    "_AFRONT_SNOUT1",
+    "_AALTSKIRT_A",
+    "_VAR_A7"
+   ]
+  },
+  {
+   "save_index": 4,
+   "family": "SENTINELSHIP",
+   "seed": "0x9c8df93388c4d180",
+   "descriptor": "models/common/spacecraft/sentinelship/sentinelship_proc.descriptor.mbin",
+   "window_start": 11,
+   "live_window": [
+    "_SKIRT_A",
+    "_SIDEENGINES_NULL",
+    "_UNDERWING_A",
+    "_ASIDES_A2",
+    "_AFRONT_SNOUT2",
+    "_GRILL_SNOUT22"
+   ]
+  },
+  {
+   "save_index": 8,
+   "family": "SCIENTIFIC",
+   "seed": "0x1821b5e45320e751",
+   "descriptor": "models/common/spacecraft/scientific/scientific_proc.descriptor.mbin",
+   "window_start": 11,
+   "live_window": [
+    "_WCACC_1",
+    "_LETTER_A1",
+    "_LOGO_A1",
+    "_COCKPIT_A",
+    "_SMALLSIGN2_A",
+    "_CANOPY_A"
+   ]
+  }
+ ]
+}

@@ -16,6 +16,10 @@ sources:
     title: Live ship entity component walk, 2026-06-28
 ---
 
+# Current state (2026-11-12)
+
+The walk is re-ported from build 26540391 and reproduces 6-part live windows of 3 owned ships exactly; the appearance seed is the ship's `Resource.Seed`. See [ship-pool-and-part-walk-26540391](/findings/ship-pool-and-part-walk-26540391.md).
+
 # 5.97 state
 
 - The descriptor tree parser and the seeded walk are ported ([ship-part-selection](/algorithms/ship-part-selection.md)) [^mem-a].

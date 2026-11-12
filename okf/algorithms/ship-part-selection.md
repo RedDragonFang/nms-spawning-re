@@ -17,6 +17,8 @@ sources:
     title: Recovered parser and walk (complete)
 ---
 
+> **Corrected 2026-11-12.** The 5.97 notes below were derived from plant descriptors read at the wrong pak offset. The real ship trees list `_ENGINE_`, `_WINGS_`, `_COCKPIT_` and so on directly, with no separate scene layer. The walk also follows ReferencePaths into part descriptors, and has `_PLAYER_`, group-skip and LOD-normalisation rules. Current port and live check: [ship-pool-and-part-walk-26540391](/findings/ship-pool-and-part-walk-26540391.md).
+
 # Walk [^mem-a]
 
 For each option group:

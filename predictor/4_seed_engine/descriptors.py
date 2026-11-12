@@ -50,10 +50,11 @@ RARITY_WEIGHT = {"NORMAL": 20, "RARE": 1, "WEIRD": 20, "NEVER": 0}
 
 
 def classify_rarity(name: str) -> str:
-    if "xNEVER" in name:
-        return "NEVER"
+    # Order matches FUN_142dde500 (build 26540391): xRARE, then xNEVER, then xWEIRD.
     if "xRARE" in name:
         return "RARE"
+    if "xNEVER" in name:
+        return "NEVER"
     if "xWEIRD" in name:
         return "WEIRD"
     return "NORMAL"
@@ -68,6 +69,8 @@ class Option:
     weight: int
     children: list["Group"] = field(default_factory=list)
     refs: list[str] = field(default_factory=list)
+    # One entry per Children element; the game walks each with its own sub-seed.
+    child_lists: list[list["Group"]] = field(default_factory=list)
 
     def to_dict(self):
         d = {"id": self.id, "rarity": self.rarity, "weight": self.weight}
@@ -134,15 +137,18 @@ class DescriptorParser:
         # ReferencePaths
         rcnt, rdp = self._list(p + 0x30)
         for i in range(rcnt):
-            ref = self._cstr(rdp + i * 0x10, 0x10)
+            # Each entry is a baked VariableSizeString {i64 rel offset, i32 len}.
+            slen, sp = self._list(rdp + i * 0x10)
+            ref = self._cstr(sp, min(slen, 0x200)) if sp is not None else ""
             if ref:
                 opt.refs.append(ref)
         # Children -> node wrappers -> groups
         if _depth < 32:
             ccnt, cdp = self._list(p + 0x20)
             for i in range(ccnt):
-                for g in self._node_groups(cdp + i * NODE_STRIDE, _depth + 1):
-                    opt.children.append(g)
+                groups = self._node_groups(cdp + i * NODE_STRIDE, _depth + 1)
+                opt.child_lists.append(groups)
+                opt.children.extend(groups)
         return opt
 
     def _node_groups(self, node_ptr, depth):
@@ -196,6 +202,18 @@ class DescriptorParser:
                             referenced.add(t)
         return [p for p in sorted(groups) if p not in referenced]
 
+    def parse_root(self):
+        """Root groups from the MBIN root list (field at 0x20, after the header).
+
+        This is the TkModelDescriptorList the game walks, in file order. Falls
+        back to the find_roots heuristic when the root field is not a list.
+        """
+        cnt, dp = self._list(0x20)
+        if not cnt:
+            return self.parse()
+        self._group_cache.clear()
+        return [self.parse_group(dp + i * GROUP_STRIDE) for i in range(cnt)]
+
     def parse(self):
         """Parse the whole file into a forest of root groups (TRUNK first)."""
         roots = self.find_roots()
@@ -205,59 +223,159 @@ class DescriptorParser:
         return forest
 
 
+def parse_root_file(path) -> list[Group]:
+    """Root groups of a descriptor file, in the order the game walks them."""
+    return DescriptorParser(Path(path).read_bytes()).parse_root()
+
+
 def parse_file(path) -> list[Group]:
     return DescriptorParser(Path(path).read_bytes()).parse()
 
 
-def select(forest, seed, _rng_factory=None):
-    """Walk the descriptor forest with `seed`, returning the chosen option ids.
+class DescriptorLibrary:
+    """Loads descriptor trees for ReferencePaths, like FUN_142dde6f0.
 
-    Ports FUN_142b1d130 + FUN_142b20c10 (docs/ship_descriptor_selection.md):
-    per group sum rarity weights, roll = (rng_step_u32 * total) >> 32, pick the
-    cumulative bucket; recurse into the chosen option's children with a fresh
-    FMix02-derived sub-seed.
-
-    Confidence: algorithm-ported, validation pending. The mapping from a ship
-    appearance seed to the top-level walk seed (CacheShips side) and the true
-    file root are not yet pinned, so absolute id output is not claimed correct;
-    determinism and seed-sensitivity are.
+    A referenced `X.SCENE.MBIN` maps to `X.DESCRIPTOR.MBIN`; most referenced
+    scenes have none (None). Reads the pre-extracted spacecraft descriptors in
+    data/ship_descriptors/descriptors/ (all of models/common/spacecraft, so a
+    missing file means the game has none), else NMSARC.Precache.pak (Python 3.14).
     """
-    from prng import cTkPersonalRNG, cTkSeed
+
+    LOCAL_DIR = Path(__file__).resolve().parents[1] / "data" / "ship_descriptors" / "descriptors"
+
+    def __init__(self, pak=None, local_dir=None):
+        self._pak = pak
+        self._names = None
+        self._cache: dict[str, list[Group] | None] = {}
+        self._dir = Path(local_dir) if local_dir else self.LOCAL_DIR
+
+    def _open(self):
+        if self._pak is None:
+            import sys
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "1_extraction"))
+            from extract_ship_descriptors import PRECACHE
+            from hgpak import HGPAK
+            self._pak = HGPAK(PRECACHE)
+        if self._names is None:
+            self._names = {n.lower(): n for n in self._pak.list_files()}
+
+    def load(self, scene_path: str) -> list[Group] | None:
+        key = scene_path.lower().replace(".scene.", ".descriptor.")
+        if key not in self._cache and self._pak is None and self._dir.is_dir():
+            f = self._dir / key.replace("/", "__")
+            self._cache[key] = DescriptorParser(f.read_bytes()).parse_root() if f.exists() else None
+        if key not in self._cache:
+            self._open()
+            name = self._names.get(key)
+            self._cache[key] = (
+                DescriptorParser(self._pak.read(name)).parse_root() if name else None
+            )
+        return self._cache[key]
+
+
+def normalize_part_id(part_id: str) -> str:
+    """FUN_142ddd8f0 id normalisation: strip a trailing 'LOD<digit>' and upper-case."""
+
+    i = part_id.find("LOD")
+    if i < 0 or len(part_id) - i != 4 or not part_id[i + 3].isdigit():
+        return part_id
+    return part_id[:i][:31].upper()
+
+
+def _all_never(groups) -> bool:
+    """FUN_142ddc0c0: true only if every option of every (non-empty) group is NEVER."""
+
+    if not groups:
+        return False
+    for g in groups:
+        if not g.options:
+            return False
+        if any(o.rarity != "NEVER" for o in g.options):
+            return False
+    return True
+
+
+def select(forest, seed, library=None, *, forced="", exclude=(), tags=()):
+    """Walk a descriptor tree for a 64-bit seed; returns chosen part ids in order.
+
+    Port of build 26540391 FUN_142ddd8f0 (walk) + FUN_142de15e0 (group pick),
+    called via FUN_142dddec0:
+    - one cTkPersonalRNG per descriptor, scramble-seeded from the seed;
+    - per group: skip if any option is already selected; weights NORMAL/WEIRD 20,
+      RARE 1, NEVER 0; `forced` substring matches win (1 match: no draw, more:
+      one uniform draw); otherwise one draw, roll = (s0 * total) >> 32;
+    - chosen id is LOD-normalised and appended once;
+    - each Children element: skipped if all-NEVER, else walked with a GenSeed
+      sub-seed (a `_PLAYER_` group passes its own seed instead, without a draw);
+    - each ReferencePath: a GenSeed sub-seed is drawn unless its descriptor
+      loads and is all-NEVER; loaded descriptors are walked with no forced or
+      exclude lists. Without a `library`, references are skipped entirely
+      (RNG still advanced), which is correct only when none have descriptors.
+    `tags` (FUN_142de38b0 suffix filter) is not ported; only empty is supported.
+    Validation against a live ship is pending.
+    """
+    from prng import cTkPersonalRNG
+
+    if tags:
+        raise NotImplementedError("descriptor tag filter (FUN_142de38b0) not ported")
 
     def seeded_rng(s):
-        # FUN_142b1d130 seed-init scramble: s0 = lo or 1; s1 = rotl16(lo)^hi^lo
-        lo = s & 0xFFFFFFFF
-        hi = (s >> 32) & 0xFFFFFFFF
         rng = cTkPersonalRNG()
-        rng.s0 = lo or 1
-        rng.s1 = (((lo << 16) | (lo >> 16)) ^ hi ^ lo) & 0xFFFFFFFF
+        rng.reseed_scrambled(s)
         return rng
 
-    chosen = []
+    chosen: list[str] = []
 
-    def pick(group, rng):
-        opts = [o for o in group.options if o.weight > 0]
-        total = sum(o.weight for o in opts)
+    def pick(group, rng, forced_, exclude_):
+        def ok(o):
+            return not any(e and e in o.id for e in exclude_)
+
+        total = sum(RARITY_WEIGHT.get(o.rarity, 0) for o in group.options if ok(o))
         if total == 0:
             return None
+        if any(o.id in chosen for o in group.options):
+            return None
+        cands = [o for o in group.options if forced_ and ok(o) and forced_ in o.id]
+        if len(cands) == 1:
+            return cands[0]
+        if cands:
+            return cands[(len(cands) * rng._shuffle()) >> 32]
         roll = (rng._shuffle() * total) >> 32
         acc = 0
-        for o in opts:
-            if acc <= roll < acc + o.weight:
+        for o in group.options:
+            if not ok(o):
+                continue
+            w = RARITY_WEIGHT.get(o.rarity, 0)
+            if acc <= roll < acc + w:
                 return o
-            acc += o.weight
-        return opts[-1]
+            acc += w
+        return None
 
-    def walk(groups, rng):
+    def walk(groups, s, forced_, exclude_):
+        rng = seeded_rng(s)
         for g in groups:
-            o = pick(g, rng)
+            o = pick(g, rng, forced_, exclude_)
             if o is None:
                 continue
-            chosen.append({"group": g.type, "id": o.id})
-            for child in o.children:
-                walk([child], seeded_rng(rng.gen_seed().value))
+            nid = normalize_part_id(o.id)
+            if nid not in chosen:
+                chosen.append(nid)
+            for child in o.child_lists:
+                if not child or _all_never(child):
+                    continue
+                if g.type == "_PLAYER_":
+                    walk(child, s, forced_, exclude_)
+                else:
+                    walk(child, rng.gen_seed().value, forced_, exclude_)
+            for ref in o.refs:
+                d = library.load(ref) if library is not None else None
+                if d is not None and _all_never(d):
+                    continue
+                sub = rng.gen_seed().value
+                if d is not None:
+                    walk(d, sub, "", ())
 
-    walk(forest, seeded_rng(seed))
+    walk(forest, seed, forced, tuple(exclude))
     return chosen
 
 
