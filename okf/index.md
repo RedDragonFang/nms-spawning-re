@@ -36,6 +36,7 @@ Trust convention: no `verified` key means unverified. `verified` by a `human:` a
 
 # Findings and corrections
 
+* [sentinel-interceptors-26540391](/findings/sentinel-interceptors-26540391.md) — Interceptors: crash-site class 52 only, per-system seed solar+0x2490 from the system RNG (= scrambled(UA), live-verified), sentinelproc colour schemes.
 * [ship-texture-option-choice-26540391](/findings/ship-texture-option-choice-26540391.md) — Texture-layer merge and seeded option chooser ported (draft, not live-verified); seed = part-walk seed.
 * [ship-colour-palettes-26540391](/findings/ship-colour-palettes-26540391.md) — System palette set (66 × 5 colours, seed = packed UA) ported, 66/66 bit-exact live; AI-ship texture chooser located.
 * [ship-pool-and-part-walk-26540391](/findings/ship-pool-and-part-walk-26540391.md) — Ship pool data and code unchanged (prefix not live-checked); part walk re-ported with ReferencePaths and confirmed against 3 live ships.

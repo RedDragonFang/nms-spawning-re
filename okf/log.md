@@ -2,6 +2,13 @@
 
 ## 2026-11-12
 
+**Update (Sentinel Interceptors)** — Researched Sentinel ships ([sentinel-interceptors-26540391](/findings/sentinel-interceptors-26540391.md)).
+- Class Robot = 9. It has zero pool weight for every race; crashed Interceptors come only from `SentinelDistressSignal` (class 52, corrupt-Sentinel planets, no override site).
+- `cGcAISpaceshipManager::Prepare` preloads one `CRASHSITE_SENTINEL` ship per system, seeded by `solar+0x2490`.
+- **Live-verified:** the system RNG is `reseed_scrambled(packed UA)`, and `solar+0x2490` is the GenSeed after 1080 shuffles in system `0xa300fc164930` (new gate `validate_system_rng_sentinel_seed`). This settles the pool-seed lead: `ships.py`'s plain `system_seed` reseed is wrong.
+- Colours: `robots/sentinelproc` FIXED/OVERLAY/BASE, body = Paint Primary from the ship's own palette set, consistent with the community's 4 schemes and 64-colour palette. Wrote in-game-checkable predictions for owned ships #0 and #4.
+- Web sources: Sentinel Interceptor wiki page, community parts guide, Destructoid/Dot Esports acquisition guides.
+
 **Update (ship appearance: offline material chain)** — `FUN_14063d400` builds the texture cache from the model resource's material list (vtable+0xd8) using `gDiffuseMap`/`gDiffuse2Map`. Ported the rest offline: `scene_mbin.py`, `game_files.py`, `ship_colours.py` (seed → parts → materials → texture lists → options), gate `validate_ship_colour_pipeline` (self-regression). Material order is a **hypothesis** (depth-first over selected scene nodes, unique materials); the vtable+0xd8 implementation wasn't found (no RTTI on resource classes).
 - Negative: `snapshot.py` skips mappings over 1 GiB, so the 1.7 GiB main heap holding the resource manager (`*(0x146efe870)` = `0x21930000`) is in no snapshot. Next capture: chunk it, then read the ship model resource's material list.
 - Sentinel ships use `textures/common/robots/sentinelproc.texture.mbin`, not a spacecraft list. The stray live `COATING` record doesn't match them.

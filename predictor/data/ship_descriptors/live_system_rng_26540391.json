@@ -1,0 +1,10 @@
+{
+ "description": "System-generator RNG anchors read from live memory (build 26540391, snapshots 2026-11-11, system UA 0xa300fc164930). The generator RNG is reseed_scrambled(packed UA); 'draws' maps a shuffle count n to the GenSeed taken after n shuffles that was found in memory.",
+ "game_build": 26540391,
+ "packed_ua": "0xa300fc164930",
+ "solar_object_va": "0xb27f6010",
+ "fields": {"solar+0x2480": "0xa300fc164930", "solar+0x2490": "0x52216d540e5bc2b5"},
+ "crashsite_sentinel_seed_draw": 1080,
+ "draws_found": {"0": ["0xb27f7f10"], "522": ["0xb389d850 (x24, stride 0x128)"], "996": ["0xa2712a58 (first snapshot only)"], "1000": ["0xa2716728 (first snapshot only)"], "1038": ["0xb312e488", "0xb312eed8", "0xb312f1f0"], "1080": ["0xb27f84a0 = solar+0x2490"], "1090": ["0xb3128080", "0xb312a288", "0xb312a390", "0xb312e170"]},
+ "negative": "GenSeed 0x52216d540e5bc2b5 is not reached within 200000 shuffles from plain(UA), scrambled(system_seed), plain(system_seed) or galaxy.system_rng(UA)."
+}

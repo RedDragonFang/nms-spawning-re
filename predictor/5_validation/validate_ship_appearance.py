@@ -47,6 +47,7 @@ def main():
     validate_live_palette_set()
     validate_texture_option_choice()
     validate_ship_colour_pipeline()
+    validate_system_rng_sentinel_seed()
     catalog_path = ROOT / "data/ship_descriptors/nms_5_97_ship_scene_catalog.json"
     live_path = ROOT / "data/ship_descriptors/validation/live_selections.json"
     if not (catalog_path.exists() and live_path.exists()):
@@ -194,6 +195,24 @@ def validate_ship_colour_pipeline():
     assert len(got) == 12
     print("ship colour pipeline: PASS (scientific #8: 53 materials, 23 lists, 12 options; "
           "self-regression, material order is a hypothesis)")
+
+
+def validate_system_rng_sentinel_seed():
+    """System RNG = reseed_scrambled(packed UA); solar+0x2490 = GenSeed after 1080 shuffles.
+
+    solar+0x2490 seeds the per-system CRASHSITE_SENTINEL ship that
+    cGcAISpaceshipManager::CacheShips preloads. The draw count is specific to
+    this system (it follows planets and the pool); the seeding is general.
+    """
+    from prng import cTkPersonalRNG
+
+    fx = json.loads((ROOT / "data/ship_descriptors/live_system_rng_26540391.json").read_text())
+    rng = cTkPersonalRNG()
+    rng.reseed_scrambled(int(fx["packed_ua"], 16))
+    for _ in range(fx["crashsite_sentinel_seed_draw"]):
+        rng._shuffle()
+    assert rng.gen_uint64() == int(fx["fields"]["solar+0x2490"], 16)
+    print("system RNG vs live solar+0x2490: PASS (scrambled(UA), GenSeed after 1080 shuffles)")
 
 
 if __name__ == "__main__":
