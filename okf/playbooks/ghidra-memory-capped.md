@@ -70,6 +70,8 @@ Cheaper routes for many questions, with no Ghidra at all:
 
 # Other memory rules
 
+- While a capped Ghidra run is analyzing (about 7–8 GB), keep other jobs under about 1 GB. On 2026-11-11 a script holding a 3 GB memory snapshot triggered **systemd-oomd**, which killed the Ghidra unit after 4 minutes. That is system-pressure killing, separate from the unit's own `MemoryMax`.
+
 - Never read whole `.pak` files, whole memory regions or full decompile dumps into RAM; stream them. The old project OOM'd with exit 137 doing this.
 - Export pseudocode for targeted functions, not the whole program.
 

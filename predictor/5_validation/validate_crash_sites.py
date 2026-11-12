@@ -36,7 +36,6 @@ from crash_sites import (  # noqa: E402
     primary_sector_loop_from_cube_face_grids,
     region_count_draws,
     region_salt_from_voxel_seed,
-    scan_vehiclecrash_filename_entries,
     select_primary_building_for_sector,
     sector_selector_rng_seed,
     slot_roll_index,
@@ -164,10 +163,10 @@ def main():
     assert len(records) == 1
     sites = crash_sites_from_generated_params(
         records,
-        [{"building_type": "VEHICLECRASH", "scene_paths": []}],
+        [{"building_class": "DistressSignal", "scene_paths": []}],
     )
     assert len(sites) == 1
-    assert sites[0].crash_type == "VEHICLECRASH"
+    assert sites[0].crash_type == "DistressSignal"
     assert sites[0].seed == 0xCAFE
     assert sites[0].lat_long.longitude == 90.0
 
@@ -463,15 +462,15 @@ def main():
         planet_has_no_npcs_override=True,
     )
 
-    # Current game (post 2026-11-08 update): 78 VEHICLECRASH records.
-    # History: NMS 5.97 had 110 (see okf finding update-changed-generation-data).
-    vehicle_entries = scan_vehiclecrash_filename_entries()
-    assert len(vehicle_entries) == 78, len(vehicle_entries)
-    variants = {entry.variant for entry in vehicle_entries}
-    assert {"FLORACLUMP", "SPARSECLUMP", "BLANKETCLUMP", "FOREST"} <= variants
-    assert catalog_crash_type_counts() == {"VEHICLECRASH": 78}
+    # Crash-site classes in the real GcBuildingDefinitionData rows (current game).
+    # Before 2026-11-11 this gate counted "VEHICLECRASH" records in a foliage table
+    # read at the wrong pak offset (okf finding hgpak-offset-base-bug).
+    assert catalog_crash_type_counts() == {
+        "DistressSignal": 1, "CrashedFreighter": 1, "WaterCrashedFreighter": 1,
+        "WaterDistressSignal": 1, "NPCDistressSignal": 1,
+        "SentinelDistressSignal": 1, "Crashed_Swarm": 3,
+    }, catalog_crash_type_counts()
     assert classify_crash_building_record({
-        "building_type": "BASE",
         "scene_paths": [
             "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN"
         ],
@@ -488,7 +487,7 @@ def main():
     print("crash-site descriptor-fed sector enumeration: PASS")
     print("crash-site building predicates: PASS")
     print("crash-site catalog type classification: PASS")
-    print("crash-site VEHICLECRASH table scan: PASS")
+    print("crash-site crash-class definition rows: PASS")
 
     validate_captured_planet_attrs()
     validate_known_site_roundtrip()
@@ -507,6 +506,8 @@ def main():
     validate_building_sector_locator()
     validate_planet_placement_table()
     validate_terrain_elevation_live_samples()
+    validate_live_site_type_attribution()
+    validate_597_crash_fixture_classes()
 
 
 def validate_terrain_acceptance_gate():
@@ -1270,6 +1271,101 @@ def validate_planet_radius_derivation():
     assert planet_seed(umio) == 0x9AEE5F1F64BACF32
     assert planet_radius_from_address(umio) == 64512.0
     print("crash-site planet radius from address (size class table): PASS (2 live radii + 6 divisions pins)")
+
+def validate_live_site_type_attribution():
+    """Offline definitions + slot roll vs building sites found in live memory (build 26540391).
+
+    Every in-memory site ID should be a placed building, so the ported selector
+    must accept nearly all of them, while random IDs are accepted only ~7.6%.
+    The planet's density index is unknown; the human anchors pin it to 1-3.
+    """
+    import json
+    import random
+
+    from crash_sites import (
+        PlanetPlacementContext, building_sector_record_for_cell, load_building_definitions,
+        planet_placement_table, planet_voronoi_seeds, site_building_class,
+        world_position_to_lat_long,
+    )
+
+    path = ROOT / "data/crash_sites/fixtures/live_site_ids_26540391.json"
+    if not path.exists():
+        _skip_lost("live site type attribution", path.name)
+        return
+    fx = json.loads(path.read_text())
+    defs = load_building_definitions()
+    ids = [int(x, 16) for x in fx["sector_ids_in_memory"]]
+    rng = random.Random(26540391)
+    randoms = [rng.getrandbits(64) for _ in range(5000)]
+    planet_seed = int(fx["planet_seed"], 16)
+    _, sector_seed = planet_voronoi_seeds(planet_seed)
+
+    for density_index in range(8):
+        ctx = PlanetPlacementContext(
+            planet_type=0, relic_gate_value=0, water_level=0.5, density_index=density_index
+        )
+        table = planet_placement_table(defs, ctx, used_in_cluster_cells=frozenset())
+        anchors = {a["label"]: site_building_class(int(a["sector_id"], 16), table)[0]
+                   for a in fx["anchors"]}
+        expected = {a["label"]: a["predicted_class"] for a in fx["anchors"]}
+        if density_index not in (1, 2, 3):
+            assert anchors != expected, (density_index, anchors)
+            continue
+        assert anchors == expected, (density_index, anchors)
+        accepted = sum(site_building_class(i, table)[0] is not None for i in ids)
+        accepted_random = sum(site_building_class(i, table)[0] is not None for i in randoms)
+        assert accepted >= 0.99 * len(ids), (density_index, accepted, len(ids))
+        assert accepted_random <= 0.12 * len(randoms), (density_index, accepted_random)
+
+    for a in fx["anchors"]:
+        face, i, j = a["face_cell"]
+        rec = building_sector_record_for_cell(
+            face, i, j, voronoi_sector_seed=sector_seed,
+            planet_radius=fx["planet_radius"], voronoi_divisions=fx["voronoi_divisions"],
+        )
+        assert rec.sector_id == int(a["sector_id"], 16), a
+        ll = world_position_to_lat_long(rec.surface_position)
+        assert abs(ll.latitude - a["visor_lat_long"][0]) < 0.03, (a, ll)
+        assert abs(ll.longitude - a["visor_lat_long"][1]) < 0.03, (a, ll)
+    print(f"crash-site live type attribution (build 26540391): PASS "
+          f"({accepted}/{len(ids)} in-memory sites accepted, {accepted_random}/5000 random; "
+          f"2 human anchors)")
+
+def validate_597_crash_fixture_classes():
+    """5.97 live crashed ships vs current offline definitions + slot roll.
+
+    The 14 live mSeeds (6 planets) split exactly into one slot-rolled
+    DistressSignal per planet plus a CrashedFreighter (all classified right),
+    and one roll-rejected crash per planet plus the underwater one: the
+    NumOverridesToGenerate = 1 override placements, not modelled by the roll.
+    Holds for every density index except 6.
+    """
+    import collections
+    import json
+
+    from crash_sites import (
+        PlanetPlacementContext, load_building_definitions, planet_placement_table,
+        site_building_class,
+    )
+
+    fx = json.loads((ROOT / "data/crash_sites/fixtures/placed_crashed_ships_runtime.json").read_text())
+    defs = load_building_definitions()
+    table = planet_placement_table(
+        defs,
+        PlanetPlacementContext(planet_type=0, relic_gate_value=0, water_level=0.5, density_index=2),
+        used_in_cluster_cells=frozenset(),
+    )
+    rolled = collections.Counter()
+    for r in fx["records"]:
+        cls, _ = site_building_class(r["seed"], table)
+        if "CRASHEDFREIGHTER" in r["scene"]:
+            assert cls == "CrashedFreighter", r
+        elif cls is not None:
+            assert cls == "DistressSignal", r
+            rolled[r["planet_k"]] += 1
+    assert dict(rolled) == {k: 1 for k in range(6)}, rolled
+    print("crash-site 5.97 live crashes vs offline classes: PASS "
+          "(6/6 planets: 1 rolled DistressSignal each; freighter right; 7 override-placed)")
 
 if __name__ == "__main__":
     main()

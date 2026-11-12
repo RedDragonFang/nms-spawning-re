@@ -1,0 +1,3102 @@
+{
+ "source": "metadata/simulation/environment/planetbuildingtable.mbin (NMSARC.Precache.pak)",
+ "table_md5": "330b47f05c6385de37de4ad08efce699",
+ "layout": "BuildingPlacement[63] x 0xa0 at 0x20..0x2780",
+ "parser": "2_mbin_analysis/parse_planetbuildingtable.py",
+ "entries": [
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 0,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 0,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": 0.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 0,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 0,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": 5.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    9.0,
+    9.0,
+    9.0,
+    0.0,
+    4.0,
+    4.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 1,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "SINGLE_WAYPOINT",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    1.0,
+    3.0,
+    3.0,
+    3.0,
+    2.0,
+    3.0,
+    0.0,
+    1.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 1,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "ABANDONED",
+   "ClusterLayout": "SINGLE_WAYPOINT",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    5.0,
+    5.0,
+    5.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "SINGLE_WAYPOINT",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    3.0,
+    3.0,
+    3.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "SHELTER_WAYPOIN",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    5.0,
+    5.0,
+    5.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 1,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    7.0,
+    7.0,
+    7.0,
+    0.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    1.0,
+    3.0,
+    3.0,
+    3.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "LAND_SHEL_WAYP",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    1.0,
+    3.0,
+    3.0,
+    3.0,
+    1.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "LAND_SHEL_WAYP",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    4.0,
+    4.0,
+    4.0,
+    0.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "SINGLE_WAYPOINT",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    3.0,
+    3.0,
+    3.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "LAND_WAYPOINT",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "LAND_WAYPOINT",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    3.0,
+    5.0,
+    5.0,
+    5.0,
+    3.0,
+    3.0,
+    2.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 1,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": true
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    1.0,
+    3.0,
+    3.0,
+    3.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": true
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 0,
+   "NumOverridesToGenerate": 1,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": true
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 1,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    3.0,
+    3.0,
+    3.0,
+    1.0,
+    1.0,
+    1.0,
+    3.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "SINGLE_WAYPOINT",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    4.0,
+    4.0,
+    4.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "SINGLE_WAYPOINT",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 1,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": 35.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "SINGLE_WAYPOINT",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    2.0,
+    2.0,
+    2.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 1,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": 50.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    3.0,
+    3.0,
+    3.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "LAND_SHEL_WAYP",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": 100.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": 4.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    9.0,
+    2.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "SINGLE_WAYPOINT",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 4,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    3.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 3,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": 1,
+   "OverrideRadius": 60.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    2.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 3,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": 20.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    3.0,
+    3.0,
+    3.0,
+    0.0,
+    1.0,
+    3.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 3,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": 22.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    3.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 3,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 1,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": 20.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": 35.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "SINGLE_WAYPOINT",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 600.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": 112.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.05,
+    0.05,
+    0.05,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 4.0,
+   "MaxHeight": 600.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "SETTLEMENT",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": false,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 4.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": false,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 4.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": false,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 2.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": false,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": false,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 3.5,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 10,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": false,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 3.5,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 10,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": false,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 1.2,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": false,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 5.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 10,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": false,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 3.5,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": false,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 4.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": false,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 4.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": false,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 2.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 10,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": false,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 2.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 10,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": false,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 2.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": false,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.5,
+    0.5,
+    0.5,
+    0.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "SINGLE_WAYPOINT",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": true,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": true
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.5
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": true,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": true
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.5,
+    0.5,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": true
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.5,
+    0.5,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": true
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": true,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": true
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.05,
+    0.05,
+    0.05,
+    0.0,
+    0.05,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 4.0,
+   "MaxHeight": 600.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "SETTLEMENT_BUI",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": false,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    4.0,
+    8.0,
+    4.0
+   ],
+   "AABBOverrideMin": [
+    -4.0,
+    0.0,
+    -4.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 2.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": false,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 2.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 1,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": false,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    1.5,
+    3.0,
+    3.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "SINGLE_WAYPOINT",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": true,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": true
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "SINGLE_WAYPOINT",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": false,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": true,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": true,
+   "IgnoreParticlesInAABB": false
+  },
+  {
+   "AABBOverrideMax": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "AABBOverrideMin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "Density": [
+    1.0,
+    10.0,
+    10.0,
+    10.0,
+    0.0,
+    2.0,
+    2.0,
+    1.0
+   ],
+   "Flattening": 1,
+   "WaterPlacement": 0,
+   "ClusterSpacing": 0.0,
+   "MaxHeight": 9999.0,
+   "MinHeight": -9999.0,
+   "NumModelsToGenerate": 3,
+   "NumOverridesToGenerate": 0,
+   "NumOverridesToGenerateWaterworlds": -1,
+   "OverrideRadius": -1.0,
+   "TextureNameHint": "",
+   "ClusterLayout": "",
+   "PlanetRestrictions": {
+    "RequiresCorruptSentinels": true,
+    "RequiresRelicWorld": false,
+    "RequiresScrapWorld": false,
+    "RequiresWater": false
+   },
+   "EnabledWhenPlanetHasNoNPCs": true,
+   "GivesShelter": false,
+   "IgnoreParticlesInAABB": true
+  }
+ ],
+ "building_files": [
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TERRAINRESOURCE/TERRAINRESOURCE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TERRAINRESOURCE/TERRAINRESOURCE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SHACK/SHACK_TRADER.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SHACK/SHACK_TRADER.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/ABANDONED/ABANDONDEDTRADER.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/ABANDONED/ABANDONDEDTRADER.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TERMINAL/TERMINAL.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TERMINAL/TERMINAL.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SHOP/SHOPTRADER.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SHOP/SHOPTRADER_ABANDONDED.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TRADINGPOST/TRADINGPOSTTRADER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TRADINGPOST/TRADINGPOSTTRADER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/WAYPOINTS/WAYPOINTWARRIOR.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/WAYPOINTS/WAYPOINTWARRIOR.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/BEACONS/BEACON.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/BEACONS/BEACON.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RADIOTOWER/RADIOTOWERTRADER.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RADIOTOWER/RADIOTOWERTRADER_ABANDONDED.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/OBSERVATORY/OBSERVATORYTRADER.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/OBSERVATORY/OBSERVATORYTRADER_ABANDONDED.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEPOT/DEPOTTRADER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEPOT/DEPOTTRADER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/FACTORY/FACTORYTRADER.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/FACTORY/FACTORYTRADER_ABANDONDED.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/HARVESTER/HARVESTERTRADER.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/HARVESTER/HARVESTERTRADER_ABANDONDED.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/RUINPARTS/PLAQUE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/RUINPARTS/PLAQUE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/RUINPARTS/MONOLITH.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/RUINPARTS/MONOLITH.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PORTAL/PORTAL.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PORTAL/PORTAL.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/PROCRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/PROCRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEBRIS/DEBRIS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEBRIS/DEBRIS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DAMAGEDMACHINERY/DAMAGEDMACHINERY_POD.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DAMAGEDMACHINERY/DAMAGEDMACHINERY_POD.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/COMMONPARTS/LANDINGZONE/LANDINGZONE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/COMMONPARTS/LANDINGZONE/LANDINGZONE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/BUILDABLEPARTS/DEFAULTROOM.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/BUILDABLEPARTS/DEFAULTROOM.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/HOLOCOM/HOLOHUB.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/HOLOCOM/HOLOHUB.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CRASHEDFREIGHTER/CRASHEDFREIGHTER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CRASHEDFREIGHTER/CRASHEDFREIGHTER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/GRAVEINCAVE/GRAVEINCAVE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/GRAVEINCAVE/GRAVEINCAVE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/BUILDINGSIZEDPROPS/ALIENRING.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/BUILDINGSIZEDPROPS/ALIENRING.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/UNDERGROUNDRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/UNDERGROUNDRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/STARTSCENE/STARTSCENE_PLAYER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/STARTSCENE/STARTSCENE_PLAYER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CRASHEDFREIGHTER/CRASHEDFREIGHTER_UNDERWATER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CRASHEDFREIGHTER/CRASHEDFREIGHTER_UNDERWATER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/UNDERWATERRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/UNDERWATERRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/ABANDONED/UNDERWATER_ABANDONDEDTRADER.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/ABANDONED/UNDERWATER_ABANDONDEDTRADER.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE_UNDERWATER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE_UNDERWATER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/NPCDISTRESSSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEBRIS/NPCDEBRISLARGE_COMMON.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEBRIS/DEBRISLARGE_COMMON.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/LARGEBUILDINGS/LARGEBUILDING_GEK.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/LARGEBUILDINGS/LARGEBUILDING_GEK.SCENE.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/MONUMENT.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/MONUMENT.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/LANDINGZONE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/LANDINGZONE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/BAR.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/BAR.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/TOWER.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/TOWER.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/MARKET.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/MARKET.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/SMALL0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/SMALL0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/SMALLINDUSTRIAL.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/SMALLINDUSTRIAL.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/MEDIUM0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/MEDIUM0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/LARGE0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/LARGE0.WFC.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SETTLEMENT/MONUMENT/MONUMENT0.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SETTLEMENT/MONUMENT/MONUMENT0.SCENE.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/SHERIFFSOFFICE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/SHERIFFSOFFICE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/DOUBLE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/DOUBLE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/FARM.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/FARM.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/FACTORY.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/WOOD/FACTORY.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/CLUMP.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/CLUMP.WFC.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SENTINELHIVE/SENTINELHIVE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SENTINELHIVE/SENTINELHIVE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/SENTINELCRASHSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/SENTINELCRASHSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/COMMON/BUILDINGS/ROBOT/ROBOTBASE.SCENE.MBIN",
+  "MODELS/PLANETS/COMMON/BUILDINGS/ROBOT/ROBOTBASE.SCENE.MBIN",
+  "MODELS/PLANETS/COMMON/BUILDINGS/ROBOT/ROBOTHEADS.SCENE.MBIN",
+  "MODELS/PLANETS/COMMON/BUILDINGS/ROBOT/ROBOTHEADS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DIGSITE/DIGSITE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DIGSITE/DIGSITE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/RUINS/RUINANCIENTGUARDIAN.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/RUINS/RUINANCIENTGUARDIAN.SCENE.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/MONUMENT.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/MONUMENT.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/FISHPOND.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/FISHPOND.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/ROBOARM.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/ROBOARM.WFC.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CARGODROP/CARGODROP.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CARGODROP/CARGODROP.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SCRAPYARD/SCRAPYARD.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SCRAPYARD/SCRAPYARD.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SWARMCRASHSITE/SWARMCRASHSITE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SWARMCRASHSITE/SWARMCRASHSITE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TERRAINRESOURCE/TERRAINRESOURCE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TERRAINRESOURCE/TERRAINRESOURCE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SHACK/SHACK_WARRIOR.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SHACK/SHACK_WARRIOR.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/ABANDONED/ABANDONDEDWARRIOR.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/ABANDONED/ABANDONDEDWARRIOR.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TERMINAL/TERMINAL.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TERMINAL/TERMINAL.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SHOP/SHOPWARRIOR.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SHOP/SHOPWARRIOR_ABANDONDED.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TRADINGPOST/TRADINGPOSTWARRIOR.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TRADINGPOST/TRADINGPOSTWARRIOR.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/WAYPOINTS/WAYPOINTWARRIOR.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/WAYPOINTS/WAYPOINTWARRIOR.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/BEACONS/BEACON.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/BEACONS/BEACON.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RADIOTOWER/RADIOTOWERWARRIOR.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RADIOTOWER/RADIOTOWERWARRIOR_ABANDONDED.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/OBSERVATORY/OBSERVATORYWARRIOR.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/OBSERVATORY/OBSERVATORYWARRIOR_ABANDONDED.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEPOT/DEPOTWARRIOR.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEPOT/DEPOTWARRIOR.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/FACTORY/FACTORYWARRIOR.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/FACTORY/FACTORYWARRIOR_ABANDONDED.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/HARVESTER/HARVESTERWARRIOR.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/HARVESTER/HARVESTERWARRIOR_ABANDONDED.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/RUINPARTS/PLAQUE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/RUINPARTS/PLAQUE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/RUINPARTS/MONOLITH.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/RUINPARTS/MONOLITH.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PORTAL/PORTAL.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PORTAL/PORTAL.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/PROCRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/PROCRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEBRIS/DEBRIS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEBRIS/DEBRIS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DAMAGEDMACHINERY/DAMAGEDMACHINERY_POD.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DAMAGEDMACHINERY/DAMAGEDMACHINERY_POD.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/COMMONPARTS/LANDINGZONE/LANDINGZONE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/COMMONPARTS/LANDINGZONE/LANDINGZONE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/BUILDABLEPARTS/DEFAULTROOM.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/BUILDABLEPARTS/DEFAULTROOM.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/HOLOCOM/HOLOHUB.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/HOLOCOM/HOLOHUB.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CRASHEDFREIGHTER/CRASHEDFREIGHTER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CRASHEDFREIGHTER/CRASHEDFREIGHTER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/GRAVEINCAVE/GRAVEINCAVE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/GRAVEINCAVE/GRAVEINCAVE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/BUILDINGSIZEDPROPS/ALIENRING.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/BUILDINGSIZEDPROPS/ALIENRING.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/UNDERGROUNDRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/UNDERGROUNDRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/STARTSCENE/STARTSCENE_PLAYER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/STARTSCENE/STARTSCENE_PLAYER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CRASHEDFREIGHTER/CRASHEDFREIGHTER_UNDERWATER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CRASHEDFREIGHTER/CRASHEDFREIGHTER_UNDERWATER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/UNDERWATERRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/UNDERWATERRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/ABANDONED/UNDERWATER_ABANDONDEDWARRIOR.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/ABANDONED/UNDERWATER_ABANDONDEDWARRIOR.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE_UNDERWATER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE_UNDERWATER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/NPCDISTRESSSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEBRIS/NPCDEBRISLARGE_COMMON.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEBRIS/DEBRISLARGE_COMMON.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/LARGEBUILDINGS/LARGEBUILDING_PROC.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/LARGEBUILDINGS/LARGEBUILDING_PROC.SCENE.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/MONUMENT.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/MONUMENT.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/LANDINGZONE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/LANDINGZONE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/BAR.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/BAR.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/TOWER.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/TOWER.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/MARKET.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/MARKET.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/SMALL0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/SMALL0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/SMALLINDUSTRIAL.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/SMALLINDUSTRIAL.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/MEDIUM0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/MEDIUM0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/LARGE0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/LARGE0.WFC.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SETTLEMENT/MONUMENT/MONUMENT0.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SETTLEMENT/MONUMENT/MONUMENT0.SCENE.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/SHERIFFSOFFICE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/SHERIFFSOFFICE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/DOUBLE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/DOUBLE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/FARM.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/FARM.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/FACTORY.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/FACTORY.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/CLUMP.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/CLUMP.WFC.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SENTINELHIVE/SENTINELHIVE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SENTINELHIVE/SENTINELHIVE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/SENTINELCRASHSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/SENTINELCRASHSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/COMMON/BUILDINGS/ROBOT/ROBOTBASE.SCENE.MBIN",
+  "MODELS/PLANETS/COMMON/BUILDINGS/ROBOT/ROBOTBASE.SCENE.MBIN",
+  "MODELS/PLANETS/COMMON/BUILDINGS/ROBOT/ROBOTHEADS.SCENE.MBIN",
+  "MODELS/PLANETS/COMMON/BUILDINGS/ROBOT/ROBOTHEADS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DIGSITE/DIGSITE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DIGSITE/DIGSITE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/RUINS/RUINANCIENTGUARDIAN.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/RUINS/RUINANCIENTGUARDIAN.SCENE.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/MONUMENT.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/MONUMENT.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/FISHPOND.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/FISHPOND.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/ROBOARM.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/ROBOARM.WFC.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CARGODROP/CARGODROP.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CARGODROP/CARGODROP.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SCRAPYARD/SCRAPYARD.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SCRAPYARD/SCRAPYARD.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SWARMCRASHSITE/SWARMCRASHSITE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SWARMCRASHSITE/SWARMCRASHSITE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TERRAINRESOURCE/TERRAINRESOURCE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TERRAINRESOURCE/TERRAINRESOURCE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SHACK/SHACK_SCIENTIFIC.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SHACK/SHACK_SCIENTIFIC.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/ABANDONED/ABANDONDEDSCIENTIFIC.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/ABANDONED/ABANDONDEDSCIENTIFIC.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TERMINAL/TERMINAL.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TERMINAL/TERMINAL.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SHOP/SHOPSCIENTIFIC.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SHOP/SHOPSCIENTIFIC_ABANDONDED.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TRADINGPOST/TRADINGPOSTSCIENTIFIC.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TRADINGPOST/TRADINGPOSTSCIENTIFIC.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/WAYPOINTS/WAYPOINTWARRIOR.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/WAYPOINTS/WAYPOINTWARRIOR.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/BEACONS/BEACON.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/BEACONS/BEACON.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RADIOTOWER/RADIOTOWERSCIENTIFIC.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RADIOTOWER/RADIOTOWERSCIENTIFIC_ABANDONDED.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/OBSERVATORY/OBSERVATORYSCIENTIFIC.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/OBSERVATORY/OBSERVATORYSCIENTIFIC_ABANDONDED.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEPOT/DEPOTSCIENTIFIC.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEPOT/DEPOTSCIENTIFIC.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/FACTORY/FACTORYSCIENTIFIC.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/FACTORY/FACTORYSCIENTIFIC_ABANDONDED.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/HARVESTER/HARVESTERSCIENTIFIC.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/HARVESTER/HARVESTERSCIENTIFIC_ABANDONDED.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/RUINPARTS/PLAQUE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/RUINPARTS/PLAQUE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/RUINPARTS/MONOLITH_KORVAX.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/RUINPARTS/MONOLITH_KORVAX.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PORTAL/PORTAL.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PORTAL/PORTAL.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/PROCRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/PROCRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEBRIS/DEBRIS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEBRIS/DEBRIS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DAMAGEDMACHINERY/DAMAGEDMACHINERY_POD.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DAMAGEDMACHINERY/DAMAGEDMACHINERY_POD.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/COMMONPARTS/LANDINGZONE/LANDINGZONE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/COMMONPARTS/LANDINGZONE/LANDINGZONE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/BUILDABLEPARTS/DEFAULTROOM.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/BUILDABLEPARTS/DEFAULTROOM.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/HOLOCOM/HOLOHUB.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/HOLOCOM/HOLOHUB.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CRASHEDFREIGHTER/CRASHEDFREIGHTER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CRASHEDFREIGHTER/CRASHEDFREIGHTER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/GRAVEINCAVE/GRAVEINCAVE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/GRAVEINCAVE/GRAVEINCAVE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/BUILDINGSIZEDPROPS/ALIENRING.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/BUILDINGSIZEDPROPS/ALIENRING.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/UNDERGROUNDRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/UNDERGROUNDRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/STARTSCENE/STARTSCENE_PLAYER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/STARTSCENE/STARTSCENE_PLAYER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CRASHEDFREIGHTER/CRASHEDFREIGHTER_UNDERWATER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CRASHEDFREIGHTER/CRASHEDFREIGHTER_UNDERWATER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/UNDERWATERRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/UNDERWATERRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/ABANDONED/UNDERWATER_ABANDONDEDSCIENTIFIC.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/ABANDONED/UNDERWATER_ABANDONDEDSCIENTIFIC.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE_UNDERWATER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE_UNDERWATER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/NPCDISTRESSSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEBRIS/NPCDEBRISLARGE_COMMON.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEBRIS/DEBRISLARGE_COMMON.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/LARGEBUILDINGS/LARGEBUILDING_PROC.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/LARGEBUILDINGS/LARGEBUILDING_PROC.SCENE.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/MONUMENT.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/MONUMENT.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/LANDINGZONE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/LANDINGZONE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/BAR.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/BAR.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/TOWER.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/TOWER.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/MARKET.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/MARKET.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/SMALL0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/SMALL0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/SMALLINDUSTRIAL.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/SMALLINDUSTRIAL.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/MEDIUM0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/MEDIUM0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/LARGE0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/LARGE0.WFC.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SETTLEMENT/MONUMENT/MONUMENT0.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SETTLEMENT/MONUMENT/MONUMENT0.SCENE.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/SHERIFFSOFFICE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/SHERIFFSOFFICE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/DOUBLE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/DOUBLE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/FARM.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/FARM.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/FACTORY.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/FIBREGLASS/FACTORY.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/CLUMP.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/CLUMP.WFC.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SENTINELHIVE/SENTINELHIVE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SENTINELHIVE/SENTINELHIVE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/SENTINELCRASHSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/SENTINELCRASHSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/COMMON/BUILDINGS/ROBOT/ROBOTBASE.SCENE.MBIN",
+  "MODELS/PLANETS/COMMON/BUILDINGS/ROBOT/ROBOTBASE.SCENE.MBIN",
+  "MODELS/PLANETS/COMMON/BUILDINGS/ROBOT/ROBOTHEADS.SCENE.MBIN",
+  "MODELS/PLANETS/COMMON/BUILDINGS/ROBOT/ROBOTHEADS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DIGSITE/DIGSITE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DIGSITE/DIGSITE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/RUINS/RUINANCIENTGUARDIAN.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/RUINS/RUINANCIENTGUARDIAN.SCENE.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/MONUMENT.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/MONUMENT.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/FISHPOND.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/FISHPOND.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/ROBOARM.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/ROBOARM.WFC.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CARGODROP/CARGODROP.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CARGODROP/CARGODROP.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SCRAPYARD/SCRAPYARD.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SCRAPYARD/SCRAPYARD.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SWARMCRASHSITE/SWARMCRASHSITE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SWARMCRASHSITE/SWARMCRASHSITE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TERRAINRESOURCE/TERRAINRESOURCE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TERRAINRESOURCE/TERRAINRESOURCE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SHACK/SHACK_TRADER.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SHACK/SHACK_TRADER.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/ABANDONED/ABANDONDEDTRADER.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/ABANDONED/ABANDONDEDTRADER.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TRADINGPOST/TRADINGPOSTTRADER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/TRADINGPOST/TRADINGPOSTTRADER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/WAYPOINTS/WAYPOINTWARRIOR.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/WAYPOINTS/WAYPOINTWARRIOR.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PORTAL/PORTAL.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PORTAL/PORTAL.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEBRIS/DEBRISLARGE_COMMON.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DEBRIS/DEBRISLARGE_COMMON.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/COMMONPARTS/LANDINGZONE/LANDINGZONE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/COMMONPARTS/LANDINGZONE/LANDINGZONE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/BUILDABLEPARTS/DEFAULTROOM.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/PARTS/BUILDABLEPARTS/DEFAULTROOM.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/UNDERGROUNDRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/UNDERGROUNDRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/STARTSCENE/STARTSCENE_PLAYER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/STARTSCENE/STARTSCENE_PLAYER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CRASHEDFREIGHTER/CRASHEDFREIGHTER_UNDERWATER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/CRASHEDFREIGHTER/CRASHEDFREIGHTER_UNDERWATER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/UNDERWATERRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/RUINS/UNDERWATERRUINS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/ABANDONED/UNDERWATER_ABANDONDEDSCIENTIFIC.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/ABANDONED/UNDERWATER_ABANDONDEDSCIENTIFIC.LSYSTEM.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE_UNDERWATER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/DISTRESSSCENE_UNDERWATER.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/SENTINELCRASHSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DISTRESSSIGNAL/SENTINELCRASHSCENE.SCENE.MBIN",
+  "MODELS/PLANETS/COMMON/BUILDINGS/ROBOT/ROBOTBASE.SCENE.MBIN",
+  "MODELS/PLANETS/COMMON/BUILDINGS/ROBOT/ROBOTBASE.SCENE.MBIN",
+  "MODELS/PLANETS/COMMON/BUILDINGS/ROBOT/ROBOTHEADS.SCENE.MBIN",
+  "MODELS/PLANETS/COMMON/BUILDINGS/ROBOT/ROBOTHEADS.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DIGSITE/DIGSITE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/DIGSITE/DIGSITE.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/RUINS/RUINANCIENTGUARDIAN.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/RUINS/RUINANCIENTGUARDIAN.SCENE.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/LANDINGZONE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/LANDINGZONE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/BAR.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/BAR.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/TOWER.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/TOWER.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/MARKET.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/MARKET.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/SMALL0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/SMALL0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/SMALLINDUSTRIAL.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/SMALLINDUSTRIAL.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/MEDIUM0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/MEDIUM0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/LARGE0.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/LARGE0.WFC.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SETTLEMENT/MONUMENT/MONUMENT0.SCENE.MBIN",
+  "MODELS/PLANETS/BIOMES/COMMON/BUILDINGS/SETTLEMENT/MONUMENT/MONUMENT0.SCENE.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/SHERIFFSOFFICE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/SHERIFFSOFFICE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/DOUBLE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/DOUBLE.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/FARM.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/FARM.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/FACTORY.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/FACTORY.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/CLUMP.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/CLUMP.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/FISHPOND.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/STONE/FISHPOND.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/ROBOARM.WFC.MBIN",
+  "METADATA/SIMULATION/SOLARSYSTEM/WFCBUILDINGS/BUILDERS/ROBOARM.WFC.MBIN"
+ ]
+}

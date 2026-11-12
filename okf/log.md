@@ -2,6 +2,14 @@
 
 ## 2026-11-11
 
+**Update (code moved to the real table)** — The parser now emits the 63 rows as `data/crash_sites/fixtures/building_definitions_offline.json`; `crash_sites.load_building_definitions` and `site_building_class` are new. Removed the foliage "VEHICLECRASH" needle scan and catalog. Replaced the local raw extracts (building table and 8 ship trees) with the correct bytes. New gates:
+- live type attribution (895/902 vs 387/5000 random, anchors);
+- 5.97 crash fixture: 1 rolled DistressSignal per planet 6/6, freighter right, 7 override-placed.
+
+Ship appearance is re-pinned to the real fighter tree; the 5.97 "fighter" was a plant (`_TRUNK_/_BRANCH_/_LEAF_`). All validators pass except `expert_boundaries` (pre-existing: needs a planet-attrs capture).
+- Inconclusive: predicted parts of the 9 owned ships (seeds from the save) were searched as null-terminated strings in the scanner snapshot; best clusters held 2/13 for the current Sentinel ship. Possible causes: 16-char IDs carry no terminator, parts may be held as scene names or hashes, or the 5.97 `descriptors.select` walk is wrong. Needs the selection function from the decompile. The old `scan_runtime_descriptors.py` prefix list was built from plant data.
+- Negative/ops: the first 26540391 Ghidra run was **killed by systemd-oomd at 4 min**, because snapshot scripts loading a whole 3 GB snapshot ran at the same time. Relaunched as `ghidra-nms-26540391b`. Rule: don't run anything over about 1 GB while Ghidra analyzes; stream snapshots in chunks.
+
 **Update (crash-ship prediction, offline)** — Ghidra analysis of 26540391 started (unit `ghidra-nms-26540391`, project `nms-re-work/ghidra-26540391/`). Meanwhile the correctly read building table yielded all 63 `GcBuildingDefinitionData` rows (0xA0 stride from 0x20). Built the placement table offline and ran the ported slot roll: **895/902 in-memory site IDs accepted vs 7.6% random**. Anchors: scanner → Beacon, minor settlement → Shop; density index is 1–3. Predicted 422 DistressSignal sites on planet 1, one of them also live (`0xb221d6506aaa42cb`, 2.2862, −154.8015) ([offline-building-defs-and-type-attribution](/findings/offline-building-defs-and-type-attribution.md)). This supersedes the negative result below: the live table was never needed.
 
 **Update (crash-ship prediction attempt, negative)** — The user asked for a predicted crashed ship on planet 1. The positions are known; the type needs the per-planet 1000-entry placement table (cell = slot/10 = BuildingClassEnum; crashed ship = cell 20, DistressSignal). Searches of the settlement snapshot found nothing:

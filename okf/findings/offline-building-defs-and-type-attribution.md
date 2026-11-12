@@ -47,6 +47,20 @@ So the density index is 1, 2 or 3 (all give identical results here). The in-memo
 
 Open: in-game name ↔ class. Is the "scanner building" really `Beacon` and the "minor settlement" `Shop`? The human labels are from the user; the class names are the enum. Confirm with more anchors.
 
+# 5.97 live crashed ships vs current definitions
+
+The surviving 5.97 fixture (`placed_crashed_ships_runtime.json`, 14 live crashes on 6 planets) classifies with the current offline definitions and slot roll as follows:
+
+- **each planet has exactly one slot-rolled `DistressSignal`** (6/6);
+- the crashed freighter → `CrashedFreighter`;
+- the other 7 are roll-rejected: one per planet plus the underwater `DISTRESSSCENE_UNDER`.
+
+`DistressSignal` and `WaterDistressSignal` both have `NumOverridesToGenerate = 1`, so the 7 are the override placements. Nothing is misclassified. This holds for every density index except 6.
+
+So each planet has **N rolled crash sites (predicted) + 1 override crash site (not yet predicted)**. Override placement needs the override list/row→cell map (the 5.97 fixture for it was lost).
+
+Gates: `validate_crash_sites.validate_live_site_type_attribution` and `validate_597_crash_fixture_classes`; `validate_building_table` now checks the real rows.
+
 # Crashed-ship prediction (planet 1)
 
 422 sites roll `DistressSignal`, identical for density index 1–3. One, `0xb221d6506aaa42cb` at (2.2862, −154.8015), is also present as a live record. Not yet modelled: terrain acceptance (height/water gates), grouped offsets, overrides, scene-code rejects. So any single predicted site may still be suppressed in-game. 5.97 precedent: pre-predicted sites were found visor-exact 3/3.

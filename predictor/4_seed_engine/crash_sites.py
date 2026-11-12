@@ -1701,7 +1701,7 @@ def crash_sites_from_generated_params(
     """Extract crash-site count/type/location rows from generated params.
 
     `building_records` should map `mpaiBuildingIndices[n]` to a record containing
-    `building_type` and/or `scene_paths`; for runtime captures, build that map
+    `building_class` and/or `scene_paths`; for runtime captures, build that map
     from the planet's cGcBuildingSpawnData rows.
     """
 
@@ -1972,20 +1972,10 @@ class TerrainAcceptanceSpawnRow:
     min_height: float
 
 
-@dataclass(frozen=True)
-class VehicleCrashFilenameEntry:
-    """Raw VEHICLECRASH filename-table hit from planetbuildingtable.mbin."""
-
-    offset: int
-    variant: str
-
-
-CRASH_BUILDING_TYPES = frozenset(("VEHICLECRASH",))
 CRASH_SCENE_MARKERS = (
     ("DISTRESSSIGNAL", "DISTRESSSIGNAL"),
     ("NPCDISTRESS", "NPCDISTRESS"),
     ("CRASHEDFREIGHTER", "CRASHEDFREIGHTER"),
-    ("VEHICLECRASH", "VEHICLECRASH"),
     ("CRASHSITE", "CRASHSITE"),
 )
 
@@ -2572,71 +2562,57 @@ def spawn_row_building_class(
     return None
 
 
-def scan_vehiclecrash_filename_entries(
-    path: Path | str = DEFAULT_BUILDING_TABLE,
-) -> list[VehicleCrashFilenameEntry]:
-    """Return VEHICLECRASH filename-list entries from the extracted table body.
+def site_building_class(
+    sector_id: int,
+    placement_table: list[PlacementTableCell] | tuple[PlacementTableCell, ...],
+) -> tuple[str | None, PlacementSelection]:
+    """BuildingClassEnum name placed at a Voronoi site, or None if the roll rejects.
 
-    The raw file is a headerless MBIN template body. libMBIN cannot decompile it
-    directly, but the filename table still exposes fixed ASCII building-type and
-    variant strings. This scan is deliberately narrow: it only records confirmed
-    VEHICLECRASH entries for validation and fixture accounting.
+    class = table_slot // 10 (cell == BuildingClassEnum value). Checked on build
+    26540391: 895/902 site IDs found in live memory are accepted, against 7.6%
+    of random sites (okf finding offline-building-defs-and-type-attribution).
+    Terrain acceptance, overrides and grouped members are not modelled.
     """
 
-    data = Path(path).read_bytes()
-    needle = b"VEHICLECRASH\x00"
-    entries: list[VehicleCrashFilenameEntry] = []
-    start = 0
-    while True:
-        offset = data.find(needle, start)
-        if offset < 0:
-            break
-        variant_offset = offset + 0x20
-        raw_variant = data[variant_offset : variant_offset + 0x20].split(b"\0", 1)[0]
-        try:
-            variant = raw_variant.decode("ascii")
-        except UnicodeDecodeError:
-            variant = ""
-        if variant:
-            entries.append(VehicleCrashFilenameEntry(offset=offset, variant=variant))
-        start = offset + len(needle)
-    return entries
+    selection = select_primary_building_for_sector(
+        sector_selector_rng_seed(sector_id), placement_table, sector_seed=sector_id
+    )
+    if not selection.accepted:
+        return None, selection
+    cell = selection.table_slot // PLACEMENT_TABLE_SIZE
+    name = BUILDING_CLASS_NAMES[cell] if cell < len(BUILDING_CLASS_NAMES) else None
+    return name, selection
 
 
-DEFAULT_BUILDING_CATALOG = (
+DEFAULT_OFFLINE_DEFS = (
     Path(__file__).resolve().parents[1]
     / "data"
     / "crash_sites"
     / "fixtures"
-    / "planetbuildingtable_catalog.json"
+    / "building_definitions_offline.json"
+)
+
+# BuildingClassEnum cells whose buildings are crash sites of some kind.
+CRASH_CLASS_CELLS = tuple(
+    BUILDING_CLASS_NAMES.index(name)
+    for name in (
+        "DistressSignal", "CrashedFreighter", "WaterCrashedFreighter",
+        "WaterDistressSignal", "NPCDistressSignal", "SentinelDistressSignal",
+        "Crashed_Swarm",
+    )
 )
 
 
-def load_building_catalog(path: Path | str = DEFAULT_BUILDING_CATALOG) -> dict:
-    """Load the bespoke-parsed planetbuildingtable catalog (Track B item 3).
-
-    Produced by 2_mbin_analysis/parse_planetbuildingtable.py from the baked
-    Precache body (MBINCompiler cannot decode it; see that file's header). Each
-    record has `building_type`, `variant`, `scene_paths`, and `raw_params`.
-
-    Reliable fields: building_type / variant / scene_paths. `raw_params` are
-    UNMAPPED float32 tuning values -- the libMBIN field names (Density,
-    restrictions, counts) cannot be safely assigned to the drifted baked
-    offsets, so do NOT feed raw_params into building_cell_allowed /
-    building_definition_emits as if they were named fields. Exact named values
-    require a runtime capture of the 0xa0 GcBuildingDefinitionData rows.
-    """
-    import json
-
-    return json.loads(Path(path).read_text())
-
-
 def classify_crash_building_record(record: dict) -> str | None:
-    """Return a crash-site type label for a catalog/spawn record, if any."""
+    """Return a crash-site label for a record, if any.
 
-    building_type = str(record.get("building_type", "")).upper()
-    if building_type in CRASH_BUILDING_TYPES:
-        return building_type
+    Prefers `building_class` (a BuildingClassEnum name, e.g. from
+    site_building_class); falls back to scene-path markers.
+    """
+
+    building_class = record.get("building_class")
+    if building_class in {BUILDING_CLASS_NAMES[c] for c in CRASH_CLASS_CELLS}:
+        return building_class
     for path in record.get("scene_paths", ()) or ():
         upper = str(path).upper()
         for marker, label in CRASH_SCENE_MARKERS:
@@ -2645,16 +2621,19 @@ def classify_crash_building_record(record: dict) -> str | None:
     return None
 
 
-def catalog_crash_type_counts(path: Path | str = DEFAULT_BUILDING_CATALOG) -> dict[str, int]:
-    """Count crash-relevant catalog records by recovered type label."""
+def catalog_crash_type_counts(path: Path | str | None = None) -> dict[str, int]:
+    """NumModelsToGenerate per crash-site building class, from the definitions.
 
-    catalog = load_building_catalog(path)
-    counts: dict[str, int] = {}
-    for record in catalog.get("records", ()):
-        label = classify_crash_building_record(record)
-        if label:
-            counts[label] = counts.get(label, 0) + 1
-    return counts
+    Before 2026-11-11 this counted "VEHICLECRASH" records in what turned out to
+    be a foliage table read at the wrong pak offset (okf finding
+    hgpak-offset-base-bug). It now reads the real GcBuildingDefinitionData rows.
+    """
+
+    defs = load_building_definitions(path)
+    return {
+        BUILDING_CLASS_NAMES[cell]: defs[cell].num_models_to_generate
+        for cell in CRASH_CLASS_CELLS
+    }
 
 
 DEFAULT_RUNTIME_DEFS = (
@@ -2702,7 +2681,7 @@ def load_runtime_building_defs(
     Captured by tools/dump_runtime_building_defs.py via the static pointer chain
     (see docs/crash_site_generation.md), so these are the EXACT NMS 5.97 runtime
     density/restriction/count values the placement predicates expect -- unlike the
-    baked-table catalog (load_building_catalog), whose numerics are unmapped raw.
+    offline table fixture (load_building_definitions), which has the same rows.
     Feed a row straight into building_cell_allowed / building_definition_emits.
     """
     import json
@@ -2731,6 +2710,21 @@ def load_runtime_building_defs(
             )
         )
     return rows
+
+
+def load_building_definitions(
+    path: Path | str | None = None,
+) -> list[BuildingDefinitionData]:
+    """GcBuildingDefinitionData[63] rows: explicit path, else runtime capture, else offline.
+
+    The offline fixture is parsed from the game's planetbuildingtable.mbin by
+    2_mbin_analysis/parse_planetbuildingtable.py and has the same format as the
+    runtime dump, so both load through load_runtime_building_defs.
+    """
+
+    if path is None:
+        path = DEFAULT_RUNTIME_DEFS if DEFAULT_RUNTIME_DEFS.exists() else DEFAULT_OFFLINE_DEFS
+    return load_runtime_building_defs(path)
 
 
 DEFAULT_PLANET_ATTRS = (

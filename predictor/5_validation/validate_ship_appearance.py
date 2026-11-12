@@ -30,28 +30,30 @@ def main():
     sel_a = descriptors.select(forest, 0x0123456789ABCDEF)
     sel_b = descriptors.select(forest, 0xFEDCBA9876543210)
     sel_c = descriptors.select(forest, 0xF1766BCDCF6D73FE)
-    # Current game (post 2026-11-08 update) fighter tree. Self-regression pins on
-    # the current extraction, not a live capture.
-    # History (NMS 5.97): sel_a/sel_b had 13 parts starting
-    #   _TRUNK_D / _ACC_D1 (sel_b: _ACC_DNONE1) / _BRANCH_D3 / _LEAF_D3B,
-    # and seed 0xF1766BCDCF6D73FE gave 13 parts.
-    assert len(sel_a) == 9, len(sel_a)
-    assert len(sel_b) == 9, len(sel_b)
-    assert len(sel_c) == 12, len(sel_c)
-    assert sel_a != sel_b
-    assert sel_a[:4] == [
-        {"group": "_FROND_", "id": "_FROND_A1ALOD1"},
-        {"group": "_ACC_", "id": "_ACC_EMPTY4LOD2"},
-        {"group": "_BRANCH_", "id": "_BRANCH_A1LOD2"},
-        {"group": "_FROND_", "id": "_FROND_A1ALOD2"},
-    ]
-    assert sel_b[:4] == [
-        {"group": "_FROND_", "id": "_FROND_A1ALOD1"},
-        {"group": "_ACC_", "id": "_ACC_EMPTY1LOD2"},
-        {"group": "_BRANCH_", "id": "_BRANCH_A1LOD2"},
-        {"group": "_FROND_", "id": "_FROND_A1ALOD2"},
-    ]
-    assert sel_c[1] == {"group": "_ACC_", "id": "_ACC_A4LOD2"}
+    # Self-regression pins on the real fighter tree (fixed hgpak reader, build
+    # 26540391), not a live capture. History: before 2026-11-11 every raw
+    # extract was read at the wrong pak offset, so the "fighter" tree here (and
+    # in 5.97: _TRUNK_/_BRANCH_/_LEAF_ parts) was a plant descriptor. See okf
+    # finding hgpak-offset-base-bug. A 2026-11-11 check of 9 owned ships' predicted
+    # parts against a live snapshot was inconclusive (see okf log).
+    assert sel_a == [
+        {"group": "_ENGINE_", "id": "_ENGINE_D"},
+        {"group": "_WINGS_", "id": "_WINGS_I"},
+        {"group": "_ACC_", "id": "_ACC_A10"},
+        {"group": "_COCKPIT_", "id": "_COCKPIT_D"},
+    ], sel_a
+    assert sel_b == [
+        {"group": "_ENGINE_", "id": "_ENGINE_D"},
+        {"group": "_WINGS_", "id": "_WINGS_G"},
+        {"group": "_ACC_", "id": "_ACC_A4"},
+        {"group": "_COCKPIT_", "id": "_COCKPIT_B"},
+    ], sel_b
+    assert sel_c == [
+        {"group": "_ENGINE_", "id": "_ENGINE_B"},
+        {"group": "_WINGS_", "id": "_WINGS_E"},
+        {"group": "_ACC_", "id": "_ACC_NONE2"},
+        {"group": "_COCKPIT_", "id": "_COCKPIT_D"},
+    ], sel_c
 
     print("ship proc descriptor selection determinism: PASS")
     catalog_path = ROOT / "data/ship_descriptors/nms_5_97_ship_scene_catalog.json"

@@ -1,158 +1,74 @@
 #!/usr/bin/env python3
-"""Bespoke parser for NMS 5.97 planetbuildingtable.mbin (Track B, item 3).
+"""Parse the 63 GcBuildingDefinitionData rows from planetbuildingtable.mbin.
 
-WHY BESPOKE: this file ships ONLY in NMSARC.Precache.pak, which stores *baked,
-headerless* bodies. The baked form serialises Lists inline as
-`[ffffffff marker][int count][payload...]` instead of libMBIN's offset+count
-form, so neither MBINCompiler nor any released libMBIN (6.43/6.44/6.45) can
-decompile it -- proven: a synthesised GcBuildingDefinitionTable header + body
-fed to MBINCompiler-linux throws `MbinException: Non-negative number required`.
-See docs/crash_site_generation.md and the mbin-struct-drift memory.
+`metadata/simulation/environment/planetbuildingtable.mbin` (NMSARC.Precache.pak)
+is a GcBuildingDefinitionTable. Its first member, BuildingPlacement[63], is laid
+out as 63 fixed 0xA0-byte rows starting right after the 0x20-byte MBIN header,
+the same layout as the runtime struct read by tools/dump_runtime_building_defs.py.
+Row k is the definition for BuildingClassEnum value k (crash_sites.BUILDING_CLASS_NAMES).
 
-WHAT IS RELIABLE (and what this parser emits): the record skeleton is
-unambiguous --
-    [TYPE TkID @O][16B marker][VARIANT TkID @O+0x20][param block][optional
-     SCENE .MBIN path][baked sub-lists] ... up to the next TYPE header.
-So per record we extract: building type, variant, embedded scene path(s), and
-the raw float32 param block (kept RAW: the libMBIN field *names* such as
-Density/FlattenType cannot be safely mapped onto the drifted baked offsets, so
-this parser does NOT label individual numerics).
+History: until 2026-11-11 this file parsed a *different* Precache file. The pak
+reader had an offset bug (okf finding hgpak-offset-base-bug), so the "building
+table" we had was a foliage/prop placement table. The old "BASE / VEHICLECRASH
+records" catalog and the claim that MBINCompiler cannot decode the file both
+came from those wrong bytes.
 
-Cross-check: the 110 VEHICLECRASH records here reproduce the counts of the
-independently-validated scan_vehiclecrash_filename_entries() in crash_sites.py.
+Output fixture: data/crash_sites/fixtures/building_definitions_offline.json, in
+the same {"entries": [...]} format as the runtime dumper, so
+crash_sites.load_runtime_building_defs() reads it unchanged.
 
-Run:  python -B 2_mbin_analysis/parse_planetbuildingtable.py
+Run:  python -B 2_mbin_analysis/parse_planetbuildingtable.py [table.mbin]
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import struct
+import sys
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT / "tools"))
+
+from dump_runtime_building_defs import ENTRY_COUNT, ENTRY_SIZE, parse_entry  # noqa: E402
+
 DEFAULT_TABLE = PROJECT / "data" / "crash_sites" / "raw" / "planetbuildingtable.mbin"
-DEFAULT_OUT = PROJECT / "data" / "crash_sites" / "fixtures" / "planetbuildingtable_catalog.json"
+DEFAULT_OUT = PROJECT / "data" / "crash_sites" / "fixtures" / "building_definitions_offline.json"
 
-# A baked record header is two consecutive null-padded TkID<16> fields:
-#   TYPE at O, VARIANT at O+0x20 (the 16 bytes at O+0x10 are a list marker/pad).
-_TKID = 16
-_VARIANT_OFFSET = 0x20
-_SCENE_RE = re.compile(rb"[A-Z][ -~]{4,}\.MBIN")
-
-
-def _tkid(data: bytes, off: int) -> str | None:
-    """Return a null-padded ASCII TkID<16> at off, or None."""
-    if off + _TKID > len(data):
-        return None
-    b = data[off : off + _TKID]
-    z = b.find(b"\0")
-    if z <= 0:
-        return None
-    if b[z:_TKID] != b"\0" * (_TKID - z):  # rest of the field must be null padding
-        return None
-    try:
-        t = b[:z].decode("ascii")
-    except UnicodeDecodeError:
-        return None
-    if t[0].isalpha() and all(c.isalnum() or c == "_" for c in t):
-        return t
-    return None
-
-
-def _find_headers(data: bytes) -> list[tuple[int, str, str]]:
-    """Locate record headers (TYPE@O + VARIANT@O+0x20) at 4-byte alignment."""
-    headers: list[tuple[int, str, str]] = []
-    for o in range(0, len(data) - 0x30, 4):
-        t = _tkid(data, o)
-        if not t:
-            continue
-        v = _tkid(data, o + _VARIANT_OFFSET)
-        if not v:
-            continue
-        if headers and o - headers[-1][0] < _VARIANT_OFFSET:
-            continue  # skip a header overlapping the previous one
-        headers.append((o, t, v))
-    # Real building types recur (BASE, VEHICLECRASH); a singleton type is a
-    # nested TkID pair inside another record's baked sub-structure, not a
-    # top-level header -- drop it.
-    counts: dict[str, int] = {}
-    for _, t, _v in headers:
-        counts[t] = counts.get(t, 0) + 1
-    return [h for h in headers if counts[h[1]] > 1]
-
-
-def _scene_paths(seg: bytes) -> list[str]:
-    out, seen = [], set()
-    for m in _SCENE_RE.finditer(seg):
-        s = m.group().decode("latin1")
-        if s not in seen:
-            seen.add(s)
-            out.append(s)
-    return out
-
-
-def _raw_params(seg: bytes) -> list[float]:
-    """float32 view of the param block (after the header), finite & in range.
-
-    Deliberately unnamed: these are the raw tuning numbers; mapping them to
-    libMBIN field names (Density/ClusterSpacing/heights/...) is not safe given
-    the baked-format drift, so callers must treat them as opaque.
-    """
-    vals = []
-    for off in range(0, len(seg) - 3, 4):
-        f = struct.unpack_from("<f", seg, off)[0]
-        if f == f and abs(f) < 1e9 and (f == 0.0 or 1e-4 <= abs(f) <= 1e6):
-            vals.append(round(f, 6))
-    return vals
+MBIN_MAGIC = b"\xcc\xcc\xcc\xcc"
+ROWS_OFFSET = 0x20          # BuildingPlacement[0] follows the MBIN header
+MIN_HEIGHT_OFFSET = 0x80    # GcBuildingDefinitionData.MinHeight
+MIN_HEIGHT_DEFAULT = -9999.0
+_PATH_RE = re.compile(rb"(?:MODELS|METADATA)/[A-Z0-9_/.\-]+\.MBIN")
 
 
 def parse_table(path: Path | str = DEFAULT_TABLE) -> dict:
     data = Path(path).read_bytes()
-    headers = _find_headers(data)
-    records = []
-    for i, (off, btype, variant) in enumerate(headers):
-        end = headers[i + 1][0] if i + 1 < len(headers) else len(data)
-        body = data[off + _VARIANT_OFFSET + _TKID : end]  # bytes after the variant TkID
-        records.append(
-            {
-                "offset": off,
-                "building_type": btype,
-                "variant": variant,
-                "scene_paths": _scene_paths(body),
-                "raw_params": _raw_params(body),
-            }
-        )
-    type_counts: dict[str, int] = {}
-    for r in records:
-        type_counts[r["building_type"]] = type_counts.get(r["building_type"], 0) + 1
+    if data[:4] != MBIN_MAGIC:
+        raise ValueError(f"{path}: no MBIN magic; was it extracted with the fixed hgpak reader?")
+    end = ROWS_OFFSET + ENTRY_COUNT * ENTRY_SIZE
+    rows = [data[ROWS_OFFSET + k * ENTRY_SIZE: ROWS_OFFSET + (k + 1) * ENTRY_SIZE]
+            for k in range(ENTRY_COUNT)]
+    sentinels = [struct.unpack_from("<f", r, MIN_HEIGHT_OFFSET)[0] for r in rows]
+    if any(s != MIN_HEIGHT_DEFAULT for s in sentinels):
+        raise ValueError("row layout check failed: MinHeight != -9999.0 in some row")
     return {
-        "source": "data/crash_sites/raw/planetbuildingtable.mbin (NMSARC.Precache.pak, baked body)",
-        "nms_version": "5.97",
+        "source": "metadata/simulation/environment/planetbuildingtable.mbin (NMSARC.Precache.pak)",
+        "table_md5": hashlib.md5(data).hexdigest(),
+        "layout": f"BuildingPlacement[{ENTRY_COUNT}] x {ENTRY_SIZE:#x} at {ROWS_OFFSET:#x}..{end:#x}",
         "parser": "2_mbin_analysis/parse_planetbuildingtable.py",
-        "note": (
-            "Baked Precache body; not MBINCompiler-decodable. building_type, "
-            "variant and scene_paths are reliable; raw_params are unmapped float32 "
-            "tuning values (field names not recoverable from the drifted layout)."
-        ),
-        "record_count": len(records),
-        "type_counts": type_counts,
-        "records": records,
+        "entries": [parse_entry(r) for r in rows],
+        "building_files": [m.group().decode() for m in _PATH_RE.finditer(data, end)],
     }
 
 
 def main() -> None:
-    catalog = parse_table()
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_TABLE
+    table = parse_table(path)
     DEFAULT_OUT.parent.mkdir(parents=True, exist_ok=True)
-    DEFAULT_OUT.write_text(json.dumps(catalog, indent=1))
-    tc = catalog["type_counts"]
-    print(f"parsed {catalog['record_count']} records -> {DEFAULT_OUT}")
-    print("type counts:", tc)
-    vc = [r for r in catalog["records"] if r["building_type"] == "VEHICLECRASH"]
-    variants: dict[str, int] = {}
-    for r in vc:
-        variants[r["variant"]] = variants.get(r["variant"], 0) + 1
-    print("VEHICLECRASH variants:", variants)
+    DEFAULT_OUT.write_text(json.dumps(table, indent=1) + "\n")
+    print(f"parsed {len(table['entries'])} rows, {len(table['building_files'])} building files -> {DEFAULT_OUT}")
 
 
 if __name__ == "__main__":
