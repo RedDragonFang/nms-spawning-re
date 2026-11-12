@@ -2,6 +2,11 @@
 
 ## 2026-11-12
 
+**Update (ship appearance: texture options)** — Ported the procedural-texture option choice ([ship-texture-option-choice-26540391](/findings/ship-texture-option-choice-26540391.md)); `status: draft`, not live-verified.
+- MBIN layouts read from the game's reflection field tables, not guessed. All 96 spacecraft texture lists (460 textures) parse. New `1_extraction/extract_ship_textures.py`, `4_seed_engine/procedural_textures.py`, and gate `validate_texture_option_choice` (parse sanity plus a pinned self-regression).
+- Traced the inputs: seed = task+0x138 = the part-walk seed; system palette set for classes 2–6, otherwise one built from the ship seed; filter = the pool entry's first 32 bytes.
+- Negative: no persistent chosen-option vectors in the snapshots (one plausible Sentinel record amid freed data). Procedural ships save empty `ProceduralTexture.Samplers`. The 0x228 texture-path records are freed request blocks, not the cache table. Live validation needs a capture during generation or the scene → material order.
+
 **Update (ship appearance: colours)** — Binary unchanged (26540391, `02a84420…`, Steam copy identical).
 - **System palette set ported, 66/66 bit-exact against live memory** ([ship-colour-palettes-26540391](/findings/ship-colour-palettes-26540391.md)). New `predictor/4_seed_engine/palettes.py` (`FUN_14063a460`/`FUN_14063ab90`/`FUN_14021fe40`), with `basecolourpalettes.mbin` extracted to ignored `predictor/data/palettes/`. New gate `validate_live_palette_set`. Fixture: indices plus SHA-256 of the 66 records.
 - The seed is the packed universe address (`solar+0x2480` = `{0xa300fc164930, 1}`), not `galaxy.system_seed`: the system seed gave 0/66, the UA 66/66. This means the system generator is seeded by the UA. Lead for the pool RNG mismatch, recorded in open questions.

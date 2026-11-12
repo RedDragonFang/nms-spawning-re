@@ -45,6 +45,7 @@ def main():
     print("ship proc descriptor selection determinism: PASS")
     validate_live_part_windows()
     validate_live_palette_set()
+    validate_texture_option_choice()
     catalog_path = ROOT / "data/ship_descriptors/nms_5_97_ship_scene_catalog.json"
     live_path = ROOT / "data/ship_descriptors/validation/live_selections.json"
     if not (catalog_path.exists() and live_path.exists()):
@@ -126,6 +127,44 @@ def validate_live_palette_set():
     digest = hashlib.sha256(b"".join(packed[p * 0x70:p * 0x70 + 0x64] for p in range(66)))
     assert digest.hexdigest() == fx["sha256_records"]
     print("system palette set vs live memory: PASS (66/66 palettes, indices and RGBA bit-exact)")
+
+
+def validate_texture_option_choice():
+    """TkProceduralTextureList parser + FUN_14063f2f0 port: self-consistency only.
+
+    Every spacecraft texture list must parse to sane fields (layouts from the
+    game's reflection tables). The chooser output for a fixed list order and seed
+    is pinned so refactors can't change it silently. NOT live-verified: the
+    texture-list order inside the game's cache is still unknown.
+    """
+    import palettes
+    import procedural_textures as pt
+
+    tex_dir = ROOT / "data/procedural_textures"
+    files = sorted(tex_dir.glob("*.texture.mbin"))
+    if not files or not palettes.BASE_PALETTES.exists():
+        print("ship texture option choice: SKIP (run 1_extraction/extract_ship_textures.py)")
+        return
+    n = 0
+    for f in files:
+        for layer in pt.load_texture_list(f).layers:
+            for t in layer.textures:
+                assert t.texture_name.startswith("TEXTURES/"), (f, t)
+                assert 0 <= t.palette < 0x42 and 0 <= t.colour_alt <= 7 and t.gameplay_use in (0, 1, 2), (f, t)
+                n += 1
+    assert len(files) == 96 and n == 460, (len(files), n)
+
+    prefix = "textures__common__spacecraft__fighters__shared__"
+    lists = [pt.load_texture_list(tex_dir / f"{prefix}{name}.texture.mbin")
+             for name in ("primary", "secondary", "trims", "tertiary",
+                          "hqtrim_primary", "hqtrim_secondary")]
+    pset = palettes.palette_set(0xA300FC164930)
+    got = [(c.layer, c.option, c.colour_alt, c.palette)
+           for c in pt.choose_options(lists, 0x9C8DF93388C4D180, pset)]
+    assert got == [("BASE", "PAINTED", 4, 10), ("OVERLAYS", "", 0, 4),
+                   ("BASE", "PAINTED", 0, 10), ("BASE", "", 4, 20)], got
+    print(f"ship texture option choice: PASS (96 lists / {n} textures parse; chooser "
+          "self-regression pinned; NOT live-verified, cache list order unknown)")
 
 
 if __name__ == "__main__":

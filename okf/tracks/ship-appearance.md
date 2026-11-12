@@ -20,9 +20,11 @@ sources:
 
 The walk is re-ported from build 26540391 and reproduces 6-part live windows of 3 owned ships exactly; the appearance seed is the ship's `Resource.Seed`. See [ship-pool-and-part-walk-26540391](/findings/ship-pool-and-part-walk-26540391.md).
 
-**Colours:** the system palette set (66 palettes × 5 colours, seeded by the packed universe address) is ported and bit-exact against live memory. AI ships of classes 2–6 get this set for their procedural textures; the per-ship texture-layer chooser `FUN_14063f2f0` is located but not ported. See [ship-colour-palettes-26540391](/findings/ship-colour-palettes-26540391.md).
+**Colours:** the system palette set (66 palettes × 5 colours, seeded by the packed universe address) is ported and bit-exact against live memory. AI ships of classes 2–6 get this set for their procedural textures; the per-ship texture-layer chooser `FUN_14063f2f0` is covered below. See [ship-colour-palettes-26540391](/findings/ship-colour-palettes-26540391.md).
 
-Appearance = parts (walk, done) + texture options and colours per `*.texture.mbin` layer (chooser to port) + palette set (done).
+**Texture options:** the merge and three-phase chooser are ported with the seed (= part-walk seed) and filter traced, but not live-verified; the order of texture lists in the model's cache is still unknown. See [ship-texture-option-choice-26540391](/findings/ship-texture-option-choice-26540391.md).
+
+Appearance = parts (walk, done) + texture options per `*.texture.mbin` layer (ported, unverified) + palette set (done).
 
 # 5.97 state
 
