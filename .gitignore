@@ -34,3 +34,6 @@ predictor/**/renms_reference/
 
 # Catalogs regenerated from game paks (extracted game content)
 predictor/data/crash_sites/fixtures/planetbuildingtable_catalog.json
+
+# Game files cached on demand by predictor/4_seed_engine/game_files.py
+predictor/data/game_files/

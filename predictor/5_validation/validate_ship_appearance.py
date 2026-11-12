@@ -46,6 +46,7 @@ def main():
     validate_live_part_windows()
     validate_live_palette_set()
     validate_texture_option_choice()
+    validate_ship_colour_pipeline()
     catalog_path = ROOT / "data/ship_descriptors/nms_5_97_ship_scene_catalog.json"
     live_path = ROOT / "data/ship_descriptors/validation/live_selections.json"
     if not (catalog_path.exists() and live_path.exists()):
@@ -165,6 +166,34 @@ def validate_texture_option_choice():
                    ("BASE", "PAINTED", 0, 10), ("BASE", "", 4, 20)], got
     print(f"ship texture option choice: PASS (96 lists / {n} textures parse; chooser "
           "self-regression pinned; NOT live-verified, cache list order unknown)")
+
+
+def validate_ship_colour_pipeline():
+    """Seed -> parts -> materials -> texture lists -> options, end to end (offline).
+
+    Self-regression only. Step 2 (material order = depth-first over the selected
+    scene, unique materials) is a HYPOTHESIS for the model resource's material
+    list; see okf/findings/ship-texture-option-choice-26540391.md.
+    """
+    import palettes
+    import ship_colours
+
+    try:
+        seed = 0x1821B5E45320E751   # owned ship #8 (scientific), Resource.Seed from the save
+        r = ship_colours.ship_colours(
+            "models/common/spacecraft/scientific/scientific_proc.descriptor.mbin",
+            seed, palettes.palette_set(seed))
+    except FileNotFoundError as exc:
+        print(f"ship colour pipeline: SKIP (game files unavailable: {exc})")
+        return
+    assert (len(r.parts), len(r.materials), [len(x) for x in r.lists]) == (18, 53, [23, 0]), r
+    got = [(c.layer, c.group, c.option, c.colour_alt, c.palette) for c in r.options[0]]
+    assert got[:5] == [("PAINTALT", "", "", 1, 10), ("PAINT1", "", "SHINY", 0, 9),
+                       ("BASE", "", "PANELS", 0, 20), ("OVERLAY", "DECALSMALLSIGN", "", 0, 4),
+                       ("BASE", "DECALSMALLSIGN", "A", 3, 10)], got
+    assert len(got) == 12
+    print("ship colour pipeline: PASS (scientific #8: 53 materials, 23 lists, 12 options; "
+          "self-regression, material order is a hypothesis)")
 
 
 if __name__ == "__main__":

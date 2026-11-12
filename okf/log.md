@@ -2,6 +2,10 @@
 
 ## 2026-11-12
 
+**Update (ship appearance: offline material chain)** — `FUN_14063d400` builds the texture cache from the model resource's material list (vtable+0xd8) using `gDiffuseMap`/`gDiffuse2Map`. Ported the rest offline: `scene_mbin.py`, `game_files.py`, `ship_colours.py` (seed → parts → materials → texture lists → options), gate `validate_ship_colour_pipeline` (self-regression). Material order is a **hypothesis** (depth-first over selected scene nodes, unique materials); the vtable+0xd8 implementation wasn't found (no RTTI on resource classes).
+- Negative: `snapshot.py` skips mappings over 1 GiB, so the 1.7 GiB main heap holding the resource manager (`*(0x146efe870)` = `0x21930000`) is in no snapshot. Next capture: chunk it, then read the ship model resource's material list.
+- Sentinel ships use `textures/common/robots/sentinelproc.texture.mbin`, not a spacecraft list. The stray live `COATING` record doesn't match them.
+
 **Update (ship appearance: texture options)** — Ported the procedural-texture option choice ([ship-texture-option-choice-26540391](/findings/ship-texture-option-choice-26540391.md)); `status: draft`, not live-verified.
 - MBIN layouts read from the game's reflection field tables, not guessed. All 96 spacecraft texture lists (460 textures) parse. New `1_extraction/extract_ship_textures.py`, `4_seed_engine/procedural_textures.py`, and gate `validate_texture_option_choice` (parse sanity plus a pinned self-regression).
 - Traced the inputs: seed = task+0x138 = the part-walk seed; system palette set for classes 2–6, otherwise one built from the ship seed; filter = the pool entry's first 32 bytes.

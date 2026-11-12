@@ -22,9 +22,9 @@ The walk is re-ported from build 26540391 and reproduces 6-part live windows of 
 
 **Colours:** the system palette set (66 palettes × 5 colours, seeded by the packed universe address) is ported and bit-exact against live memory. AI ships of classes 2–6 get this set for their procedural textures; the per-ship texture-layer chooser `FUN_14063f2f0` is covered below. See [ship-colour-palettes-26540391](/findings/ship-colour-palettes-26540391.md).
 
-**Texture options:** the merge and three-phase chooser are ported with the seed (= part-walk seed) and filter traced, but not live-verified; the order of texture lists in the model's cache is still unknown. See [ship-texture-option-choice-26540391](/findings/ship-texture-option-choice-26540391.md).
+**Texture options:** the merge and three-phase chooser are ported with the seed (= part-walk seed) and filter traced, but not live-verified. The texture lists come from the model's materials (`gDiffuseMap`); their order is a hypothesis (depth-first over the selected scene). See [ship-texture-option-choice-26540391](/findings/ship-texture-option-choice-26540391.md).
 
-Appearance = parts (walk, done) + texture options per `*.texture.mbin` layer (ported, unverified) + palette set (done).
+Appearance = parts (walk, done) + materials from the selected scene (hypothesised order) + texture options per `*.texture.mbin` layer (ported, unverified) + palette set (done). End to end: `predictor/4_seed_engine/ship_colours.py`.
 
 # 5.97 state
 

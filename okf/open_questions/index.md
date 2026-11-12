@@ -6,7 +6,7 @@
 * Rebuild `tools/predict_planet_crash_sites.py` and `tools/predict_planet_portal.py` once the rows exist (behaviour in [crashed-ships](/tracks/crashed-ships.md)).
 * Confirm what the flag byte `0x1452f0a2c` is (it selects the radius table and gates the moon branch).
 * Get a save with discoveries made after the 2026-11-08 update to test galaxy generation, including the planet generator (93% skeleton match) ([update-changed-generation-data](/findings/update-changed-generation-data.md)).
-* **Ship texture options:** the chooser is ported ([ship-texture-option-choice-26540391](/findings/ship-texture-option-choice-26540391.md)); still missing the texture-list order in the model's cache (scene → material samplers, or a capture during generation) and a live check.
+* **Ship texture options:** the chooser is ported ([ship-texture-option-choice-26540391](/findings/ship-texture-option-choice-26540391.md)); the offline chain (`ship_colours.py`) runs end to end, but the model resource's material order is a hypothesis. Settle it with a capture that includes the main heap (chunk mappings over 1 GiB) and read `*(0x146efe870)` → the ship model resource → its material list.
 * **Pool RNG seed:** `ships.py` seeds the pool from `galaxy.system_seed`, but the system generator's seed argument is the packed UA (scrambled reseed). Check against a space capture ([ship-pool-and-part-walk-26540391](/findings/ship-pool-and-part-walk-26540391.md)).
 * Resolve the cell-31 vs `WaterAbandoned`/`WaterDistressSignal` enum discrepancy.
 * Check whether a current libMBIN release matches this build ([game-data-mbin](/tracks/game-data-mbin.md)); record the game version number in [target-binary](/project/target-binary.md).

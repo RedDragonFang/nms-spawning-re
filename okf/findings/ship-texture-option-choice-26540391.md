@@ -48,11 +48,29 @@ ColourAlt enum: Primary, Alternative1..4, Unique, MatchGround, None (0..7). All 
    - **Phase 3**, per group: draw once more. If it passes and the group is SelectToMatchBase, copy the option name of the BASE record with the same Group, taking alt/palette from the group's option of that name.
    - **Colour:** MatchGround or forced → custom; None → 0; alt < 4 → `paletteSet[pal].colour[alt]`; Alternative4/Unique → `colour[3]`.
 
+# Material chain (offline, 2026-11-12)
+
+`FUN_14063d400(cache, resource)` (task state 4) builds the cache:
+1. It asks the generated model resource for its material handles (virtual call at vtable+0xd8).
+2. Per material, in that order, it appends a 0x228 `cGcProceduralMaterialMapping`: sampler 0 = the material's `gDiffuseMap`, sampler 1 = `gDiffuse2Map`.
+3. Each sampler's list is `<path with up to 4 extensions stripped>.TEXTURE.MBIN` (`FUN_14063eaf0`), when it exists.
+
+The chooser runs once per sampler with the same seed. New code: `scene_mbin.py` (TkSceneNodeData/TkMaterialData readers, layouts from reflection: node `Attributes` @0, `Children` @0x10, `Name` @0x30, `Type` @0x40; material `Samplers` (0x50) @0x50, sampler `Map` @0x20, `Name` @0x30), `game_files.py` (on-demand pak reads cached in ignored `data/game_files/`) and `ship_colours.py` (seed → parts → materials → lists → options).
+
+**Hypothesis (unverified)** for the vtable+0xd8 material list: depth-first over `<model>_proc.scene.mbin`. REFERENCE nodes load their SCENEGRAPH; nodes named `_…` are kept only if the part walk selected them (case-insensitive); each MESH `MATERIAL` is taken once, in first-seen order. Under this hypothesis:
+- owned scientific ship #8 → 53 materials, 23 diffuse lists, 12 chosen options (pinned in `validate_ship_colour_pipeline`);
+- the Sentinel ships use `textures/common/robots/sentinelproc.texture.mbin` (layers FIXED/OVERLAY/BASE).
+
+Player-owned ships are assumed to take task state 0's path (palette set from the ship's own seed), since their colours don't change between systems.
+
 # Not yet known
 
-- **Cache list order.** `FUN_14063ed30` registers one 0x228 record per material sampler path that has a `.TEXTURE.MBIN`, in scene/material load order. The groups and RNG order follow from it. Next: parse the model's scene materials, or capture the cache (`cache+0x2c` count, `+0x30` table) during generation.
+- **Material order.** The vtable+0xd8 implementation was not found: the resource classes have no RTTI names, and a slot-27 vtable scan was too noisy. Also open: whether materials repeat in the list (`FUN_14063ed30` checks for an existing record with the same material key).
+- **Next capture:** read the resource manager `*(0x146efe870)` (+0x5c count, +0x60 array) → the ship model resource → its material list. That checks the order without the transient texture task.
 - **Live check.** Chosen-option vectors don't persist after generation. A scan of the scanner snapshot found one plausible record (a Sentinel ship: BASE → COATING, Alternative1, palette 20) amid freed data. Procedural ships save empty `ProceduralTexture.Samplers`.
 
 # Negative
+
+- The scanner snapshots can't show the resource manager: `snapshot.py` skips mappings over 1 GiB, and the 1.7 GiB main heap `0x02d10000-0x6bc00000` that holds it (`*(0x146efe870)` = `0x21930000`) was never saved. Future captures must chunk large mappings instead of skipping them.
 
 - The 0x228-stride records with ship texture paths in the snapshots are freed 0x230 request blocks from `FUN_14063ed30` (list pointer 0, unrelated neighbours), not the cache table.
