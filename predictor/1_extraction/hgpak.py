@@ -8,7 +8,7 @@ Format (little-endian), reverse-engineered in Phase 1 — see docs/algorithm_not
   Header 0x30 bytes: magic "HGPAK\0\0\0", u64 version, u64 num_files,
                      u64 num_blocks, u64 flag, u64 data_start
   Entry table @0x30: num_files * {char[16] name_md5, u64 offset, u64 size}
-                     offset/size index the *decompressed virtual stream*
+                     stream position = offset - data_start (entry 0 = manifest)
   Block table:       num_blocks * u64  (compressed size of each block)
   Data @data_start:  num_blocks zstd frames, 16-byte aligned, each -> 0x10000 B
 
@@ -113,10 +113,12 @@ class HGPAK:
         self.file_list = [ln.strip().lstrip("/")
                           for ln in manifest.replace("\r\n", "\n").split("\n")
                           if ln.strip()]
-        # Offset base: stream-absolute when every entry lands past the manifest,
-        # otherwise data-relative to the 16-byte-aligned end of the manifest.
-        min_off = min(e["offset"] for e in self.entries) if self.entries else 0
-        self.data_base = 0 if min_off >= end else ((end + 15) & ~15)
+        # Entry offsets are archive-file positions in a virtual space where the
+        # decompressed stream starts at data_start (the manifest's own entry has
+        # offset == data_start in every v2 pak). Earlier heuristics (stream-
+        # absolute, or aligned manifest end) read the wrong bytes; see okf
+        # finding hgpak-offset-base-bug.
+        self.data_base = -self.data_start
         # Map by MD5 of the path (authoritative); fall back to offset order.
         md5_to_name = {hashlib.md5(p.encode("utf-8")).digest(): p
                        for p in self.file_list}

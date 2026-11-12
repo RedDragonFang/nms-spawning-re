@@ -3,7 +3,8 @@ type: RE Finding
 title: The November 2026 update changed generation data tables
 description: The current game's planet building table and ship descriptor trees differ from 5.97 while their file formats and the extraction code still work.
 tags: [game-update, mbin, crash-sites, ships]
-status: draft
+status: deprecated
+superseded_by: hgpak-offset-base-bug
 generated:
   by: claude-code/claude-opus-5-5
   at: 2026-11-10T23:05:00-07:00
@@ -18,6 +19,8 @@ sources:
     resource: ../../predictor/5_validation/validate_building_table.py
     title: 5.97 expectations (116 BASE + 110 VEHICLECRASH)
 ---
+
+> **Superseded 2026-11-11.** The "current" files compared here were read at the wrong pak offset by a reader bug; they were foliage/prop data, not the building table or ship descriptors. Nothing below shows a game change. See [hgpak-offset-base-bug](/findings/hgpak-offset-base-bug.md).
 
 # Evidence (current binary, extracted 2026-11-10)
 

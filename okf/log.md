@@ -2,6 +2,36 @@
 
 ## 2026-11-11
 
+**Update (crash-ship prediction, offline)** — Ghidra analysis of 26540391 started (unit `ghidra-nms-26540391`, project `nms-re-work/ghidra-26540391/`). Meanwhile the correctly read building table yielded all 63 `GcBuildingDefinitionData` rows (0xA0 stride from 0x20). Built the placement table offline and ran the ported slot roll: **895/902 in-memory site IDs accepted vs 7.6% random**. Anchors: scanner → Beacon, minor settlement → Shop; density index is 1–3. Predicted 422 DistressSignal sites on planet 1, one of them also live (`0xb221d6506aaa42cb`, 2.2862, −154.8015) ([offline-building-defs-and-type-attribution](/findings/offline-building-defs-and-type-attribution.md)). This supersedes the negative result below: the live table was never needed.
+
+**Update (crash-ship prediction attempt, negative)** — The user asked for a predicted crashed ship on planet 1. The positions are known; the type needs the per-planet 1000-entry placement table (cell = slot/10 = BuildingClassEnum; crashed ship = cell 20, DistressSignal). Searches of the settlement snapshot found nothing:
+- the exact 5.97 layout signature (370 trailing `{0, 1.0f, 0}` 12-byte entries): 0 matches;
+- 12-byte-stride runs of 1.0f: only 5 unrelated float arrays (`0xb3ae08c8`, `0xb3e69ee8`, …);
+- std::vector triples within planet 1's block −0x4000..+0x10000 with a 1000×(8..32) span: none; only arrays of 0x960-stride object pointers at block+0x3cb8…;
+- the 256-entry/0x530 site table: no enum-like u32 fields, only one string (`/COMMON/`).
+Conclusion: the table layout or location changed in build 26540391. Locate it in the decompile (the selector `FUN_1414d5d10` and table builder `FUN_1414db6d0` in 5.97) and then read it from the existing snapshots.
+
+**Update (second human anchor)** — A minor settlement at in-game (−26.67, 97.93) matches predicted site `0x9cc6cd504f50e3f0` within 20.4 m. Negative result: the record tail (u32 4, 3) is the same for scanner and settlement, so it is not the building type; the f32 after the ID is about the cell's cube coordinate.
+
+**Update (human anchor)** — The scanner building at in-game (7.11, 57.99) on planet 1 matches predicted site `0xcd653394d72675a9` within 2.7 m (next site 336 m away). Its live world transform matches the predicted surface direction and normal exactly; the building is 313.7 m above base radius (terrain). Record tail u32 4, 3 is not yet decoded.
+
+**Update (surface capture)** — Snapshot taken next to a scanner building on planet 1. Enumerated all 443,904 predicted building sites offline and found **731 of their 64-bit sector IDs in live memory**, including a 256-entry planet-wide table (stride 0x530) and a local cluster around lat 2.5..8.2, long 55.6..58.9 ([live-capture-26540391-planet-seeds](/findings/live-capture-26540391-planet-seeds.md)). Negative/tooling note: `building_sector_record_for_cell` raises on 6 cross-face edge cells; these were skipped.
+
+**Update (live captures, build 26540391)** — The player was in-game in Euclid at voxel (−1744, −4, 356), system 163.
+- Address → planet seeds: **5/5 found in live memory** ([live-capture-26540391-planet-seeds](/findings/live-capture-26540391-planet-seeds.md)). `cGcPlanet` stride is 0xD9170 (5.97: 0xD9070).
+- Did not run the 5.97 pointer-chain capture tools, because their addresses are stale. Instead saved a full rw-memory snapshot (2.87 GiB raw, 0.42 GiB zstd, 5 s) with maps, the save and the seed hits to `nms-re-work/live-26540391/snap-*`. Interpret it offline once the build is decompiled.
+- Ran `scan_runtime_descriptors.py` (address-free): 57 descriptor-selection runs (creatures, NPCs, ship cockpit/nose lists), saved in the snapshot folder.
+- Negative result: `cGcApplication` (vtable `0x144b1d458`) is static at `0x146f6c250`, and no outside global points to it. `cGcSolarSystem`, `cGcPlanet`, `cGcPlanetBuildingGenerator` and `cGcAISpaceshipManager` have no RTTI names.
+
+
+**Update (evening)** — The game updated again: Steam build 26386568 → 26540391, NMS.exe MD5 `02a84420…`. The new binary is pinned at `nms-re-work/bin-26540391/` and not yet analyzed ([target-binary](/project/target-binary.md)). Ghidra waits until the game is closed.
+- All validators give the same results as before. They read cached `data/` extracts, so this only shows the code still runs.
+- Compared the paks directly. Every old raw extract appears byte-identical in the new Precache, 0x60 bytes off. That exposed a reader bug: `hgpak.py` mapped offsets wrongly, so **every raw extract was a window of unrelated data** ([hgpak-offset-base-bug](/findings/hgpak-offset-base-bug.md)). Fixed: stream position = offset − data_start, verified on all 103 paks.
+- [update-changed-generation-data](/findings/update-changed-generation-data.md) is superseded; it was an artifact of the bug.
+- The real `planetbuildingtable.mbin` holds settlement, waypoint, shelter and abandoned definitions plus WFC building paths. The old parser finds 0 records in it, so it needs rewriting.
+- Negative result: magic-byte scoring of candidate offset bases (−0x100…+0x30) was inconclusive. Locating whole old files in the stream and checking entry 0 = manifest settled it.
+
+
 **Update (later)**
 - rea project reuse fixed. The Homebrew build lacked it, so the MCP registration now points at the source-checkout build: a decompile takes under 45 s instead of about 14 minutes.
 - Planet radius ported (size-class table, ×1024); the divisions-66 planets are moons. 14/14 now runs from the address alone.

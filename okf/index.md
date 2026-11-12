@@ -36,7 +36,10 @@ Trust convention: no `verified` key means unverified. `verified` by a `human:` a
 
 # Findings and corrections
 
-* [update-changed-generation-data](/findings/update-changed-generation-data.md) — The November update changed the building table and ship descriptors; formats and code still work.
+* [offline-building-defs-and-type-attribution](/findings/offline-building-defs-and-type-attribution.md) — 63 building definitions read offline; 895/902 live site IDs roll accepted; 422 crashed-ship sites predicted on a live planet.
+* [live-capture-26540391-planet-seeds](/findings/live-capture-26540391-planet-seeds.md) — Planet seeds from the address confirmed 5/5 in live memory after the update; cGcPlanet stride now 0xD9170; capture tools' 5.97 offsets are stale.
+* [hgpak-offset-base-bug](/findings/hgpak-offset-base-bug.md) — Pak reader read wrong bytes for every file; all raw extracts (building table, ship descriptors) were other data. Fixed.
+* [update-changed-generation-data](/findings/update-changed-generation-data.md) — SUPERSEDED: artifact of the pak reader bug, not a game change.
 * [voronoi-path-unchanged-current-binary](/findings/voronoi-path-unchanged-current-binary.md) — Voronoi seeds, sector transform and slot roll are identical in the current binary; re-port passes 14/14.
 * [old-note-constant-errors](/findings/old-note-constant-errors.md) — Two hash constants in an old note were mis-converted; correct values recorded.
 
