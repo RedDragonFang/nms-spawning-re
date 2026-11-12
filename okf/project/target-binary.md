@@ -17,7 +17,7 @@ sources:
     title: Old Ghidra log naming the 5.97 binary hash
 ---
 
-# Current game build (pinned 2026-11-11, not yet analyzed)
+# Current game build (pinned and analyzed 2026-11-11)
 
 | Field | Value |
 |---|---|
@@ -27,7 +27,7 @@ sources:
 | SHA-256 | `092236962ee050e419424699b5c343a0173f7773d5ad0866b7ec366d334c07d4` |
 | Game file date | 2026-11-11 |
 | Steam buildid | 26540391 |
-| Ghidra project | none yet. Analyze into a new project after the game is closed, because the game and Ghidra together exceed 16 GB. |
+| Ghidra project | `/var/home/admin/nms-re-work/ghidra-26540391/NMS.gpr` (program `NMS.exe`), analyzed 2026-11-11: 2577 s, peak 7.9 GB + 2 GB zram swap, `-max-cpu 3` |
 
 All paks were rewritten the same day. The building table and the 8 ship descriptor trees are byte-identical to build 26386568 (checked by locating each old extract in the new Precache stream).
 

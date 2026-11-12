@@ -2,6 +2,8 @@
 
 ## 2026-11-11
 
+**Update (Ghidra 26540391 done)** — The analysis succeeded and saved: 2577 s wall (43 min), peak 7.9 GB plus 2 GB zram swap. About 25 min was a throttling stall at `MemoryHigh=7G` until the limits were raised live (see [ghidra-memory-capped](/playbooks/ghidra-memory-capped.md)). The project is at `nms-re-work/ghidra-26540391/`. The rea MCP still points at the 26386568 project. Policy: re-analysis is not needed for every patch; study logic in an analyzed build and byte-match the key functions in the new exe, and run a full analysis only when a match fails.
+
 **Update (code moved to the real table)** — The parser now emits the 63 rows as `data/crash_sites/fixtures/building_definitions_offline.json`; `crash_sites.load_building_definitions` and `site_building_class` are new. Removed the foliage "VEHICLECRASH" needle scan and catalog. Replaced the local raw extracts (building table and 8 ship trees) with the correct bytes. New gates:
 - live type attribution (895/902 vs 387/5000 random, anchors);
 - 5.97 crash fixture: 1 rolled DistressSignal per planet 6/6, freighter right, 7 override-placed.

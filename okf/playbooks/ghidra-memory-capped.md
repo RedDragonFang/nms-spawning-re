@@ -68,6 +68,17 @@ Cheaper routes for many questions, with no Ghidra at all:
 - **Instruction-level checks:** `objdump -d -M intel --start-address=… --stop-address=…` on a small window (system binutils). Use it to check FMA versus scalar SSE, `movd` versus `cvttss2si`, and stack-frame offsets.
 - **Locating a function:** find a distinctive constant's address with the PE reader, then `rea xrefs` + `resolve_containing_procedure`, then decompile only that function.
 
+# Tuning a running analysis (2026-11-11, build 26540391)
+
+The 26540391 analysis sat at 8.0 GB against `MemoryHigh=7G`, so it was throttled. Memory pressure stayed around 67–71% for 25+ minutes, close to systemd-oomd's 80% user-slice kill limit. The swap kill limit is 90% of the 7.6 GB zram. Live changes that fixed it, with no restart:
+
+```bash
+systemctl --user set-property --runtime <unit> MemoryHigh=7800M
+systemctl --user set-property --runtime <unit> MemorySwapMax=2G   # zram; check `oomctl` swap use first
+```
+
+Within 45 s, pressure (avg10) fell from about 67% to 4%; the unit used 1.8 GB of zram, and total swap went to 63%. Close Steam and Discord first (about 0.7 GB). Consider starting new runs with `MemoryHigh=7800M -p MemorySwapMax=2G` instead of `MemorySwapMax=0`, watching `oomctl` swap use.
+
 # Other memory rules
 
 - While a capped Ghidra run is analyzing (about 7–8 GB), keep other jobs under about 1 GB. On 2026-11-11 a script holding a 3 GB memory snapshot triggered **systemd-oomd**, which killed the Ghidra unit after 4 minutes. That is system-pressure killing, separate from the unit's own `MemoryMax`.
