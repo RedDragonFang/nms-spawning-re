@@ -2,6 +2,14 @@
 
 ## 2026-11-12
 
+**Update (ship appearance: colours)** — Binary unchanged (26540391, `02a84420…`, Steam copy identical).
+- **System palette set ported, 66/66 bit-exact against live memory** ([ship-colour-palettes-26540391](/findings/ship-colour-palettes-26540391.md)). New `predictor/4_seed_engine/palettes.py` (`FUN_14063a460`/`FUN_14063ab90`/`FUN_14021fe40`), with `basecolourpalettes.mbin` extracted to ignored `predictor/data/palettes/`. New gate `validate_live_palette_set`. Fixture: indices plus SHA-256 of the 66 records.
+- The seed is the packed universe address (`solar+0x2480` = `{0xa300fc164930, 1}`), not `galaxy.system_seed`: the system seed gave 0/66, the UA 66/66. This means the system generator is seeded by the UA. Lead for the pool RNG mismatch, recorded in open questions.
+- Located `cGcAISpaceshipManager::CacheShips` = `FUN_14175af10`: palette set once per system; per pool entry, part walk, then procedural-texture task `FUN_140645d90` with the palette set for classes 2–6. Texture-layer chooser `FUN_14063f2f0` mapped (probability, weighted option, palette/colour-alt lookup), not ported.
+- Negative: the "6-part live windows" are uninitialised stack bytes copied into 0x228-stride texture-cache records by `FUN_14063ed30`, not a part array. No 32-byte-stride run of predicted ids longer than 6 exists in any of the 3 snapshots (same addresses in all), so a full-list check needs another capture.
+- Negative/tooling: `hgpak.py` raises "Unknown frame descriptor" on most Tex*/Mesh* paks; Precache was enough here.
+- Validators: all pass except the pre-existing `expert_boundaries`.
+
 **Session** — Binary unchanged (26540391, `02a84420…`). rea opens the new project in existing-project mode. Added `tools/pe_refs.py` (NumPy RIP-relative reference finder + .pdata function lookup; 4 s per query) and `nms-re-work/decomp-26540391/dump.sh` (batch decompiles, about 8 s each).
 - Relocated in 26540391: slot roll `FUN_141635be0`, table builder `FUN_14163b8e0` (+0x670 from 26386568), sector loop `FUN_1412b6f40`, sector transform `FUN_1419c2810`, override generator `FUN_14163a320` and its caller `FUN_1416395c0`.
 - **Override crash sites solved up to terrain acceptance** ([override-crash-site-chain](/findings/override-crash-site-chain.md)). The override list sits at planet+0x33b8/+0x33c0; the generator draws uniform sphere samples from a planet-seed `cTkPersonalRNG` and builds the Shelter/DistressSignal/GameStartSpawn chain in 101-sample blocks. All 7 override crashes in the 5.97 fixture are samples (indices 0, 101, 505, 707, 909, 1518, 1569); the live planet's chain starts at sample 2. New gate `validate_override_chain_samples`; new `crash_sites.override_*` functions.

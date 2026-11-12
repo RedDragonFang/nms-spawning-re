@@ -47,9 +47,11 @@ Parser fixes: the root is the MBIN list at 0x20 (`parse_root`); ReferencePaths a
 
 **Live check (scanner snapshot):** for owned ships #0 (Sentinel `0xBBF6B007C6D76BB4`), #4 (Sentinel `0x9C8DF93388C4D180`, current ship) and #8 (Scientific `0x1821B5E45320E751`), memory holds 6 consecutive 32-byte part ids next to the ship's texture paths. Each is **exactly entries 11–16 of the predicted list, in order**, including ReferencePath-derived ids such as `_GRILL_SNOUT22`. The other six ships were not loaded. The old walk (no ReferencePaths) could not produce these.
 
+**Note (2026-11-12, later):** the 6-part windows are uninitialised stack bytes that `FUN_14063ed30` copies into texture-cache records, not a part list ([ship-colour-palettes-26540391](/findings/ship-colour-palettes-26540391.md)). They are still left-over walk output, so the check stands, but no full list exists in these records.
+
 # Open
 
-- Recount or live-check the pool RNG prefix (snapshot in space).
-- Full-list check: the memory records only show a 6-part window, so entries 0–10 and 17+ are not directly confirmed (they are implied by the in-order RNG path up to entry 16).
+- Recount or live-check the pool RNG prefix (snapshot in space). **Lead:** `FUN_141680920` reseeds its RNG with `reseed_scrambled(*param_2)`, and the live `solar+0x2480` field it stores from `*param_2` is the packed universe address. `ships.py` seeds the pool with a plain reseed of `galaxy.system_seed`. Test both against a space capture.
+- Full-list check: entries 0–10 and 17+ are not directly confirmed; the live windows can't provide them (stack residue). Needs a capture of the walk's output vector or the scene nodes.
 - Tag filter (`FUN_142de38b0`) and forced/filterKey arguments at the ship call sites (assumed empty).
 - Pairing a pool seed (system → ship) with a live ship's `Resource.Seed`.

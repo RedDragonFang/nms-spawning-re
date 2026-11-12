@@ -36,6 +36,7 @@ Trust convention: no `verified` key means unverified. `verified` by a `human:` a
 
 # Findings and corrections
 
+* [ship-colour-palettes-26540391](/findings/ship-colour-palettes-26540391.md) — System palette set (66 × 5 colours, seed = packed UA) ported, 66/66 bit-exact live; AI-ship texture chooser located.
 * [ship-pool-and-part-walk-26540391](/findings/ship-pool-and-part-walk-26540391.md) — Ship pool data and code unchanged (prefix not live-checked); part walk re-ported with ReferencePaths and confirmed against 3 live ships.
 * [override-crash-site-chain](/findings/override-crash-site-chain.md) — The one override crashed ship per planet is the first point of the game-start chain of planet-seed sphere samples; 7/7 5.97 overrides and the live chain reproduced.
 * [offline-building-defs-and-type-attribution](/findings/offline-building-defs-and-type-attribution.md) — 63 building definitions read offline; 895/902 live site IDs roll accepted; 422 crashed-ship sites predicted on a live planet.

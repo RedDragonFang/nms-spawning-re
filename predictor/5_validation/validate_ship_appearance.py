@@ -44,6 +44,7 @@ def main():
 
     print("ship proc descriptor selection determinism: PASS")
     validate_live_part_windows()
+    validate_live_palette_set()
     catalog_path = ROOT / "data/ship_descriptors/nms_5_97_ship_scene_catalog.json"
     live_path = ROOT / "data/ship_descriptors/validation/live_selections.json"
     if not (catalog_path.exists() and live_path.exists()):
@@ -102,6 +103,30 @@ def validate_live_part_windows():
         start = ship["window_start"]
         assert parts[start:start + len(ship["live_window"])] == ship["live_window"], (ship, parts)
     print(f"ship part walk vs live memory windows: PASS ({len(fx['ships'])} ships, 6/6 in order each)")
+
+def validate_live_palette_set():
+    """System palette set (FUN_14063a460 port) vs live memory (build 26540391).
+
+    66 palettes x 5 colours drawn from basecolourpalettes.mbin with the
+    solar-system cTkSeed (the packed universe address). Compares every index
+    and, via SHA-256, every RGBA float of the 66 in-memory records. AI ships of
+    classes 2..6 pass this set to their procedural textures (CacheShips).
+    """
+    import hashlib
+    import palettes
+
+    if not palettes.BASE_PALETTES.exists():
+        print("system palette set vs live memory: SKIP (data/palettes/basecolourpalettes.mbin "
+              "not extracted)")
+        return
+    fx = json.loads((ROOT / "data/palettes/live_palette_set_26540391.json").read_text())
+    pset = palettes.palette_set(palettes.cTkSeed(int(fx["seed"], 16), bool(fx["seed_valid"])))
+    assert [idx for _, idx in pset] == fx["indices"]
+    packed = palettes.pack_palette_set(pset)
+    digest = hashlib.sha256(b"".join(packed[p * 0x70:p * 0x70 + 0x64] for p in range(66)))
+    assert digest.hexdigest() == fx["sha256_records"]
+    print("system palette set vs live memory: PASS (66/66 palettes, indices and RGBA bit-exact)")
+
 
 if __name__ == "__main__":
     main()

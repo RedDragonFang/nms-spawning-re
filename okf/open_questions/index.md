@@ -6,6 +6,8 @@
 * Rebuild `tools/predict_planet_crash_sites.py` and `tools/predict_planet_portal.py` once the rows exist (behaviour in [crashed-ships](/tracks/crashed-ships.md)).
 * Confirm what the flag byte `0x1452f0a2c` is (it selects the radius table and gates the moon branch).
 * Get a save with discoveries made after the 2026-11-08 update to test galaxy generation, including the planet generator (93% skeleton match) ([update-changed-generation-data](/findings/update-changed-generation-data.md)).
+* **Ship texture options:** port the layer chooser `FUN_14063f2f0` against `TkProceduralTextureList` (`textures/common/spacecraft/**.texture.mbin`) and trace the seed `FUN_140645d90`'s task uses; then each AI ship's colours = chosen option × palette-set colour ([ship-colour-palettes-26540391](/findings/ship-colour-palettes-26540391.md)).
+* **Pool RNG seed:** `ships.py` seeds the pool from `galaxy.system_seed`, but the system generator's seed argument is the packed UA (scrambled reseed). Check against a space capture ([ship-pool-and-part-walk-26540391](/findings/ship-pool-and-part-walk-26540391.md)).
 * Resolve the cell-31 vs `WaterAbandoned`/`WaterDistressSignal` enum discrepancy.
 * Check whether a current libMBIN release matches this build ([game-data-mbin](/tracks/game-data-mbin.md)); record the game version number in [target-binary](/project/target-binary.md).
 
