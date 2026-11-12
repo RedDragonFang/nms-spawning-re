@@ -1,5 +1,12 @@
 # Log
 
+## 2026-11-12
+
+**Session** — Binary unchanged (26540391, `02a84420…`). rea opens the new project in existing-project mode. Added `tools/pe_refs.py` (NumPy RIP-relative reference finder + .pdata function lookup; 4 s per query) and `nms-re-work/decomp-26540391/dump.sh` (batch decompiles, about 8 s each).
+- Relocated in 26540391: slot roll `FUN_141635be0`, table builder `FUN_14163b8e0` (+0x670 from 26386568), sector loop `FUN_1412b6f40`, sector transform `FUN_1419c2810`, override generator `FUN_14163a320` and its caller `FUN_1416395c0`.
+- **Override crash sites solved up to terrain acceptance** ([override-crash-site-chain](/findings/override-crash-site-chain.md)). The override list sits at planet+0x33b8/+0x33c0; the generator draws uniform sphere samples from a planet-seed `cTkPersonalRNG` and builds the Shelter/DistressSignal/GameStartSpawn chain in 101-sample blocks. All 7 override crashes in the 5.97 fixture are samples (indices 0, 101, 505, 707, 909, 1518, 1569); the live planet's chain starts at sample 2. New gate `validate_override_chain_samples`; new `crash_sites.override_*` functions.
+- Negative: the colour-curve 999.0f users and the terrain-jitter batch caller are not placement code (details in the finding).
+
 ## 2026-11-11
 
 **Update (Ghidra 26540391 done)** — The analysis succeeded and saved: 2577 s wall (43 min), peak 7.9 GB plus 2 GB zram swap. About 25 min was a throttling stall at `MemoryHigh=7G` until the limits were raised live (see [ghidra-memory-capped](/playbooks/ghidra-memory-capped.md)). The project is at `nms-re-work/ghidra-26540391/`. The rea MCP still points at the 26386568 project. Policy: re-analysis is not needed for every patch; study logic in an analyzed build and byte-match the key functions in the new exe, and run a full analysis only when a match fails.

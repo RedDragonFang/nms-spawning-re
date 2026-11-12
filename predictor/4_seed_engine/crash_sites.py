@@ -2584,6 +2584,95 @@ def site_building_class(
     return name, selection
 
 
+# --- Override placement: the game-start chain (build 26540391 FUN_14163a320) ---
+#
+# Override buildings (NumOverridesToGenerate) are not slot-rolled. FUN_14163a320
+# fills the planet's override list (planet+0x33b8 ptr / +0x33c0 count, 0x30-byte
+# entries {sector_id @+0x10, valid @+0x18, building_index @+0x20}); the sector
+# loop FUN_1412b6f40 places an entry's building when a sector's ID matches it.
+#
+# Positions come from a cTkPersonalRNG scramble-seeded from the planet seed
+# (planet+0x3b60). Each sample takes two draws, u = 1-2r1 and theta = 2*pi*r2,
+# giving the point (cos(theta)*s, u, sin(theta)*s) * radius with s = sqrt(1-u*u),
+# which is snapped to its Voronoi building sector by FUN_141635770 (sector loop
+# in find mode, plus acceptance tests not modelled here).
+#
+# Shelter (2), DistressSignal (20) and GameStartSpawn (28) form one chain: a
+# random first point, then links 500..600 m apart, then a last link 800..1000 m
+# away (runtime globals at 0x14535ce90..9c). The tolerance widens by
+# (attempt*0.002)^2. The retry counter is not reset per link, so the whole chain
+# must complete within 101 samples or it restarts with the next block of 101.
+# The DistressSignal override (the "starter" crashed ship) is the chain's first
+# point, i.e. the first accepted sample of the first block whose chain completes.
+OVERRIDE_CHAIN_BLOCK = 101
+OVERRIDE_CHAIN_MID_BAND = (500.0, 600.0)
+OVERRIDE_CHAIN_LAST_BAND = (800.0, 1000.0)
+_TWO_PI_F32 = struct.unpack("<f", struct.pack("<f", 2.0 * math.pi))[0]
+
+
+def override_sphere_sample(rng: cTkPersonalRNG) -> tuple[float, float, float]:
+    """One FUN_14163a320 sphere sample (unit direction), consuming two draws.
+
+    Uses math.sin/cos; the game uses its own float polynomials (FUN_1402015c0 /
+    FUN_1402014e0), so directions can differ in the last float bits.
+    """
+
+    r1 = rng._shuffle()
+    u = _f32(1.0 - _f32(_f32(r1 * SLOT_ROLL_NORMALIZER) * 2.0))
+    s = math.sqrt(max(0.0, _f32(1.0 - _f32(u * u))))
+    theta = _f32(_f32(rng._shuffle() * SLOT_ROLL_NORMALIZER) * _TWO_PI_F32)
+    return (math.cos(theta) * s, u, math.sin(theta) * s)
+
+
+def override_sample_sectors(
+    planet_seed: int,
+    *,
+    planet_radius: float,
+    voronoi_divisions: float,
+    count: int,
+) -> list[TerrainSectorRecord]:
+    """Building-sector records of the first `count` override sphere samples."""
+
+    rng = cTkPersonalRNG()
+    rng.reseed_scrambled(planet_seed)
+    _, sector_seed = planet_voronoi_seeds(planet_seed)
+    out = []
+    for _ in range(count):
+        d = override_sphere_sample(rng)
+        out.append(building_placement_sector_record(
+            tuple(_f32(c * planet_radius) for c in d),
+            voronoi_sector_seed=sector_seed,
+            planet_radius=planet_radius,
+            voronoi_divisions=voronoi_divisions,
+        ))
+    return out
+
+
+def override_crash_candidates(
+    planet_seed: int,
+    *,
+    planet_radius: float,
+    voronoi_divisions: float,
+    blocks: int = 20,
+    per_block: int = 4,
+) -> list[tuple[int, TerrainSectorRecord]]:
+    """Candidate sites for the planet's DistressSignal override, most likely first.
+
+    The override is the first accepted sample of the first chain block that
+    completes; acceptance (terrain/water) is not modelled, so this returns the
+    first `per_block` samples of each block as (sample_index, record).
+    """
+
+    recs = override_sample_sectors(
+        planet_seed, planet_radius=planet_radius, voronoi_divisions=voronoi_divisions,
+        count=blocks * OVERRIDE_CHAIN_BLOCK,
+    )
+    return [
+        (b * OVERRIDE_CHAIN_BLOCK + i, recs[b * OVERRIDE_CHAIN_BLOCK + i])
+        for b in range(blocks) for i in range(per_block)
+    ]
+
+
 DEFAULT_OFFLINE_DEFS = (
     Path(__file__).resolve().parents[1]
     / "data"

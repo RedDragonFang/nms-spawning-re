@@ -508,6 +508,7 @@ def main():
     validate_terrain_elevation_live_samples()
     validate_live_site_type_attribution()
     validate_597_crash_fixture_classes()
+    validate_override_chain_samples()
 
 
 def validate_terrain_acceptance_gate():
@@ -1366,6 +1367,52 @@ def validate_597_crash_fixture_classes():
     assert dict(rolled) == {k: 1 for k in range(6)}, rolled
     print("crash-site 5.97 live crashes vs offline classes: PASS "
           "(6/6 planets: 1 rolled DistressSignal each; freighter right; 7 override-placed)")
+
+def validate_override_chain_samples():
+    """Override crash sites = sphere samples from the planet-seed RNG (FUN_14163a320).
+
+    Live (build 26540391, planet 0x7c127f455ba312e8): sample 2 is the in-memory
+    site 0xfc8dc93a835c6eb1, the first link of the game-start chain; samples 26
+    and 39 are two more roll-rejected in-memory sites.
+    5.97 fixture: every roll-rejected crash (the 7 override placements) is a
+    sample; the chain starts fall at 101*n + small, matching the 101-sample
+    chain restart.
+    """
+    import json
+
+    from crash_sites import (
+        OVERRIDE_CHAIN_BLOCK, override_sample_sectors, voronoi_point_divisions,
+    )
+
+    fx = json.loads((ROOT / "data/crash_sites/fixtures/live_site_ids_26540391.json").read_text())
+    recs = override_sample_sectors(
+        int(fx["planet_seed"], 16), planet_radius=fx["planet_radius"],
+        voronoi_divisions=fx["voronoi_divisions"], count=40,
+    )
+    assert recs[2].sector_id == 0xFC8DC93A835C6EB1, hex(recs[2].sector_id)
+    assert recs[26].sector_id == 0x4B2EBF15951330DD, hex(recs[26].sector_id)
+    assert recs[39].sector_id == 0x58ADECE0B8572069, hex(recs[39].sector_id)
+
+    expected = {  # planet k -> {mSeed: sample index}
+        0: {0xADC342BA8A4AEEC8: 909},
+        1: {0xCBA1E095E5D3C124: 1518, 0xBDB163E2372750E6: 1569},
+        2: {0x42E13E995F4211D5: 505},
+        3: {0xFD60C6B148ED546E: 0},
+        4: {0x63A13ECE82C5D01E: 101},
+        5: {0xDCF03ED4E0CC10FA: 707},
+    }
+    for k, want in expected.items():
+        radius = _fixture_radius(k)
+        recs = override_sample_sectors(
+            _fixture_planet_seed(k), planet_radius=radius,
+            voronoi_divisions=voronoi_point_divisions(radius), count=max(want.values()) + 1,
+        )
+        for mseed, index in want.items():
+            assert recs[index].sector_id == mseed, (k, hex(mseed), index, hex(recs[index].sector_id))
+    chain_starts = [909, 1518, 505, 0, 101, 707]
+    assert all(i % OVERRIDE_CHAIN_BLOCK <= 3 for i in chain_starts)
+    print("crash-site override chain sphere samples: PASS "
+          "(live sample 2/26/39; 5.97: 7/7 override crashes at 101-block starts)")
 
 if __name__ == "__main__":
     main()
