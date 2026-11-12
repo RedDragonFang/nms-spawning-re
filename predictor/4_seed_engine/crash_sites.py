@@ -2673,6 +2673,38 @@ def override_crash_candidates(
     ]
 
 
+def override_crash_site(
+    planet_seed: int,
+    *,
+    planet_radius: float,
+    voronoi_divisions: float,
+    height_at,
+    water_level: float,
+    max_samples: int = 20 * OVERRIDE_CHAIN_BLOCK,
+) -> tuple[int, TerrainSectorRecord, float] | None:
+    """First override sample on land: the DistressSignal override's site.
+
+    `height_at(position)` returns terrain height above the radius at a
+    planet-local surface position (e.g. terrain_elevation on a captured terrain
+    context). A land class passes FUN_141636570 when height >= water + 5 (and
+    above water - 60). Only the chain's first link is modelled: when the rest of
+    the chain fails within its 101-sample block the game restarts at the next
+    block, which this does not detect, so the answer can be the start of a block
+    that later restarts. Checked on the live planet (samples 0 and 1 underwater,
+    sample 2 = in-memory site 0xfc8dc93a835c6eb1).
+    """
+
+    for index, rec in enumerate(override_sample_sectors(
+        planet_seed, planet_radius=planet_radius, voronoi_divisions=voronoi_divisions,
+        count=max_samples,
+    )):
+        p = rec.surface_position
+        height = height_at((p.x, p.y, p.z))
+        if height >= water_level + TERRAIN_ACCEPT_WATER_SURFACE_WINDOW:
+            return index, rec, height
+    return None
+
+
 DEFAULT_OFFLINE_DEFS = (
     Path(__file__).resolve().parents[1]
     / "data"

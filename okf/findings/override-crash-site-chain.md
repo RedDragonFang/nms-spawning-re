@@ -61,9 +61,25 @@ The code in the placement region moved +0x670 from 26386568 (for example `imul 0
 
 **Prediction for planet 1 (this save): the override (starter) crashed ship is at about (3.20, 57.69)**, site `0xfc8dc93a835c6eb1`. That's from the memory evidence plus chain order; in-game confirmation is pending.
 
+# Acceptance (FUN_141635770 → FUN_141636570)
+
+`FUN_141635770(point, planet, planet+0x60)` snaps the point (sector loop in find mode) and gets the terrain height from `FUN_14128ebf0` (terrain object at **planet+0x2090**) plus a [0,1] terrain value from `FUN_141290520`. It then calls `FUN_141636570(value, height, water = planet+0x31d8, spawn data, row)`, which is the **same gate as the 5.97 port `terrain_acceptance_gate_1414d6680`** (constants 5 / 35 / 60 unchanged). If that passes, the stored position is the sector point raised by the height along the normal.
+
+**Terrain height works on build 26540391.** `terrain_elevation.py` on the live terrain context (planet+0x2090, slice [0xA80, 0x1200); seed field +0xAB0 = planet seed, base height 20.0) gives 314.3 m at the scanner and 174.3 m at the settlement, against 313.7 and 173.5 m from the live building transforms. Planet 1's water level is 120 m.
+
+**Override acceptance reproduced:**
+- Samples 0 (89.9 m) and 1 (55.0 m) are below water + 5 and rejected.
+- Sample 2 (325.4 m) is the first land sample, which is the live chain start.
+- In-memory override sample 39 is underwater (39.7 m), consistent with a WaterPlacement-3 class.
+
+`crash_sites.override_crash_site(..., height_at, water_level)` returns the first land sample. Gate: `validate_live_terrain_context` (fixture `terrain_ctx_planet1_26540391.json`).
+
+Negative (chain tail): with terrain acceptance, links 0–1 match live memory but links 2 and 4 do not. The model picks `0xbdb0ec59458d5215` (41° slope) and `0xb5964d9f9b00454a`; live memory has `0xb159b662e3e3a775` and `0x1c5cca8425a6ae99`. MinHeight/MaxHeight are ±9999 for all three chain classes. Rejecting slopes above 30/35/40° (5 m finite-difference gradient) does not fix it; it diverges at link 2 instead. Next: port `FUN_141290520` (202 lines) for the real [0,1] value, and check the flattening and elevated-position details of the band test.
+
 # Not yet modelled
 
-- Acceptance in `FUN_141635770` (terrain height, water, slope via the sector loop's find mode) decides which samples and blocks pass. Without it, offline output is a ranked candidate list (`crash_sites.override_crash_candidates`).
+- Address-only terrain context: the height needs the planet's terrain object, which so far comes from a live capture. Deriving it from the address (the terrain-parameter seed tree) is a separate task; without it, offline output is a ranked candidate list (`crash_sites.override_crash_candidates`).
+- The [0,1] terrain value from `FUN_141290520`, and the block-restart detection, which needs the full chain.
 - Terrain height in the band distances (the positions compared are surface positions with elevation).
 - The exact game sin/cos polynomials (math.sin/cos are used).
 

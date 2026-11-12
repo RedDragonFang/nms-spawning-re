@@ -509,6 +509,7 @@ def main():
     validate_live_site_type_attribution()
     validate_597_crash_fixture_classes()
     validate_override_chain_samples()
+    validate_live_terrain_context()
 
 
 def validate_terrain_acceptance_gate():
@@ -1413,6 +1414,41 @@ def validate_override_chain_samples():
     assert all(i % OVERRIDE_CHAIN_BLOCK <= 3 for i in chain_starts)
     print("crash-site override chain sphere samples: PASS "
           "(live sample 2/26/39; 5.97: 7/7 override crashes at 101-block starts)")
+
+def validate_live_terrain_context():
+    """terrain_elevation.py on a live build-26540391 terrain context + override acceptance.
+
+    The captured context (planet+0x2090, seed field == planet seed) reproduces
+    the live heights of the two human-anchor buildings within 1.5 m, and the
+    first override sample on land (>= water + 5) is sample 2, the in-memory
+    chain start: samples 0 and 1 are underwater.
+    """
+    import json
+
+    from crash_sites import (
+        building_sector_record_for_cell, override_crash_site, planet_voronoi_seeds,
+    )
+    from terrain_elevation import terrain_elevation
+
+    fx = json.loads((ROOT / "data/crash_sites/fixtures/terrain_ctx_planet1_26540391.json").read_text())
+    dump = bytes.fromhex(fx["dump_hex"])
+    seed = int(fx["planet_seed"], 16)
+    _, sector_seed = planet_voronoi_seeds(seed)
+    for b in fx["live_building_heights"]:
+        face, i, j = b["face_cell"]
+        p = building_sector_record_for_cell(
+            face, i, j, voronoi_sector_seed=sector_seed, planet_radius=64512.0, voronoi_divisions=272.0,
+        ).surface_position
+        h = terrain_elevation(dump, (p.x, p.y, p.z))
+        assert abs(h - b["height_above_radius"]) < 1.5, (b, h)
+    index, rec, height = override_crash_site(
+        seed, planet_radius=64512.0, voronoi_divisions=272.0,
+        height_at=lambda pos: terrain_elevation(dump, pos), water_level=fx["water_level"],
+    )
+    assert (index, rec.sector_id) == (2, 0xFC8DC93A835C6EB1), (index, hex(rec.sector_id))
+    print(f"crash-site live terrain context (build 26540391): PASS "
+          f"(2 building heights within 1.5 m; override crash = sample 2 at {height:.0f} m, "
+          f"samples 0-1 underwater)")
 
 if __name__ == "__main__":
     main()
