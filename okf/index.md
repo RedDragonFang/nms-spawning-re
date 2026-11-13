@@ -36,7 +36,8 @@ Trust convention: no `verified` key means unverified. `verified` by a `human:` a
 
 # Findings and corrections
 
-* [system-rng-attractor-ledger-26540391](/findings/system-rng-attractor-ledger-26540391.md) — Draws before the ship pool: 38 + Σ(1+4k+accepted) + 3 over the ATTRACT loop; exact in 2 live systems, sentinel = pool start + 84; overlap rejections still read live.
+* [system-rng-attractor-ledger-26540391](/findings/system-rng-attractor-ledger-26540391.md) — Address → body positions → attractors → 21-entry civilian pool → Sentinel crash seed, fully offline; 2 live systems exact (42/42 pool entries). Every pool has one Exotic.
+* [ship-inventory-class-roll-26540391](/findings/ship-inventory-class-roll-26540391.md) — C/B/A/S roll (wealth row of ClassProbabilityData); crashed ship type+class from mSeed matched 1/1 in game (draft).
 * [sentinel-interceptors-26540391](/findings/sentinel-interceptors-26540391.md) — Interceptors: crash-site class 52 only, per-system seed solar+0x2490 from the system RNG (= scrambled(UA), live-verified), sentinelproc colour schemes.
 * [ship-texture-option-choice-26540391](/findings/ship-texture-option-choice-26540391.md) — Texture-layer merge and seeded option chooser ported (draft, not live-verified); seed = part-walk seed.
 * [ship-colour-palettes-26540391](/findings/ship-colour-palettes-26540391.md) — System palette set (66 × 5 colours, seed = packed UA) ported, 66/66 bit-exact live; AI-ship texture chooser located.

@@ -217,23 +217,39 @@ def validate_system_rng_sentinel_seed():
 
 
 def validate_system_rng_attractor_ledger():
-    """Pool start and sentinel seed from the attractor draw ledger, 2 live systems.
+    """Address -> bodies -> attractors -> civilian pool -> sentinel seed, 2 live systems.
 
-    Inputs per system: packed UA and the accepted ATTRACT_p locator counts read
-    from solar+0x2470. Output must hit the live pool start (996 / 898) and
-    solar+0x2490 exactly, and every rolled k must be >= accepted.
+    Everything is computed from the packed UA alone (system_rng) and compared
+    with live memory: 10 body positions (<=1.5 units), 348 accepted attractor
+    positions (<=1.5 units) and type flags, pool starts 996/898, 42 pool seeds and
+    ship types, and solar+0x2490.
     """
+    import math
     sys.path.insert(0, str(ROOT / "4_seed_engine"))
     import system_rng
 
     fx = json.loads((ROOT / "data/ship_descriptors/live_system_rng_26540391.json").read_text())
+    n_att = 0
     for ua_hex, s in fx["systems"].items():
         ua = int(ua_hex, 16)
-        start, ks = system_rng.attractor_ledger(ua, s["accepted_attractors"])
-        assert start == s["pool_start"], (ua_hex, start)
-        assert ks == s["rolled_attractors"], (ua_hex, ks)
-        assert system_rng.sentinel_seed(ua, s["accepted_attractors"]) == int(s["solar+0x2490"], 16)
-    print(f"attractor ledger vs live pool start + solar+0x2490: PASS ({len(fx['systems'])} systems)")
+        bodies = system_rng.body_layout(ua)
+        for b, live in zip(bodies, s["body_positions"]):
+            assert math.dist(b["position"], live) <= 1.5, (ua_hex, b, live)
+        _, att = system_rng.attractors(ua, bodies)
+        for a in att[:len(s["accepted_attractors"])]:
+            live = s["attractors"][f"ATTRACT_{a['body']}"]
+            assert len(a["accepted"]) == len(live), (ua_hex, a["body"])
+            for m, l in zip(a["accepted"], live):
+                assert math.dist(m["position"], l[:3]) <= 1.5 and m["type"] == l[3]  # game sin/cos are custom (FUN_1402014e0)
+                n_att += 1
+        assert [a["rolled"] for a in att] == s["rolled_attractors"]
+        assert system_rng.pool_start(ua) == s["pool_start"]
+        pool = system_rng.civilian_pool(ua)
+        assert [(int(e["seed_hex"], 16), e["ship_class"]) for e in pool] == \
+            [(int(x, 16), c) for x, c in s["pool"]], ua_hex
+        assert system_rng.sentinel_seed(ua) == int(s["solar+0x2490"], 16)
+    print(f"system generator offline vs live: PASS ({len(fx['systems'])} systems; "
+          f"bodies, {n_att} attractors, pool starts, 42 pool seeds+types, sentinel seeds)")
 
 
 if __name__ == "__main__":
