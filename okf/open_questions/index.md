@@ -9,7 +9,7 @@
 * **Pool RNG seed:** closed ([system-rng-attractor-ledger-26540391](/findings/system-rng-attractor-ledger-26540391.md)). `predictor/tools/search_systems.py` searches regions by pool/Exotic parts. Port `ships.py`/`predictor.py` users to `system_rng.civilian_pool`.
 * **Crashed ship type/class:** matches 3/3 types and 2/2 classes ([ship-inventory-class-roll-26540391](/findings/ship-inventory-class-roll-26540391.md), fixture `crashed_ship_observations.json`). More sightings with class would firm up the class rule.
 * **Planet water / Sentinel / scrap flags:** biome and subtype are done ([planet-biomes-26540391](/findings/planet-biomes-26540391.md)); water level (0/120) is a per-planet roll still to port (lead: `WaterActiveFrequency`).
-* **Which systems exist in a region:** galaxy-map noise (`GcGalaxyGenerationSetupData`, voxel attributes class info `0x14352d4d8`) not ported; the save shows indices up to 514 in one region.
+* **Which systems exist in a region:** located ([galaxy-region-system-count-26540391](/findings/galaxy-region-system-count-26540391.md)): index valid iff < `FUN_141391480(region)` count. Needs the ~1400-line noise port plus exact ground-truth counts (live read of that function's output for a few regions).
 * **Interceptors:** check in game the colour predictions for owned Sentinel ships #0 and #4 (this maps overlays 1–3 to colour schemes), and whether all crashed Interceptors in a system share the preloaded `CRASHSITE_SENTINEL` appearance.
 * Resolve the cell-31 vs `WaterAbandoned`/`WaterDistressSignal` enum discrepancy.
 * Check whether a current libMBIN release matches this build ([game-data-mbin](/tracks/game-data-mbin.md)); record the game version number in [target-binary](/project/target-binary.md).

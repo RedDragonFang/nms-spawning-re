@@ -8,9 +8,10 @@ For every address in the search box this computes, from the address alone:
   the system's crash-site Sentinel seed    system_rng.sentinel_seed   (live-verified)
   planet biomes, subtypes, start planet    planets.planet_biomes      (live-verified 16/16)
 
-Limits: which system indices exist in a region is NOT modelled (galaxy-map
-noise not ported), so indices that don't exist still produce output. Check a
-hit on the galaxy map or by portal. Station arrival order is not deterministic.
+Limits: the exact system count per region (galaxy-map noise, FUN_141391480) is
+not ported. Indices 1-119 are guide stars that exist in every region outside the
+galactic core (GuideStarMinimumCount = 120); higher indices are marked
+"exists": "unverified". Station arrival order is not deterministic.
 
 Examples:
   search_systems.py --region -1744 -4 356 --radius 0 --systems 1-300 --exotic-part _WINGS_C
@@ -67,6 +68,9 @@ def system_report(ua, with_parts=True):
         "glyphs": portal.address_to_glyphs(addr),
         "region": [addr.voxel_x, addr.voxel_y, addr.voxel_z],
         "system": addr.solar_system_index,
+        "exists": "guide star" if 1 <= addr.solar_system_index <= 119 else (
+            "black hole" if addr.solar_system_index == 120 else (
+                "atlas" if addr.solar_system_index == 121 else "unverified")),
         "race": a["alien_race_game_name"], "race_id": a["alien_race"],
         "economy": a["trading_class_name"], "wealth": a["wealth_class_name"], "wealth_id": a["wealth_class"],
         "conflict": a["conflict_level_name"], "star": a["star_type_name"],
@@ -83,7 +87,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--region", nargs=3, type=int, required=True, metavar=("X", "Y", "Z"))
     ap.add_argument("--radius", type=int, default=0, help="regions in each direction (y limited to ±1)")
-    ap.add_argument("--systems", default="1-120", help="system index range, e.g. 1-300")
+    ap.add_argument("--systems", default="1-119", help="system index range (1-119 are guide stars that exist in every region outside the core; higher indices may not exist)")
     ap.add_argument("--galaxy", type=int, default=0)
     ap.add_argument("--race", type=int, help="0 Gek, 1 Vy'keen, 2 Korvax")
     ap.add_argument("--wealth", type=int, help="0 poor, 1 average, 2 wealthy")
