@@ -7,7 +7,8 @@
 * Get a save with discoveries made after the 2026-11-08 update to test galaxy generation, including the planet generator (93% skeleton match) ([update-changed-generation-data](/findings/update-changed-generation-data.md)).
 * **Ship texture options:** the chooser is ported ([ship-texture-option-choice-26540391](/findings/ship-texture-option-choice-26540391.md)); the offline chain (`ship_colours.py`) runs end to end, but the model resource's material order is a hypothesis. Settle it with a capture that includes the main heap (chunk mappings over 1 GiB) and read `*(0x146efe870)` → the ship model resource → its material list.
 * **Pool RNG seed:** closed ([system-rng-attractor-ledger-26540391](/findings/system-rng-attractor-ledger-26540391.md)). `predictor/tools/search_systems.py` searches regions by pool/Exotic parts. Port `ships.py`/`predictor.py` users to `system_rng.civilian_pool`.
-* **Crashed ship type/class:** the mSeed rule matched 1/1 ([ship-inventory-class-roll-26540391](/findings/ship-inventory-class-roll-26540391.md)). Confirm with more visited crash sites, and find the crash-site caller of the class roll (the AI path uses a sign-extended int seed from `*(component+8)+8`).
+* **Crashed ship type/class:** matches 3/3 types and 2/2 classes ([ship-inventory-class-roll-26540391](/findings/ship-inventory-class-roll-26540391.md), fixture `crashed_ship_observations.json`). More sightings with class would firm up the class rule.
+* **Planet water / Sentinel / scrap flags:** biome and subtype are done ([planet-biomes-26540391](/findings/planet-biomes-26540391.md)); water level (0/120) is a per-planet roll still to port (lead: `WaterActiveFrequency`).
 * **Which systems exist in a region:** galaxy-map noise (`GcGalaxyGenerationSetupData`, voxel attributes class info `0x14352d4d8`) not ported; the save shows indices up to 514 in one region.
 * **Interceptors:** check in game the colour predictions for owned Sentinel ships #0 and #4 (this maps overlays 1–3 to colour schemes), and whether all crashed Interceptors in a system share the preloaded `CRASHSITE_SENTINEL` appearance.
 * Resolve the cell-31 vs `WaterAbandoned`/`WaterDistressSignal` enum discrepancy.
@@ -15,7 +16,7 @@
 
 ## Carried over from 5.97
 
-* Planet attributes (`planet_type`, `relic_gate`, water) from planet seed: the keystone for fully offline crash sites ([crashed-ships](/tracks/crashed-ships.md)).
+* Planet attributes: biome (`planet_type`) and subtype (`relic_gate`) done; water level still open.
 * Override-list positions offline; sentinel-mode placement.
 * Which interaction seed is the appearance seed ([ship-appearance](/tracks/ship-appearance.md)).
 * Exact per-planet draw order in the system generator; the save `VP` value ([galaxy-and-planets](/tracks/galaxy-and-planets.md)).

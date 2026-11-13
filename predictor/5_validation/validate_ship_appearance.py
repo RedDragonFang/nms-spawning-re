@@ -49,6 +49,8 @@ def main():
     validate_ship_colour_pipeline()
     validate_system_rng_sentinel_seed()
     validate_system_rng_attractor_ledger()
+    validate_crashed_ship_observations()
+    validate_planet_biomes()
     catalog_path = ROOT / "data/ship_descriptors/nms_5_97_ship_scene_catalog.json"
     live_path = ROOT / "data/ship_descriptors/validation/live_selections.json"
     if not (catalog_path.exists() and live_path.exists()):
@@ -250,6 +252,41 @@ def validate_system_rng_attractor_ledger():
         assert system_rng.sentinel_seed(ua) == int(s["solar+0x2490"], 16)
     print(f"system generator offline vs live: PASS ({len(fx['systems'])} systems; "
           f"bodies, {n_att} attractors, pool starts, 42 pool seeds+types, sentinel seeds)")
+
+
+def validate_crashed_ship_observations():
+    """Crashed ship type and C/B/A/S class from the site mSeed vs in-game sightings."""
+    sys.path.insert(0, str(ROOT / "4_seed_engine"))
+    import system_rng
+
+    fx = json.loads((ROOT / "data/crash_sites/fixtures/crashed_ship_observations.json").read_text())
+    n_type = n_class = 0
+    for o in fx["observations"]:
+        p = system_rng.crashed_ship(int(o["mseed"], 16), int(o["system_ua"], 16))
+        assert p["type_name"] == o["seen_type"], (o["mseed"], p)
+        n_type += 1
+        if o["seen_class"]:
+            assert p["class"] == o["seen_class"], (o["mseed"], p)
+            n_class += 1
+    print(f"crashed ship type/class vs in-game sightings: PASS ({n_type} types, {n_class} classes)")
+
+
+def validate_planet_biomes():
+    """Biome, subtype and class of every body from the address vs live and 5.97 data."""
+    sys.path.insert(0, str(ROOT / "4_seed_engine"))
+    import planets
+
+    fx = json.loads((ROOT / "data/ship_descriptors/live_system_rng_26540391.json").read_text())
+    n = 0
+    for ua_hex, s in fx["systems"].items():
+        got = [[p["biome"], p["subtype"], p["class"]] for p in planets.planet_biomes(int(ua_hex, 16))]
+        assert got == s["planets"], (ua_hex, got)
+        n += len(got)
+    old = json.loads((ROOT / "data/crash_sites/fixtures/planet_attrs_groundtruth.json").read_text())
+    got = [(p["biome"], p["subtype"]) for p in planets.planet_biomes(int(old["system_ua_hex"], 16))]
+    assert got == [(q["planet_type"], q["relic_gate"]) for q in old["planets"]], got
+    n += len(got)
+    print(f"planet biome/subtype/class from the address: PASS ({n} planets, 3 systems incl. one 5.97 capture)")
 
 
 if __name__ == "__main__":

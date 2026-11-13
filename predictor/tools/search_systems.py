@@ -6,6 +6,7 @@ For every address in the search box this computes, from the address alone:
   civilian ship pool (21 seeds + types)    system_rng.civilian_pool   (live-verified)
   the Exotic's parts                       descriptors.select on s-class_proc
   the system's crash-site Sentinel seed    system_rng.sentinel_seed   (live-verified)
+  planet biomes, subtypes, start planet    planets.planet_biomes      (live-verified 16/16)
 
 Limits: which system indices exist in a region is NOT modelled (galaxy-map
 noise not ported), so indices that don't exist still produce output. Check a
@@ -25,6 +26,7 @@ sys.path.insert(0, str(ROOT / "4_seed_engine"))
 
 import descriptors  # noqa: E402
 import galaxy  # noqa: E402
+import planets  # noqa: E402
 import portal  # noqa: E402
 import system_rng  # noqa: E402
 
@@ -69,6 +71,9 @@ def system_report(ua, with_parts=True):
         "economy": a["trading_class_name"], "wealth": a["wealth_class_name"], "wealth_id": a["wealth_class"],
         "conflict": a["conflict_level_name"], "star": a["star_type_name"],
         "abandoned": a["abandoned"], "empty": a["empty"],
+        "planets": [{"index": p["index"], "biome": p["biome_name"], "subtype": p["subtype"],
+                     "start_planet": p["class"] == 1, "prime": p.get("prime", False)}
+                    for p in planets.planet_biomes(ua)],
         "pool": ships_out,
         "sentinel_crash_seed": f"{system_rng.sentinel_seed(ua):#018x}",
     }
@@ -84,6 +89,8 @@ def main():
     ap.add_argument("--wealth", type=int, help="0 poor, 1 average, 2 wealthy")
     ap.add_argument("--exotic-part", action="append", default=[],
                     help="required Exotic part id substring (repeatable)")
+    ap.add_argument("--biome", action="append", default=[],
+                    help="require a planet with this biome name (repeatable), e.g. Lush, Waterworld")
     ap.add_argument("--json", help="write all matching reports to this file")
     args = ap.parse_args()
     lo, hi = (int(x, 0) for x in args.systems.split("-"))
@@ -108,10 +115,14 @@ def main():
                         got = " ".join(ex[0]["parts"]) if ex else ""
                         if not all(q.upper() in got.upper() for q in args.exotic_part):
                             continue
+                    names = [p["biome"].lower() for p in rep["planets"]]
+                    if not all(b.lower() in names for b in args.biome):
+                        continue
                     hits.append(rep)
                     ex = next((p for p in rep["pool"] if p["type_id"] == 6), None)
                     print(f"{rep['glyphs']}  region {rep['region']} sys {rep['system']:3d}  "
                           f"{rep['race']:8s} {rep['wealth']:8s} {rep['economy']:13s}  "
+                          f"{'/'.join(p['biome'][:5] for p in rep['planets']):30s} "
                           f"exotic {ex['seed'] if ex else '-'} {' '.join(ex.get('parts', [])[:6]) if ex else ''}")
     if args.json:
         Path(args.json).write_text(json.dumps(hits, indent=1))

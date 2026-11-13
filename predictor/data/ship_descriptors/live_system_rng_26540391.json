@@ -1284,7 +1284,34 @@
       1
      ]
     ]
-   }
+   },
+   "planets": [
+    [
+     1,
+     27,
+     0
+    ],
+    [
+     3,
+     1,
+     1
+    ],
+    [
+     5,
+     21,
+     0
+    ],
+    [
+     2,
+     26,
+     0
+    ],
+    [
+     0,
+     24,
+     0
+    ]
+   ]
   },
   "0xd300fc164930": {
    "name": "system 211 Altaydu-Amoi",
@@ -2424,9 +2451,37 @@
       1
      ]
     ]
-   }
+   },
+   "planets": [
+    [
+     4,
+     20,
+     1
+    ],
+    [
+     3,
+     22,
+     0
+    ],
+    [
+     4,
+     2,
+     0
+    ],
+    [
+     3,
+     22,
+     0
+    ],
+    [
+     0,
+     20,
+     0
+    ]
+   ]
   }
  },
  "ledger": "pool_start = 38 + sum_p(1 + 4*k_p + accepted_p) + 3 after reseed_scrambled(UA) in FUN_141683e60; sentinel = GenSeed at pool_start+84. accepted = ATTRACT_p locators with type 1 or 3 (type 0 = mirror).",
- "source_note": "Live snapshots 2026-11-12 (space-home, sysB-space, sysB-moon); solar object 0xb27f6010: bodies at +0x20c0 (16 B), types at +0x21c0 (0x58 stride), locators *(+0x2470) x *(+0x2478) (0x50 B), pool array seed +0x20 / type +0x38 (0x40 B)."
+ "source_note": "Live snapshots 2026-11-12 (space-home, sysB-space, sysB-moon); solar object 0xb27f6010: bodies at +0x20c0 (16 B), types at +0x21c0 (0x58 stride), locators *(+0x2470) x *(+0x2478) (0x50 B), pool array seed +0x20 / type +0x38 (0x40 B).",
+ "planets_note": "[biome, subtype, class] per body from solar+0x21b0/+0x21b4/+0x21b8 (= cGcPlanetGenerationInputData +0x30/+0x34/+0x38 at planet block +0x3b30)."
 }

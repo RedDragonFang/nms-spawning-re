@@ -1,0 +1,13 @@
+{
+ "description": "Crashed ships seen in game by the player, joined to the site mSeed (= sector id). Used to gate system_rng.crashed_ship (type = race-weighted roll, class = FUN_1404da470 wealth roll, both on the mSeed).",
+ "observations": [
+  {"system_ua": "0x2400fc164930", "planet": "Akita 39/K7 (k=3)", "latlong": [1.22, -61.26], "mseed": "0x656ea697efa2697e",
+   "seen_type": "Fighter", "seen_class": null, "name": "Areya HO7", "when": "2026-07-03 (NMS 5.97)", "mseed_source": "live landmark+0xa0 read"},
+  {"system_ua": "0x2700fc164930", "planet": "k=3 (planet index 4)", "latlong": [25.46, 130.11], "mseed": "0x49d8774ad0a1153d",
+   "seen_type": "Explorer", "seen_class": "C", "name": "Ageol QG3", "colour": "green", "when": "2026-06-28 (NMS 5.97)",
+   "mseed_source": "offline: nearest enumerated site, 15.1 m from the visor reading (next site 266 m)"},
+  {"system_ua": "0xa300fc164930", "planet": "planet 1", "latlong": [-32.83, 102.84], "mseed": "0xbc8fad15e8e3d333",
+   "seen_type": "Shuttle", "seen_class": "B", "colour": "gold", "when": "2026-11-12 (build 26540391)",
+   "mseed_source": "pre-predicted site; id present in live memory at the visit"}
+ ]
+}

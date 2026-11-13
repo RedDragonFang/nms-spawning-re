@@ -62,7 +62,10 @@ RACE_WEIGHTS = (
     (0.0, 50.0, 100.0, 50.0, 100.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0),
     (0.0, 50.0, 50.0, 100.0, 100.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0),
     (0.0, 100.0, 100.0, 100.0, 100.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0),
-)
+) + ((0.0, 100.0, 100.0, 100.0, 100.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0),) * 4
+# Rows 3..7 (Robotic, Atlas, Diplomat, Exotic, Uninhabited) are identical in the live
+# table (8 rows). Builders (8) is outside it; it reuses the same row (assumption).
+RACE_WEIGHTS = RACE_WEIGHTS + (RACE_WEIGHTS[7],)
 
 C_PREFIX = 38
 TAIL = 3
@@ -76,7 +79,7 @@ def _scrambled(ua):
     return r
 
 
-def body_layout(packed_ua, g=GLOBALS):
+def body_layout(packed_ua, g=GLOBALS, return_rng=False):
     """Bodies with type, parent, radius and world position (FUN_141683ec0)."""
     lay = galaxy.planet_layout_from_address(packed_ua)
     base = galaxy.system_key_attributes(packed_ua)["base_count"]
@@ -126,8 +129,10 @@ def body_layout(packed_ua, g=GLOBALS):
         for c, v in zip(ch, vec[p]):
             dd = f32(radii[p] * 1.5 + radii[c] * 2.0)
             pos[c] = tuple(math.floor(f32(pos[p][k] + v[k] * dd)) for k in range(3))
-    return [{"index": i, "type": types[i], "parent": parents[i], "radius": radii[i],
-             "position": pos[i], "base": i < base} for i in range(len(types))]
+    bodies = [{"index": i, "type": types[i], "parent": parents[i], "radius": radii[i],
+               "position": pos[i], "base": i < base} for i in range(len(types))]
+    # `r` is the generator RNG after the layout; FUN_141682bf0 (biomes) continues from it.
+    return (bodies, r) if return_rng else bodies
 
 
 def attractors(packed_ua, bodies=None, g=GLOBALS):
