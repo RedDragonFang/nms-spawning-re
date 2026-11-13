@@ -12,6 +12,9 @@ verified:
   - by: claude-code/claude-opus-5-5
     at: 2026-11-11T18:10:00-07:00
     method: offline table + select_primary_building_for_sector over all site IDs present in two live snapshots (build 26540391, planet 0x7c127f455ba312e8); 895/902 accepted vs 382/5000 random
+  - by: human:RedDragonFang
+    at: 2026-11-12T21:10:00-07:00
+    method: flew to predicted land-accepted DistressSignal site 0xbc8fad15e8e3d333 (-32.83, 102.84) on planet 1, chosen before the visit as the nearest to the confirmed settlement; found a crashed B-class gold Shuttle there. The site ID was in live memory (4 hits, snap-20261112-210736-crash-visit), absent from the 11-11 snapshots
 sources:
   - id: defs
     resource: /var/home/admin/nms-re-work/live-26540391/predictions/building_defs_offline.json
@@ -64,3 +67,9 @@ Gates: `validate_crash_sites.validate_live_site_type_attribution` and `validate_
 # Crashed-ship prediction (planet 1)
 
 422 sites roll `DistressSignal`, identical for density index 1–3. One, `0xb221d6506aaa42cb` at (2.2862, −154.8015), is also present as a live record. Not yet modelled: terrain acceptance (height/water gates), grouped offsets, overrides, scene-code rejects. So any single predicted site may still be suppressed in-game. 5.97 precedent: pre-predicted sites were found visor-exact 3/3.
+
+# First in-game hit of a pre-predicted crash site (2026-11-12)
+
+Picked from `crash_predictions_planet1.json` before the visit: the `accepted_land` site nearest the confirmed minor settlement, `0xbc8fad15e8e3d333` at (−32.83, 102.84), 8.4 km away, predicted terrain 273.5 m. In game there was a **crashed B-class Shuttle (gold)** at that position. The ID appeared in live memory only after the player approached (4 records at `0xa3628e10`, `0xa3629058`, `0xa36292a0`, `0xb70c86d0`). This confirms the whole chain on build 26540391: Voronoi site → offline placement table → slot roll → DistressSignal → land check.
+
+Not yet predicted: the ship's class (B) and type (Shuttle) and its colours. The snapshot `snap-20261112-210736-crash-visit` (includes the main heap) holds the live crash record for that work.

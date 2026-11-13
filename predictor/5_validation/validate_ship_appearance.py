@@ -48,6 +48,7 @@ def main():
     validate_texture_option_choice()
     validate_ship_colour_pipeline()
     validate_system_rng_sentinel_seed()
+    validate_system_rng_attractor_ledger()
     catalog_path = ROOT / "data/ship_descriptors/nms_5_97_ship_scene_catalog.json"
     live_path = ROOT / "data/ship_descriptors/validation/live_selections.json"
     if not (catalog_path.exists() and live_path.exists()):
@@ -213,6 +214,26 @@ def validate_system_rng_sentinel_seed():
         rng._shuffle()
     assert rng.gen_uint64() == int(fx["fields"]["solar+0x2490"], 16)
     print("system RNG vs live solar+0x2490: PASS (scrambled(UA), GenSeed after 1080 shuffles)")
+
+
+def validate_system_rng_attractor_ledger():
+    """Pool start and sentinel seed from the attractor draw ledger, 2 live systems.
+
+    Inputs per system: packed UA and the accepted ATTRACT_p locator counts read
+    from solar+0x2470. Output must hit the live pool start (996 / 898) and
+    solar+0x2490 exactly, and every rolled k must be >= accepted.
+    """
+    sys.path.insert(0, str(ROOT / "4_seed_engine"))
+    import system_rng
+
+    fx = json.loads((ROOT / "data/ship_descriptors/live_system_rng_26540391.json").read_text())
+    for ua_hex, s in fx["systems"].items():
+        ua = int(ua_hex, 16)
+        start, ks = system_rng.attractor_ledger(ua, s["accepted_attractors"])
+        assert start == s["pool_start"], (ua_hex, start)
+        assert ks == s["rolled_attractors"], (ua_hex, ks)
+        assert system_rng.sentinel_seed(ua, s["accepted_attractors"]) == int(s["solar+0x2490"], 16)
+    print(f"attractor ledger vs live pool start + solar+0x2490: PASS ({len(fx['systems'])} systems)")
 
 
 if __name__ == "__main__":

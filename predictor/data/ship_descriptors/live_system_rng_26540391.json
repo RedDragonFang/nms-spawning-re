@@ -3,8 +3,81 @@
  "game_build": 26540391,
  "packed_ua": "0xa300fc164930",
  "solar_object_va": "0xb27f6010",
- "fields": {"solar+0x2480": "0xa300fc164930", "solar+0x2490": "0x52216d540e5bc2b5"},
+ "fields": {
+  "solar+0x2480": "0xa300fc164930",
+  "solar+0x2490": "0x52216d540e5bc2b5"
+ },
  "crashsite_sentinel_seed_draw": 1080,
- "draws_found": {"0": ["0xb27f7f10"], "522": ["0xb389d850 (x24, stride 0x128)"], "996": ["0xa2712a58 (first snapshot only)"], "1000": ["0xa2716728 (first snapshot only)"], "1038": ["0xb312e488", "0xb312eed8", "0xb312f1f0"], "1080": ["0xb27f84a0 = solar+0x2490"], "1090": ["0xb3128080", "0xb312a288", "0xb312a390", "0xb312e170"]},
- "negative": "GenSeed 0x52216d540e5bc2b5 is not reached within 200000 shuffles from plain(UA), scrambled(system_seed), plain(system_seed) or galaxy.system_rng(UA)."
+ "draws_found": {
+  "0": [
+   "0xb27f7f10"
+  ],
+  "522": [
+   "0xb389d850 (x24, stride 0x128)"
+  ],
+  "996": [
+   "0xa2712a58 (first snapshot only)"
+  ],
+  "1000": [
+   "0xa2716728 (first snapshot only)"
+  ],
+  "1038": [
+   "0xb312e488",
+   "0xb312eed8",
+   "0xb312f1f0"
+  ],
+  "1080": [
+   "0xb27f84a0 = solar+0x2490"
+  ],
+  "1090": [
+   "0xb3128080",
+   "0xb312a288",
+   "0xb312a390",
+   "0xb312e170"
+  ]
+ },
+ "negative": "GenSeed 0x52216d540e5bc2b5 is not reached within 200000 shuffles from plain(UA), scrambled(system_seed), plain(system_seed) or galaxy.system_rng(UA).",
+ "systems": {
+  "0xa300fc164930": {
+   "name": "system 163 (home)",
+   "solar+0x2490": "0x52216d540e5bc2b5",
+   "sentinel_draw": 1080,
+   "pool_start": 996,
+   "accepted_attractors": [
+    38,
+    60,
+    36,
+    49
+   ],
+   "rolled_attractors": [
+    38,
+    61,
+    37,
+    56
+   ],
+   "pool_array_va": "0x15717020 (snap-20261112-211028-space-home, stride 0x40, seed at +0x20)",
+   "locators": "solar+0x2470 -> 0x0c8d8000, 229 records (9 NEAR_STATION + ATTRACT_0..3 incl. type-0 mirrors)"
+  },
+  "0xd300fc164930": {
+   "name": "system 211 Altaydu-Amoi",
+   "solar+0x2490": "0xa73d6e7c78646519",
+   "sentinel_draw": 982,
+   "pool_start": 898,
+   "accepted_attractors": [
+    41,
+    49,
+    28,
+    47
+   ],
+   "rolled_attractors": [
+    41,
+    50,
+    32,
+    49
+   ],
+   "pool_array_va": "0x170a3020 (snap-20261112-211142-sysB-space)",
+   "locators": "solar+0x2470 -> 0x0c8d8000, 207 records"
+  }
+ },
+ "ledger": "pool_start = 38 + sum_p(1 + 4*k_p + accepted_p) + 3 after reseed_scrambled(UA) in FUN_141683e60; sentinel = GenSeed at pool_start+84. accepted = ATTRACT_p locators with type 1 or 3 (type 0 = mirror)."
 }
