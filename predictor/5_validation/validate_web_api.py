@@ -34,6 +34,27 @@ def main():
     assert len(d["crash_sites"]) == 422, len(d["crash_sites"])
     print("web api crash sites: PASS (422 on home planet 1, incl. the verified B-class Shuttle)")
 
+    assert d["building_counts"]["DistressSignal"] == 422 and d["sites_rolled"] == 443910, d["sites_rolled"]
+    b = c.post("/api/buildings", json={"address": HOME, "planet": 1, "classes": ["Monolith"]}).get_json()
+    assert len(b["buildings"]["Monolith"]) == d["building_counts"]["Monolith"], b.keys()
+    assert c.post("/api/buildings", json={"address": HOME, "planet": 1, "classes": ["Nope"]}).status_code == 400
+    assert c.post("/api/crash-sites", json={"address": HOME, "planet": 9}).status_code == 400
+    summary = c.post("/api/system-crashes", json={"address": HOME}).get_json()
+    assert [p["crash_sites"] for p in summary["planets"]][0] == 422 and len(summary["planets"]) == 5
+    print("web api buildings and system crash summary: PASS")
+
+    r = c.post("/api/region", json={"x": -1744, "y": -4, "z": 356}).get_json()
+    assert r["count"] == 220 and [s["system"] for s in r["systems"]] == list(range(1, 221))
+    row = r["systems"][162]
+    assert row["glyphs"] == "00A3FC164930" and row["exotic_parts"][0] == "_SCLASSSHIP_ROY", row
+    assert c.post("/api/region", json={"x": 5000, "y": 0, "z": 0}).status_code == 400
+    purple = c.post("/api/system", json={"x": -1744, "y": -4, "z": 356, "system": 1001}).get_json()
+    assert purple["kind"] == "purple" and purple["exists"] and purple["star"] == "Purple", purple["kind"]
+    assert c.post("/api/system", json={"address": "30A3FC164930"}).get_json()["requested_planet"] == 3
+    for name in ("", "static/app.js", "static/app.css"):
+        assert c.get("/" + name).status_code == 200, name
+    print("web api region listing, purple range, static files: PASS")
+
     d = c.post("/api/search", json={"x": -1744, "y": -4, "z": 356, "systems": [1, 4095]}).get_json()
     assert d["count"] == 220 and all(h["exists"] for h in d["hits"]), d["count"]
     print("web api search: PASS (220/220 existing systems in the home region)")

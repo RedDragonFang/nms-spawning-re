@@ -25,63 +25,78 @@ classes) is read from the installed game's paks on first use and cached in
 `data/game_files/`. Both folders are git-ignored. Set `NMS_GAME_DIR` if the
 game isn't at `~/.local/share/Steam/steamapps/common/No Man's Sky`.
 
-## System tab
+## Address bar
 
-Type or tap an address. Three forms are accepted:
+Type an address at the top, or open the keypad. Three forms are accepted:
 
 | Form | Example | Notes |
 |---|---|---|
-| Portal glyphs | `00A3FC164930` | 12 hex digits: planet, system (3), Y (2), Z (3), X (3). The planet digit is ignored. |
+| Portal glyphs | `00A3FC164930` | 12 hex digits: planet, system (3), Y (2), Z (3), X (3). A non-zero planet digit opens that planet. |
 | Signal-booster coordinates | `012F:007B:0963:00A3` | X:Y:Z:system as shown in game (X and Z offset by 0x7FF, Y by 0x7F) |
 | Packed game address | `0xa300fc164930` | Must start with `0x`. The system index is in bits 40–51. |
 
-A bare 12-digit string is always read as glyphs. (The old app read
-`0x10A3FC164930`-style strings as packed addresses, which gave the wrong
-system.)
+A bare 12-digit string is always read as glyphs. The galaxy is chosen in the
+list next to it (1 = Euclid). The last eight addresses are remembered in the
+browser, and the page address (`#/system/…`, `#/planet/…`) can be bookmarked.
 
-The result shows:
+## System tab
 
 - **Existence.** The galaxy-map generator gives each region a number of
   systems; only indices 1..count exist. A red badge means the game would
   reject the portal address. Indices 1–120 are guide stars, 121 the black hole
-  and 122 the Atlas interface.
+  and 122 the Atlas interface. Purple systems are 1001–1065 (glyphs 3E9–429);
+  they open, but their rules aren't ported and the result is unverified.
 - **System facts:** race, wealth and economy, conflict, star colour, and the
-  abandoned, uninhabited and pirate flags.
-- **Planets:** number, biome, size class, radius, seed, and which is the start
-  planet. The number is the planet digit used in portal addresses.
-- **Ship pool:** the 21 ships the system generates, with type and seed, and the
-  part list for Exotic, living and solar ships. Every pool has one Exotic.
-  Station arrival order isn't deterministic, so the order of the list isn't the
-  order ships land.
-- **Sentinel crash site:** seed of the system's crashed Interceptor, used only
-  on planets with corrupted Sentinels.
+  abandoned, uninhabited and pirate flags. The arrows step to the previous and
+  next system of the region.
+- **Layout:** a top-down sketch with each body at its real angle around the
+  star (spacing is compressed). Click a body to open it.
+- **Planets and moons:** biome, size class, radius and the portal glyphs with
+  that planet's digit. "Count crashed ships on every planet" rolls every
+  planet and shows the totals by class and type.
+- **Ship pool:** the 21 ship designs the system generates, grouped by type,
+  with seed and parts. Every pool has one Exotic (Royal or, rarely, Squid).
+  Which ship arrives when isn't deterministic, and each arrival rolls its own
+  class.
+- **Sentinel crash site:** seed of the system's crashed Interceptor.
 
-### Crashed ships
+## Planet tab
 
-**Crashed ships** on a planet row rolls every Voronoi site on that planet
-(about 440,000; 4–5 s) and lists the ones that become a crashed ship
-(`DistressSignal`), with latitude, longitude, ship type and class. You can
-filter by type and class, and enter your in-game latitude and longitude to sort
-by distance.
+Opening a planet rolls every building site on it (0.4 to 1.8 million sites,
+well under a second) and plots the ones that become a crashed ship
+(`DistressSignal`) on a latitude/longitude map, coloured by class.
+
+- Scroll to zoom, drag to pan, click a ship for its coordinates.
+- Filter by type and class. Enter your in-game latitude and longitude to mark
+  your position and sort by distance; the selected ship then shows how far the
+  coordinates have to move.
+- "Other buildings" plots the rolled sites of any other building class
+  (monoliths, factories, crashed freighters, settlements, …), up to eight at once.
+- "Download CSV" saves the filtered list.
 
 What to expect in game:
 
 - The listed positions are the game's own site positions. A site picked in
   advance held a crashed ship at the predicted coordinates (B-class Shuttle,
   2026-11-12).
-- Type and class are drafts: they match 3/3 types and 2/2 classes seen so far.
+- Ship type is a draft rule: 3 of 3 sightings. Class is unconfirmed: it matched
+  2 of 2, but the rule ties class to type (see
+  `okf/findings/ship-inventory-class-roll-26540391.md`).
 - Terrain and water checks aren't modelled, so some sites will be under water or
   empty.
 - Each planet also has one override crash site that isn't listed.
 
-## Search tab
+## Region tab
 
-Searches the systems of a region, or of the 3×3×3 block around it (radius 1),
-for the given system index range. Only systems that exist are searched.
-Filters: race, wealth, planet biomes (all must be present), and Exotic part
-substrings (all must match, for example `_WINGS_C`). Results stop at 300.
-Click a result to open it in the System tab. For wider searches use
-`tools/search_systems.py`.
+Loads every system that exists in a region (the X/Y/Z part of the address), or
+in the 3×3×3 block around it, and filters the list in the browser: race,
+wealth, economy, conflict, star colour, pirate/abandoned/uninhabited, planet
+biomes (all selected must be present), Exotic body style and Exotic part
+substrings (comma separated, all must match, for example `WINGS_C, COCKPIT_A`).
+Click a row to open the system. Loaded regions are cached under
+`data/cache/regions/`, so repeat searches are instant; the folder is safe to delete.
+
+For scripted searches use `tools/search_systems.py`.
 
 ## API
 
@@ -95,13 +110,17 @@ curl -s -X POST localhost:5000/api/system -H 'Content-Type: application/json' \
   -d '{"x": -1744, "y": -4, "z": 356, "system": 163}'
 curl -s -X POST localhost:5000/api/crash-sites -H 'Content-Type: application/json' \
   -d '{"address": "00A3FC164930", "planet": 1}'
+curl -s -X POST localhost:5000/api/buildings -H 'Content-Type: application/json' \
+  -d '{"address": "00A3FC164930", "planet": 1, "classes": ["Monolith", "Factory"]}'
+curl -s -X POST localhost:5000/api/system-crashes -H 'Content-Type: application/json' \
+  -d '{"address": "00A3FC164930"}'
+curl -s -X POST localhost:5000/api/region -H 'Content-Type: application/json' \
+  -d '{"x": -1744, "y": -4, "z": 356, "galaxy": 0}'
 curl -s -X POST localhost:5000/api/search -H 'Content-Type: application/json' \
   -d '{"x": -1744, "y": -4, "z": 356, "radius": 1, "systems": [1, 120], "race": 1, "biomes": ["Lush"], "exotic_parts": ["_WINGS_C"]}'
 ```
 
-Errors come back as `{"error": "..."}` with status 400. The 5.97-era endpoints
-(`/predict/*`, `/api/ships/*`, `/api/crash-sites/predict`, `/api/traffic/first-wave`)
-were removed: they ran stale 5.97 code.
+Errors come back as `{"error": "..."}` with status 400.
 
 ## After a game update
 

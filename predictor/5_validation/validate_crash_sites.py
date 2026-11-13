@@ -510,6 +510,58 @@ def main():
     validate_597_crash_fixture_classes()
     validate_override_chain_samples()
     validate_live_terrain_context()
+    validate_vector_scan()
+
+
+def validate_vector_scan():
+    """crash_scan (numpy) against the scalar ports, site by site, on one small planet."""
+    import random
+
+    import numpy as np
+
+    import crash_scan
+    import crash_sites as cs
+    import galaxy
+    import ships
+    import system_report as sr
+    import system_rng
+
+    pua = 0xa300fc164930 | (1 << 52)
+    seed, radius = galaxy.planet_seed(pua), cs.planet_radius_from_address(pua)
+    _, vss = cs.planet_voronoi_seeds(seed)
+    div = cs.voronoi_point_divisions(radius)
+    table = sr._placement_table()
+    ref, total = [], 0
+    for f, i, j, _cube, sid in cs.enumerate_building_sector_ids(voronoi_sector_seed=vss, voronoi_divisions=div):
+        total += 1
+        sel = cs.select_primary_building_for_sector(cs.sector_selector_rng_seed(sid), table, sector_seed=sid)
+        if sel.accepted:
+            ref.append((f, i, j, sid, sel.table_slot))
+    got = crash_scan.scan(vss, div, table, radius)
+    rows = list(zip(*(got[k].tolist() for k in ("face", "i", "j", "id", "slot"))))
+    assert got["total"] == total and rows == ref, (got["total"], total, len(rows), len(ref))
+
+    g = cs._building_grid_scale(div)
+    gsi = int(g)
+    rng = random.Random(7)
+    edge = [k for k in range(len(rows)) if abs(rows[k][1]) >= gsi - 1 or abs(rows[k][2]) >= gsi - 1]
+    for k in rng.sample(range(len(rows)), 1500) + edge:
+        f, i, j = rows[k][:3]
+        cell, sub = cs.building_sector_cell_cube(f, i, j, grid_scale=g)
+        want = cs._terrain_cube_to_surface(cs._terrain_cell_cube(cell, sub), sub, cs._f32(radius), g)
+        assert tuple(float(v) for v in got["position"][k]) == want, (f, i, j)
+
+    seeds = [rng.getrandbits(64) for _ in range(5000)] + [0, 1, 1 << 32, 0xFFFFFFFF00000000]
+    for race in range(9):
+        w = system_rng.RACE_WEIGHTS[race]
+        vec = crash_scan.weighted_types(np.array(seeds, dtype=np.uint64), ships._normalise_weights(w)).tolist()
+        assert vec == [ships.weighted_ship_class(system_rng._scrambled(x), w) for x in seeds], race
+    report = sr.planet_crash_sites(pua, 1)
+    for site in report["crash_sites"]:
+        one = system_rng.crashed_ship(int(site["id"], 16), pua & ~(0xF << 52))
+        assert (site["type"], site["class"]) == (one["type_name"], one["class"] or "C"), site
+    print(f"crash-site vector scan vs scalar ports: PASS ({total} sites, {len(ref)} accepted, "
+          f"{1500 + len(edge)} positions bit-exact, type roll 9 races, {len(report['crash_sites'])} ships)")
 
 
 def validate_terrain_acceptance_gate():

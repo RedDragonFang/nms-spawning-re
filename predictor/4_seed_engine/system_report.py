@@ -13,20 +13,26 @@ Shared by the web app (6_ui/backend/app.py) and tools/search_systems.py.
 """
 from __future__ import annotations
 
+import json
+import os
 import re
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
+
+import crash_scan
 import crash_sites as cs
 import descriptors
 import galaxy
 import galaxy_map
 import planets
 import portal
+import ships
 import system_rng
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINE_VERSION = "1.0-build-26540391"
+ENGINE_VERSION = "1.1-build-26540391"
 
 DESCRIPTORS = {
     1: "models__common__spacecraft__dropships__dropship_proc.descriptor.mbin",
@@ -37,8 +43,11 @@ DESCRIPTORS = {
     7: "models__common__spacecraft__s-class__bioparts__bioship_proc.descriptor.mbin",
     8: "models__common__spacecraft__sailship__sailship_proc.descriptor.mbin",
 }
+EXOTIC_STYLES = {"ROY": "Royal", "SQU": "Squid"}     # s-class root part suffix
 BODY_TYPES = {0: "large", 1: "medium", 2: "small", 3: "moon", 4: "giant"}
-GALAXY_NAMES = ("Euclid", "Hilbert Dimension", "Calypso", "Hesperius Dimension", "Hyades")
+GALAXY_NAMES = ("Euclid", "Hilbert Dimension", "Calypso", "Hesperius Dimension", "Hyades",
+                "Ickjamatew", "Budullangr", "Kikolgallr", "Eltiensleen", "Eissentam")
+CACHE_DIR = ROOT / "data" / "cache"          # git-ignored; safe to delete
 _lib = descriptors.DescriptorLibrary()
 
 
@@ -68,15 +77,34 @@ def parse_address(text: str, galaxy_index: int = 0) -> int:
     return portal.pack_universe_address(a)
 
 
+def address_planet(text: str) -> int:
+    """Planet digit of a glyph or packed address (0 when absent)."""
+    s = re.sub(r"\s+", "", str(text))
+    if re.fullmatch(r"[0-9A-Fa-f]{12}", s):
+        return int(s[0], 16)
+    if s.lower().startswith("0x"):
+        return (int(s, 16) >> 52) & 0xF
+    return 0
+
+
 def address_from_coords(x: int, y: int, z: int, system: int, galaxy_index: int = 0) -> int:
     return portal.pack_universe_address(portal.GalacticAddress(
         voxel_x=x, voxel_y=y, voxel_z=z, solar_system_index=system, galaxy=galaxy_index))
 
 
+PURPLE = range(1001, 1066)       # glyph system digits 3E9..429 (internal 0-based 1000..1064)
+
+
 def system_kind(index: int) -> str:
     if 1 <= index <= 120:
         return "guide star"
-    return {121: "black hole", 122: "atlas interface"}.get(index, "purple" if index >= 1000 else "system")
+    return {121: "black hole", 122: "atlas interface"}.get(index, "purple" if index in PURPLE else "system")
+
+
+def booster_coords(addr) -> str:
+    """Signal-booster form X:Y:Z:SYS as the game shows it."""
+    return "%04X:%04X:%04X:%04X" % (addr.voxel_x + 2047, addr.voxel_y + 127, addr.voxel_z + 2047,
+                                    addr.solar_system_index)
 
 
 @lru_cache(maxsize=4096)
@@ -105,26 +133,33 @@ def system_report(ua: int, with_parts: bool = True) -> dict:
     ua &= ~(0xF << 52)
     addr = portal.unpack_universe_address(ua)
     count = region_count(addr.voxel_x, addr.voxel_y, addr.voxel_z, addr.galaxy)
-    exists = 1 <= addr.solar_system_index <= count or 1000 <= addr.solar_system_index <= 1064
+    exists = 1 <= addr.solar_system_index <= count or addr.solar_system_index in PURPLE
     a = galaxy.system_key_attributes(ua)
     pool = []
     for e in system_rng.civilian_pool(ua):
         s = {"type": e["human_class_name"], "type_id": e["ship_class"], "seed": e["seed_hex"]}
-        if with_parts and e["ship_class"] in (6, 7, 8):
+        if with_parts:
             s["parts"] = ship_parts(e["ship_class"], int(e["seed_hex"], 16))
+            if e["ship_class"] == 6 and s["parts"]:
+                s["style"] = EXOTIC_STYLES.get(s["parts"][0].rsplit("_", 1)[-1], "")
         pool.append(s)
     seeds = galaxy.planet_layout_from_address(ua)
     bodies = system_rng.body_layout(ua)
     biomes = planets.planet_biomes(ua)
     out_planets = []
     for b, layout, bio in zip(bodies, seeds, biomes):
+        paddr = portal.unpack_universe_address(ua | ((b["index"] + 1) << 52))
         out_planets.append({
             "index": b["index"] + 1,               # UA planet digit / glyph 1
+            "glyphs": portal.address_to_glyphs(paddr),
+            "position": list(b["position"]),
+            "parent": b["parent"] + 1 if b["type"] == 3 else None,
             "seed": f"{layout['seed']:#018x}",
             "size": BODY_TYPES.get(b["type"], str(b["type"])),
             "moon": b["type"] == 3,
             "radius": b["radius"],
             "biome": bio["biome_name"],
+            "biome_id": bio["biome"],
             "subtype": bio["subtype"],
             "start_planet": bio["class"] == 1,
             "prime": bio.get("prime", False),
@@ -132,6 +167,7 @@ def system_report(ua: int, with_parts: bool = True) -> dict:
     return {
         "ua": f"{ua:#014x}",
         "glyphs": portal.address_to_glyphs(addr),
+        "coords": booster_coords(addr),
         "galaxy": addr.galaxy,
         "galaxy_name": GALAXY_NAMES[addr.galaxy] if addr.galaxy < len(GALAXY_NAMES) else f"#{addr.galaxy + 1}",
         "region": [addr.voxel_x, addr.voxel_y, addr.voxel_z],
@@ -146,13 +182,14 @@ def system_report(ua: int, with_parts: bool = True) -> dict:
         "abandoned": a["abandoned"], "empty": a["empty"], "pirate": a["pirate"],
         "planets": out_planets,
         "pool": pool,
-        "sentinel_crash_seed": f"{system_rng.sentinel_seed(ua):#018x}",
+        "sentinel_crash_seed": f"0x{system_rng.sentinel_seed(ua):016X}",
     }
 
 
-# --- crashed ships -----------------------------------------------------------
+# --- buildings and crashed ships ----------------------------------------------
 
 DISTRESS = cs.BUILDING_CLASS_NAMES.index("DistressSignal")
+SHIP_TYPE_NAMES = ships.SHIP_TYPE_HUMAN_NAMES
 
 
 @lru_cache(maxsize=1)
@@ -175,42 +212,132 @@ def _placement_table():
     return t
 
 
-@lru_cache(maxsize=32)
-def planet_crash_sites(ua: int, planet: int) -> dict:
-    """Every slot-rolled DistressSignal site on a planet (planet = UA digit 1..),
-    with lat/long and the crashed ship's predicted type and class.
-
-    About 4-5 s per planet (all ~440k Voronoi sites are rolled). Not modelled:
-    terrain/water acceptance (a site under water or on steep ground may be empty),
-    the one override crash site per planet, and grouped offsets.
-    """
+def _planet_ua(ua: int, planet: int) -> int:
     ua &= ~(0xF << 52)
-    layout = galaxy.planet_layout_from_address(ua)
-    if not 1 <= planet <= len(layout):
-        raise ValueError(f"planet must be 1..{len(layout)}")
-    pua = ua | (planet << 52)
+    n = len(galaxy.planet_layout_from_address(ua))
+    if not 1 <= planet <= n:
+        raise ValueError(f"planet must be 1..{n}")
+    return ua | (planet << 52)
+
+
+@lru_cache(maxsize=12)
+def planet_scan(pua: int) -> dict:
+    """Slot roll over every Voronoi site of a planet (crash_scan, ~0.1-0.3 s)."""
     seed = galaxy.planet_seed(pua)
     radius = cs.planet_radius_from_address(pua)
     _, vss = cs.planet_voronoi_seeds(seed)
-    div = cs.voronoi_point_divisions(radius)
-    table = _placement_table()
-    sites, n = [], 0
-    for f, i, j, _cube, sid in cs.enumerate_building_sector_ids(voronoi_sector_seed=vss, voronoi_divisions=div):
-        n += 1
-        sel = cs.select_primary_building_for_sector(cs.sector_selector_rng_seed(sid), table, sector_seed=sid)
-        if not (sel.accepted and sel.table_slot // 10 == DISTRESS):
-            continue
+    out = crash_scan.scan(vss, cs.voronoi_point_divisions(radius), _placement_table(), radius)
+    out.update(seed=seed, radius=radius)
+    return out
+
+
+def _crashed_ships(scan: dict, ua: int):
+    """(index array, type ids, class letters) of the DistressSignal sites."""
+    attrs = galaxy.system_key_attributes(ua)
+    k = np.nonzero(scan["building_class"] == DISTRESS)[0]
+    ids = scan["id"][k]
+    types = crash_scan.weighted_types(ids, ships._normalise_weights(system_rng.RACE_WEIGHTS[attrs["alien_race"]]))
+    u = crash_scan.first_draw(ids).astype(np.float64) * 2.3283064370807974e-10
+    cum = np.cumsum(np.array(system_rng.CLASS_PROBABILITIES[attrs["wealth_class"]], dtype=np.float32)
+                    * np.float32(0.01), dtype=np.float32)
+    rolled = (u[:, None] <= cum[None, :]).argmax(axis=1)
+    classes = np.where(u <= cum[-1], rolled, 0)            # no bucket hit: the game leaves class C
+    classes = np.where((types == 6) | (types == 7), 3, classes)
+    return k, types, classes
+
+
+def planet_crash_sites(ua: int, planet: int) -> dict:
+    """Every slot-rolled DistressSignal site on a planet (planet = UA digit 1..),
+    with lat/long and the crashed ship's predicted type and class, plus the
+    number of rolled sites of every other building class.
+
+    Not modelled: terrain/water acceptance (a site under water or on steep ground
+    may be empty), the one override crash site per planet, and grouped offsets.
+    """
+    pua = _planet_ua(ua, planet)
+    scan = planet_scan(pua)
+    k, types, classes = _crashed_ships(scan, pua & ~(0xF << 52))
+    sites = [{"id": f"{sid:#018x}", "lat": round(la, 2), "long": round(lo, 2),
+              "type": SHIP_TYPE_NAMES[t], "class": system_rng.CLASS_NAMES[c]}
+             for sid, la, lo, t, c in zip(scan["id"][k].tolist(), scan["lat"][k].tolist(),
+                                          scan["long"][k].tolist(), types.tolist(), classes.tolist())]
+    counts = np.bincount(scan["building_class"], minlength=len(cs.BUILDING_CLASS_NAMES))
+    return {"ua": f"{pua:#014x}", "planet": planet, "planet_seed": f"{scan['seed']:#018x}",
+            "radius": scan["radius"], "sites_rolled": scan["total"], "crash_sites": sites,
+            "building_counts": {cs.BUILDING_CLASS_NAMES[i]: int(n) for i, n in enumerate(counts) if n}}
+
+
+def planet_buildings(ua: int, planet: int, classes) -> dict:
+    """Rolled sites of the given building classes: {class: [[lat, long], ...]}."""
+    scan = planet_scan(_planet_ua(ua, planet))
+    out = {}
+    for name in classes:
+        if name not in cs.BUILDING_CLASS_NAMES:
+            raise ValueError(f"unknown building class {name!r}")
+        k = scan["building_class"] == cs.BUILDING_CLASS_NAMES.index(name)
+        out[name] = np.round(np.stack([scan["lat"][k], scan["long"][k]], axis=1), 2).tolist()
+    return {"planet": planet, "radius": scan["radius"], "buildings": out}
+
+
+def system_crash_summary(ua: int) -> dict:
+    """Crashed ships on every planet of a system, counted by type and class."""
+    ua &= ~(0xF << 52)
+    out = []
+    for planet in range(1, len(galaxy.planet_layout_from_address(ua)) + 1):
+        scan = planet_scan(ua | (planet << 52))
+        k, types, classes = _crashed_ships(scan, ua)
+        tally = {}
+        for t, c in zip(types.tolist(), classes.tolist()):
+            key = f"{SHIP_TYPE_NAMES[t]} {system_rng.CLASS_NAMES[c]}"
+            tally[key] = tally.get(key, 0) + 1
+        out.append({"planet": planet, "crash_sites": int(k.size), "by_type_class": tally})
+    return {"ua": f"{ua:#014x}", "planets": out}
+
+
+# --- region listing -----------------------------------------------------------
+
+def _region_row(rep: dict) -> dict:
+    ex = next((p for p in rep["pool"] if p["type_id"] == 6), None)
+    return {
+        "system": rep["system"], "glyphs": rep["glyphs"], "kind": rep["kind"],
+        "race": rep["race"], "economy": rep["economy"], "wealth": rep["wealth"],
+        "conflict": rep["conflict"], "star": rep["star"],
+        "abandoned": rep["abandoned"], "empty": rep["empty"], "pirate": rep["pirate"],
+        "biomes": [p["biome"] for p in rep["planets"]],
+        "moons": sum(p["moon"] for p in rep["planets"]),
+        "ships": {t: n for t, n in ((t, sum(p["type"] == t for p in rep["pool"]))
+                                    for t in ("Hauler", "Fighter", "Explorer", "Shuttle")) if n},
+        "exotic_seed": ex["seed"] if ex else None,
+        "exotic_parts": ex.get("parts", []) if ex else [],
+    }
+
+
+def region_systems(x: int, y: int, z: int, galaxy_index: int = 0, use_cache: bool = True) -> dict:
+    """Every system that exists in a region (indices 1..count), one summary row each.
+
+    About 10 ms per system, so 2-6 s for a region the first time; the result is
+    cached as JSON under data/cache/regions/ keyed by engine version.
+    """
+    address_from_coords(x, y, z, 1, galaxy_index)          # range check
+    path = CACHE_DIR / "regions" / f"{ENGINE_VERSION}_g{galaxy_index}_{x}_{y}_{z}.json"
+    if use_cache and path.exists():
         try:
-            rec = cs.building_sector_record_for_cell(f, i, j, voronoi_sector_seed=vss,
-                                                     planet_radius=radius, voronoi_divisions=div)
-        except ValueError:      # cross-face edge cell; transform round-trip not resolved
-            continue
-        ll = cs.world_position_to_lat_long(rec.surface_position)
-        ship = system_rng.crashed_ship(sid, ua)
-        sites.append({"id": f"{sid:#018x}", "lat": round(ll.latitude, 2), "long": round(ll.longitude, 2),
-                      "type": ship["type_name"], "class": ship["class"]})
-    return {"ua": f"{pua:#014x}", "planet": planet, "planet_seed": f"{seed:#018x}", "radius": radius,
-            "sites_rolled": n, "crash_sites": sites}
+            return json.loads(path.read_text())
+        except ValueError:
+            pass
+    count = region_count(x, y, z, galaxy_index)
+    out = {"region": [x, y, z], "galaxy": galaxy_index, "count": count,
+           "systems": [_region_row(system_report(address_from_coords(x, y, z, s, galaxy_index)))
+                       for s in range(1, count + 1)]}
+    if use_cache:
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_suffix(".tmp%d" % os.getpid())
+            tmp.write_text(json.dumps(out, separators=(",", ":")))
+            tmp.replace(path)
+        except OSError:
+            pass
+    return out
 
 
 # --- search ------------------------------------------------------------------

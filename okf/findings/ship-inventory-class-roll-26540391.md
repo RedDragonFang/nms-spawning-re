@@ -55,3 +55,27 @@ From the 5.97 logs:
 - `0x49d8774ad0a1153d`: the site 15.1 m from the player's (25.46, 130.11) on planet index 4 of `0x2700fc164930` (Korvax, Poor), where they saw a green C-class Explorer "Ageol QG3" → the rule gives Explorer, C. The next site is 266 m away.
 
 The class rule is still thin (2 classes); more sightings with the class noted would firm it up.
+
+# Review 2026-11-13: the class rule ties class to type (probably wrong)
+
+Both rolls read the same number. The type roll uses the first shuffle word of `scrambled(mSeed)` (`u·Σweights`), and `FUN_1404da470` on the same seed uses the same word (`u` against the cumulative class row). So under the current rule the class is a function of the type:
+
+| System (race, wealth) | Hauler | Fighter | Explorer | Shuttle | Exotic |
+|---|---|---|---|---|---|
+| Vy'keen, Average | C | C (2% B) | B | B, A, a few S | S |
+
+Home system, 5,021 rolled sites on 5 planets: every Hauler is C, every Explorer B, no A or S Fighter, and S only on Shuttles and Exotics. That contradicts what players report (crashed S-class Fighters and Haulers are traded as coordinates), so the class seed is very likely **not** the mSeed.
+
+What the two "class matches" are worth: given the type, the rule gives the Explorer a C with 81% and the Shuttle a B with 53%; an independent class roll gives 60% and 35%. The likelihood ratio is about 2:1, which is no evidence.
+
+Code facts (build 26540391):
+- `FUN_1404d7700(inventory, kind, seed*, …, class_arg, …)` calls the roll when `class_arg == 4` and then **zeroes the class unless `kind` is 3, 4 or 7**.
+- It is reached from `FUN_1404d7630(inventory, kind, sizeclass, seed*)` and `FUN_1404d78c0`.
+- `FUN_1408f84e0(shipdata, seed*)` generates the ship's name from the seed and then calls `FUN_1404d7630(shipdata+0x980, 3, *(shipdata+8), seed)`. It has 17 callers (decompiled to `decomp-26540391/`, not yet read): `0x140526d8a 0x1408fabf0 0x1408fad30 0x1408fadb0 0x1408fb05e 0x140f45f20 0x140f522f0 0x140f528f7 0x140f5d46d 0x140f5d75d 0x140f5d936 0x140f5da89 0x140f5db90 0x1410110e0 0x141015f58 0x14101ee37 0x14102f770`. The crashed-ship path is one of them; the seed it passes is the missing fact.
+
+Negative results (snapshot `snap-20261112-210736-crash-visit`, decompressed to `rw.raw`):
+- The site id `0xbc8fad15e8e3d333` appears 4 times: three building-site records (stride 0x248) and one `{id, 4, 1, ptr}` record at `0xb70c86d0`. None is a ship or inventory object.
+- No 8-byte hit for any of 49 derived values: GenSeed 0..11 of `scrambled(mSeed)` and of the plain reseed, GenSeed and raw state after 1..6 shuffles of each, and `fmix64(mSeed)`.
+
+In-game test that settles it: any crashed Hauler above C class, or any crashed A/S Fighter in a non-pirate system, falsifies the rule. The web app labels the class "unconfirmed".
+

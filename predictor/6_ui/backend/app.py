@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 """Flask backend for the NMS Spawn Predictor (build 26540391 engine).
 
-Every endpoint computes from the address alone through 4_seed_engine/system_report.py.
-The recovered NMS 5.97 endpoints (roster, crash-site catalog, appearance and
-first-wave stubs) were removed on 2026-11-13: they ran stale 5.97 code paths.
+Every endpoint computes from the address alone through 4_seed_engine/system_report.py:
+
+  POST /api/system          address -> system report (existence, attributes, planets, ship pool)
+  POST /api/crash-sites     address + planet -> rolled crashed-ship sites, building counts
+  POST /api/buildings       address + planet + classes -> site coordinates per building class
+  POST /api/system-crashes  address -> crashed ships per planet by type and class
+  POST /api/region          region x,y,z -> every existing system, one row each (disk-cached)
+  POST /api/search          region + filters -> full reports (same as tools/search_systems.py)
 """
 import os
 import sys
@@ -18,6 +23,7 @@ import system_report as sr  # noqa: E402
 FRONTEND = ROOT / "6_ui" / "frontend"
 MAX_SEARCH_REGIONS = 27          # radius 1
 MAX_SEARCH_HITS = 300
+MAX_BUILDING_CLASSES = 8
 app = Flask(__name__, static_folder=None)
 
 
@@ -32,8 +38,10 @@ def _route(fn):
     def wrapper():
         try:
             return jsonify(fn(request.get_json(force=True) or {}))
-        except (KeyError, TypeError, ValueError) as e:
-            return jsonify({"error": f"{type(e).__name__}: {e}"}), 400
+        except KeyError as e:
+            return jsonify({"error": f"missing field {e}"}), 400
+        except (TypeError, ValueError) as e:
+            return jsonify({"error": str(e) or type(e).__name__}), 400
     wrapper.__name__ = fn.__name__
     return wrapper
 
@@ -41,6 +49,11 @@ def _route(fn):
 @app.route("/")
 def index():
     return send_from_directory(str(FRONTEND), "index.html")
+
+
+@app.route("/static/<path:name>")
+def static_file(name):
+    return send_from_directory(str(FRONTEND), name)
 
 
 @app.route("/api/health")
@@ -51,15 +64,45 @@ def health():
 @app.route("/api/system", methods=["POST"])
 @_route
 def api_system(d):
-    """{address | x,y,z,system} [+ galaxy] -> system report."""
-    return sr.system_report(_ua(d))
+    """{address | x,y,z,system} [+ galaxy] -> system report.
+
+    `requested_planet` echoes the planet digit of a glyph address (1..), if any.
+    """
+    rep = dict(sr.system_report(_ua(d)))
+    planet = sr.address_planet(d["address"]) if d.get("address") else 0
+    if 1 <= planet <= len(rep["planets"]):
+        rep["requested_planet"] = planet
+    return rep
 
 
 @app.route("/api/crash-sites", methods=["POST"])
 @_route
 def api_crash_sites(d):
-    """{address | x,y,z,system, planet} -> rolled crashed-ship sites on that planet."""
+    """{address | x,y,z,system, planet} -> rolled crashed-ship sites on that planet,
+    plus the number of rolled sites of every building class."""
     return sr.planet_crash_sites(_ua(d), int(d["planet"]))
+
+
+@app.route("/api/buildings", methods=["POST"])
+@_route
+def api_buildings(d):
+    """{address, planet, classes: [BuildingClass, ...]} -> {class: [[lat, long], ...]}."""
+    classes = list(d.get("classes", []))[:MAX_BUILDING_CLASSES]
+    return sr.planet_buildings(_ua(d), int(d["planet"]), classes)
+
+
+@app.route("/api/system-crashes", methods=["POST"])
+@_route
+def api_system_crashes(d):
+    """{address} -> crashed ships on every planet, counted by type and class."""
+    return sr.system_crash_summary(_ua(d))
+
+
+@app.route("/api/region", methods=["POST"])
+@_route
+def api_region(d):
+    """{x,y,z, galaxy} -> every existing system of the region, one summary row each."""
+    return sr.region_systems(int(d["x"]), int(d["y"]), int(d["z"]), int(d.get("galaxy", 0)))
 
 
 @app.route("/api/search", methods=["POST"])
