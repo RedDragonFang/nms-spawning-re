@@ -1,56 +1,75 @@
 ---
 type: RE Finding
-title: Which system indices exist in a region (portal validity) — located, not ported
-description: The portal's address check FUN_14081ebd0 rejects a system index unless it is below the region's generated star count, which comes from the galaxy-map generator FUN_141391480 (Threefry-seeded noise over a 19x19 cell grid, about 1400 lines plus a noise library). Region attributes FUN_141354330 fix the special indices — guide stars 0..119, black hole 120, Atlas 121, purple systems 1000..1064.
-resource: ../../predictor/4_seed_engine/galaxy.py
-tags: [galaxy, portal, regions, current-binary]
-status: draft
+title: Number of star systems in every region (galaxy-map generator), ported
+description: The galaxy-map region generator FUN_141391480 is ported to Python (galaxy_map.py, galaxy_noise.py). It gives the number of systems in any region, which decides which portal addresses exist (valid system index 1..count). It matches the game exactly on every region tested, including the save's discovered regions, checked against an emulator that runs the game's own code on a live snapshot.
+resource: ../../predictor/4_seed_engine/galaxy_map.py
+tags: [galaxy, portal, regions, noise, emulation, current-binary]
+status: stable
 generated:
   by: claude-code/claude-opus-5-5
-  at: 2026-11-13T02:10:00-07:00
+  at: 2026-11-13T00:40:00-07:00
+verified:
+  - by: claude-code/claude-opus-5-5
+    at: 2026-11-13T00:35:00-07:00
+    method: galaxy_noise.simplex3 vs the game's FUN_142deb290 run in tools/emu_nms.py (Unicorn, snapshot snap-20261112-211028-space-home) on 3000 random points, value and 3 derivatives bit-exact; fbm3 vs FUN_142dea720 500/500 bit-exact
+  - by: claude-code/claude-opus-5-5
+    at: 2026-11-13T00:40:00-07:00
+    method: galaxy_map.region_system_count vs the emulated FUN_141391480 on the 200 galaxy-0 regions found in the save, 200/200 exact (counts 217..590); gate validate_galaxy_region_counts
+  - by: claude-code/claude-opus-5-5
+    at: 2026-11-13T00:30:00-07:00
+    method: all 24 regions with structured addresses in the save have every discovered system index <= count (smallest margin 9); a real save location with index 558 sits in a region whose count is 558, which shows valid indices are 1..count
 sources:
   - id: portal
     resource: /var/home/admin/nms-re-work/decomp-26540391/0x14081ebd0.c
     title: FUN_14081ebd0 portal address validation (local)
   - id: region
     resource: /var/home/admin/nms-re-work/decomp-26540391/0x141391480.c
-    title: FUN_141391480 region star generator (local)
-  - id: voxattr
-    resource: /var/home/admin/nms-re-work/decomp-26540391/0x141354330.c
-    title: FUN_141354330 GcGalaxyVoxelAttributesData builder (local)
+    title: FUN_141391480 region star generator (local; assembly used for float order)
+  - id: paths
+    resource: /var/home/admin/nms-re-work/decomp-26540391/
+    title: FUN_1413945b0 transit paths (assembly only; Ghidra fails on its jump table)
+  - id: emu
+    resource: ../../tools/emu_nms.py
+    title: Unicorn harness running NMS.exe functions on a live snapshot
 ---
 
-# Portal validity (`FUN_14081ebd0(address, out, deterministic, ignore_purple)`)
+# Result
 
-Called by the portal UI after the 12th glyph. `UI_PORTAL_ERROR` is shown when it returns false.
+`galaxy_map.region_system_count(x, y, z, galaxy)` gives the number of star systems in a region. A portal address is valid iff 1 <= system index <= count (purple systems 1000..1064 are separate). Counts are mostly 490..590, with sparse regions of about 210..270 (the "spiral" regions the wiki mentions). Regions within 8 of the centre have 0.
 
-1. **Region range.** x and z must be in ±0x7ff and y in ±0x7f, otherwise they're clamped. If the region is inside the galactic-core gap (`InsideGoalGap`), the address is moved to a random ±`DAT_14533d814` corner. With `deterministic` set, that move uses an RNG seeded `scrambled(address)`.
-2. **System count.** `FUN_141391480(region address)` → `out[0]`.
-   - The index is valid if it is below `out[0]`.
-   - It is also valid if it is in `[PurpleSystemsStart, +PurpleSystemsCount)` = [1000, 1065) and purple systems are unlocked (several global flags).
-   - Otherwise it is replaced by `(scrambled-RNG draw · count) >> 32` (or a random draw) and the check fails.
-3. **Planet index.** Valid in 1..(planets + prime planets) of that system (`FUN_141355660` = the per-system generator `galaxy.py` covers). Otherwise it wraps: `(p − 1) mod n + 1`.
+# How the game computes it (FUN_141391480)
 
-# Region attributes (`FUN_141354330`)
+All on one `cTkPersonalRNG` seeded `scrambled(region address)`:
 
-| Field | Value |
-|---|---|
-| TransitPopulationDistanceRange | (5, 10) |
-| AtlasStationCount | 1, at index 121 |
-| BlackholeCount | 1, at index 120 |
-| GuideStarMinimumCount | 120 (reduced towards the core: 120 − 120·(d − gap)/1440) |
-| PurpleSystemsStart / Count | 1000 / 65 |
-| RegionColourValue | `FUN_142dec930(position)` |
+1. **Core gap.** If int(|region|) < 8 → 0 (`InsideGoalGap`).
+2. **One shuffle.**
+3. **Path stage.** It runs while setup value `[rbp+0x590]` < 0.7, which holds in this build.
+   - Segments come from `FUN_1413945b0`. One point per cube face is hashed from the face's shared coordinates (32-bit Hsieh-style hash), so neighbouring regions agree on it.
+   - Faces within 1.0 of each other are linked. A centre point is drawn from `scrambled(fmix64(region key))`, and unlinked faces join it. Everything is scaled by 50.
+   - Each segment is walked with t0 = 5/len, t += u·(10/len − t0) + t0, until t > 1. Each star costs 5 shuffles (`FUN_141393ca0`) plus 1 step shuffle.
+   - Then the stage tops up to black hole 1 + Atlas 1 + guide 120 = 122. Each top-up star costs 2 shuffles plus 5.
+4. **Percentage roll.** `(next shuffle · 100) >> 32`.
+5. **Grid.** A 19×19×19 grid. Cell (i, j, k) is evaluated at `0.15 · (5.263158·i − 47.36842 + X/10, …)` with `fbm3(…, 4 octaves, lacunarity 1.25, gain 0.9)`.
+   - The cell becomes a star when fbm > 0.68, or > 0.816 when the percentage roll is below 15.
+   - fbm3 is the derivative-damped sum of 3D simplex noise: Perlin permutation, 16 gradients, ×28.
+6. **count = path stage + grid stars.** It's written before the 65 purple systems are added.
 
-Within 1440 of the core gap the guide-star count shrinks. Inside the gap, black hole, Atlas and guide stars are all off.
+System indices in addresses are 1-based: internal star k is index k + 1. That puts the guide stars at 1..120, the black hole at 121 (0x079) and the Atlas at 122 (0x07A), matching community knowledge.
 
-# Region star count (`FUN_141391480`)
+# Method
 
-- **Seed.** Threefry-4x64 keyed by the region address (constant `0x1BD11BDAA9FC1A22`), plus a `cTkPersonalRNG` with `scrambled(address)`.
-- **Inputs.** Region position ×0.1. Generation settings copied from `DAT_14532c2e0` (`GcGalaxyGenerationSetupData`, `gcgalaxyglobals.global.mbin` DefaultGeneration at globals+0x1230).
-- **Loop.** Over cells (5.263158 = 100/19 spacing), evaluating noise (`FUN_142dea720`, `FUN_142dea8a0`, `FUN_142deaea0`, `FUN_142deb810`) and pushing accepted stars with `FUN_14137bf30(out+10, star)`.
-- **Result.** `out[0] = out[3]`, the accepted star count.
+The inputs are runtime state (setup-data blend, gradient table, global offsets). So the reference is `tools/emu_nms.py`, which runs the game's own code in Unicorn:
+- code comes from `NMS.exe`;
+- rw pages come lazily from a decompressed live snapshot (`rw.raw`);
+- import slots are patched to Python stubs for the CRT maths, memory functions and `GetTickCount64`;
+- the game allocator `FUN_142c92ff0` is replaced by a bump allocator.
 
-# Porting assessment
+A region takes about 2.7 s emulated and a few ms in the port. Float order was taken from the SSE assembly: lanes are the simplex corners, horizontal sums are (c0 + c1) + (c2 + c3), and |v|² is z² + (y² + x²).
 
-The port is about 1400 lines plus the noise library, and float32 noise has to be bit-exact near the threshold. We have no exact region counts to check against: the save only gives lower bounds (max discovered index per region, e.g. 211 in −1744,−4,356; 514 in 1278,3,−1200). A live read of `out[0]` (break on `FUN_141391480`, or the galaxy map's voxel cache) for a few regions would give the ground truth. Deferred.
+# Negative results
+
+- Ghidra mis-decompiles `FUN_141391480`'s 2D/3D noise call (it drops z) and can't decompile `FUN_1413945b0` (bad jump table).
+- `FUN_1411fc860`/`FUN_14190fac2` are galaxy-map display readers.
+- `FUN_142dcd070`/`FUN_142dcc4f0`/`FUN_142da49a0` are resource or debug-UI code.
+- `FUN_141355660` is per-system generation, not region generation.
+- An earlier note said guide stars 0–119, black hole 120, Atlas 121. That was the internal 0-based numbering.

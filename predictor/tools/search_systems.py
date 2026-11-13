@@ -8,10 +8,11 @@ For every address in the search box this computes, from the address alone:
   the system's crash-site Sentinel seed    system_rng.sentinel_seed   (live-verified)
   planet biomes, subtypes, start planet    planets.planet_biomes      (live-verified 16/16)
 
-Limits: the exact system count per region (galaxy-map noise, FUN_141391480) is
-not ported. Indices 1-119 are guide stars that exist in every region outside the
-galactic core (GuideStarMinimumCount = 120); higher indices are marked
-"exists": "unverified". Station arrival order is not deterministic.
+Only system indices that exist are searched: 1..count, where count comes from
+the ported galaxy-map generator (galaxy_map.region_system_count, matches the
+game exactly). Guide stars are 1..120, the black hole 121, the Atlas 122.
+Purple systems (1000+) are not searched. Station arrival order is not
+deterministic.
 
 Examples:
   search_systems.py --region -1744 -4 356 --radius 0 --systems 1-300 --exotic-part _WINGS_C
@@ -27,6 +28,7 @@ sys.path.insert(0, str(ROOT / "4_seed_engine"))
 
 import descriptors  # noqa: E402
 import galaxy  # noqa: E402
+import galaxy_map  # noqa: E402
 import planets  # noqa: E402
 import portal  # noqa: E402
 import system_rng  # noqa: E402
@@ -68,9 +70,9 @@ def system_report(ua, with_parts=True):
         "glyphs": portal.address_to_glyphs(addr),
         "region": [addr.voxel_x, addr.voxel_y, addr.voxel_z],
         "system": addr.solar_system_index,
-        "exists": "guide star" if 1 <= addr.solar_system_index <= 119 else (
-            "black hole" if addr.solar_system_index == 120 else (
-                "atlas" if addr.solar_system_index == 121 else "unverified")),
+        "kind": "guide star" if 1 <= addr.solar_system_index <= 120 else (
+            "black hole" if addr.solar_system_index == 121 else (
+                "atlas" if addr.solar_system_index == 122 else "system")),
         "race": a["alien_race_game_name"], "race_id": a["alien_race"],
         "economy": a["trading_class_name"], "wealth": a["wealth_class_name"], "wealth_id": a["wealth_class"],
         "conflict": a["conflict_level_name"], "star": a["star_type_name"],
@@ -87,7 +89,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--region", nargs=3, type=int, required=True, metavar=("X", "Y", "Z"))
     ap.add_argument("--radius", type=int, default=0, help="regions in each direction (y limited to ±1)")
-    ap.add_argument("--systems", default="1-119", help="system index range (1-119 are guide stars that exist in every region outside the core; higher indices may not exist)")
+    ap.add_argument("--systems", default="1-4095", help="system index range; clipped to the indices that exist in each region")
     ap.add_argument("--galaxy", type=int, default=0)
     ap.add_argument("--race", type=int, help="0 Gek, 1 Vy'keen, 2 Korvax")
     ap.add_argument("--wealth", type=int, help="0 poor, 1 average, 2 wealthy")
@@ -104,7 +106,8 @@ def main():
     for dx in range(-r, r + 1):
         for dy in range(-min(r, 1), min(r, 1) + 1):
             for dz in range(-r, r + 1):
-                for s in range(lo, hi + 1):
+                count = galaxy_map.region_system_count(x0 + dx, y0 + dy, z0 + dz, args.galaxy)
+                for s in range(max(lo, 1), min(hi, count) + 1):
                     ua = portal.pack_universe_address(portal.GalacticAddress(
                         voxel_x=x0 + dx, voxel_y=y0 + dy, voxel_z=z0 + dz,
                         galaxy=args.galaxy, solar_system_index=s, planet_index=0))
