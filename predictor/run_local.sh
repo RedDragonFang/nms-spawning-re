@@ -6,6 +6,8 @@ if [ -n "${PYTHON:-}" ]; then
   :
 elif [ -x "$ROOT/.venv/bin/python" ]; then
   PYTHON="$ROOT/.venv/bin/python"
+elif [ -x "$ROOT/../.venv/bin/python" ]; then
+  PYTHON="$ROOT/../.venv/bin/python"
 else
   PYTHON=python3
 fi

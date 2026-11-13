@@ -1,247 +1,110 @@
 # Local Usage Guide
 
-## What the tool does
+The web app runs on your machine and works from the address alone. It doesn't
+need the game running, doesn't read your save, and never writes to game files.
 
-The local browser interface accepts:
+## Setup
 
-- twelve hexadecimal portal glyphs; or
-- voxel X/Y/Z, Solar System Index, and galaxy.
-
-It displays:
-
-- normalized address and system seed;
-- economy, conflict, race, star type, anomaly, and system flags;
-- ordered planets and moons with exact procedural seeds;
-- the predicted civilian ship pool, including each ship seed, class, model ID,
-  and procedural scene resource.
-
-The interface is read-only. It does not inject code, edit saves, contact a
-server, or need No Man's Sky to be running.
-
-## Requirements
-
-- Python 3.10 or newer;
-- Flask 3.x;
-- a modern browser.
-
-Normal use does **not** require Ghidra, Java, .NET, Steam, Proton, Node, the
-game installation, or any files under `data/ghidra_exports`.
-
-## Install and start
-
-From the project root:
+Python 3.14 (for `compression.zstd` in the pak reader), Flask and numpy.
+From the repository root:
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-./run_local.sh
+uv venv -p python3.14 .venv
+uv pip install -p .venv/bin/python -r predictor/requirements.txt lz4
+.venv/bin/python predictor/1_extraction/extract_ship_descriptors.py
+predictor/run_local.sh            # or: .venv/bin/python predictor/6_ui/backend/app.py
 ```
 
-If your shell does not use the virtual environment automatically:
+`run_local.sh` uses `predictor/.venv`, then the repository's `.venv`, then
+`$PYTHON`, then `python3`. Set `NMS_PREDICTOR_PORT` or `NMS_PREDICTOR_HOST` to
+change where it listens (default `127.0.0.1:5000`).
+
+Game data: the ship descriptor trees come from the extraction step above
+(`data/ship_descriptors/raw/`). Everything else (biome tables, inventory
+classes) is read from the installed game's paks on first use and cached in
+`data/game_files/`. Both folders are git-ignored. Set `NMS_GAME_DIR` if the
+game isn't at `~/.local/share/Steam/steamapps/common/No Man's Sky`.
+
+## System tab
+
+Type or tap an address. Three forms are accepted:
+
+| Form | Example | Notes |
+|---|---|---|
+| Portal glyphs | `00A3FC164930` | 12 hex digits: planet, system (3), Y (2), Z (3), X (3). The planet digit is ignored. |
+| Signal-booster coordinates | `012F:007B:0963:00A3` | X:Y:Z:system as shown in game (X and Z offset by 0x7FF, Y by 0x7F) |
+| Packed game address | `0xa300fc164930` | Must start with `0x`. The system index is in bits 40–51. |
+
+A bare 12-digit string is always read as glyphs. (The old app read
+`0x10A3FC164930`-style strings as packed addresses, which gave the wrong
+system.)
+
+The result shows:
+
+- **Existence.** The galaxy-map generator gives each region a number of
+  systems; only indices 1..count exist. A red badge means the game would
+  reject the portal address. Indices 1–120 are guide stars, 121 the black hole
+  and 122 the Atlas interface.
+- **System facts:** race, wealth and economy, conflict, star colour, and the
+  abandoned, uninhabited and pirate flags.
+- **Planets:** number, biome, size class, radius, seed, and which is the start
+  planet. The number is the planet digit used in portal addresses.
+- **Ship pool:** the 21 ships the system generates, with type and seed, and the
+  part list for Exotic, living and solar ships. Every pool has one Exotic.
+  Station arrival order isn't deterministic, so the order of the list isn't the
+  order ships land.
+- **Sentinel crash site:** seed of the system's crashed Interceptor, used only
+  on planets with corrupted Sentinels.
+
+### Crashed ships
+
+**Crashed ships** on a planet row rolls every Voronoi site on that planet
+(about 440,000; 4–5 s) and lists the ones that become a crashed ship
+(`DistressSignal`), with latitude, longitude, ship type and class. You can
+filter by type and class, and enter your in-game latitude and longitude to sort
+by distance.
+
+What to expect in game:
+
+- The listed positions are the game's own site positions. A site picked in
+  advance held a crashed ship at the predicted coordinates (B-class Shuttle,
+  2026-11-12).
+- Type and class are drafts: they match 3/3 types and 2/2 classes seen so far.
+- Terrain and water checks aren't modelled, so some sites will be under water or
+  empty.
+- Each planet also has one override crash site that isn't listed.
+
+## Search tab
+
+Searches the systems of a region, or of the 3×3×3 block around it (radius 1),
+for the given system index range. Only systems that exist are searched.
+Filters: race, wealth, planet biomes (all must be present), and Exotic part
+substrings (all must match, for example `_WINGS_C`). Results stop at 300.
+Click a result to open it in the System tab. For wider searches use
+`tools/search_systems.py`.
+
+## API
+
+All endpoints take and return JSON.
 
 ```bash
-PYTHON=.venv/bin/python ./run_local.sh
+curl -s localhost:5000/api/health
+curl -s -X POST localhost:5000/api/system -H 'Content-Type: application/json' \
+  -d '{"address": "00A3FC164930", "galaxy": 0}'
+curl -s -X POST localhost:5000/api/system -H 'Content-Type: application/json' \
+  -d '{"x": -1744, "y": -4, "z": 356, "system": 163}'
+curl -s -X POST localhost:5000/api/crash-sites -H 'Content-Type: application/json' \
+  -d '{"address": "00A3FC164930", "planet": 1}'
+curl -s -X POST localhost:5000/api/search -H 'Content-Type: application/json' \
+  -d '{"x": -1744, "y": -4, "z": 356, "radius": 1, "systems": [1, 120], "race": 1, "biomes": ["Lush"], "exotic_parts": ["_WINGS_C"]}'
 ```
 
-Then open:
+Errors come back as `{"error": "..."}` with status 400. The 5.97-era endpoints
+(`/predict/*`, `/api/ships/*`, `/api/crash-sites/predict`, `/api/traffic/first-wave`)
+were removed: they ran stale 5.97 code.
 
-<http://127.0.0.1:5000>
+## After a game update
 
-Stop the server with `Ctrl+C`.
-
-### Run without the helper
-
-```bash
-.venv/bin/python 6_ui/backend/app.py
-```
-
-Optional environment variables:
-
-```bash
-NMS_PREDICTOR_HOST=127.0.0.1
-NMS_PREDICTOR_PORT=5000
-```
-
-Keep the default host for a private machine-local service. To use the companion
-from another device on your trusted LAN, set the host to `0.0.0.0`, allow the
-chosen port through the firewall, and browse to the computer's LAN address.
-There is no authentication, so do not expose it directly to the internet.
-
-## Using the browser interface
-
-### Portal glyphs
-
-1. Select **Portal glyphs**.
-2. Enter the twelve hexadecimal glyph digits in their displayed order.
-3. Select the galaxy. Euclid is index 0.
-4. Leave **Include civilian ship roster** enabled if you want ship results.
-5. Select **Predict**.
-
-The glyph representation used by this research tool is hexadecimal `0–F`.
-
-### Coordinates
-
-Select **Coordinates** and enter:
-
-- Voxel X;
-- Voxel Y;
-- Voxel Z;
-- Solar System Index;
-- galaxy.
-
-Coordinates are signed where appropriate. Planet index is not required for a
-whole-system prediction.
-
-### Reading ship results
-
-The pool contains generated entries, not twenty-one visually identified hulls.
-Several entries share an archetype and scene resource but use different seeds.
-
-The displayed class names are the game's ship archetypes:
-
-- Dropship/Hauler;
-- Fighter;
-- Scientific/Explorer;
-- Shuttle;
-- Royal/Exotic;
-- Alien/Living;
-- Sail/Solar;
-- Robot/Sentinel.
-
-The browser does not yet expose those seeds as cockpit, nose, wing, engine,
-decal, or color choices. The research code has recovered descriptor selection
-and visible-module catalogs, but seed -> visible-module parity and colors still
-need live validation before they should be shown as predictions. The current UI
-can therefore be checked only at the broad archetype/model-resource level. Raw
-seeds are diagnostic data, not a human-verifiable appearance.
-
-See [Prediction Scope](prediction_scope.md) and [Finish Plan](finish_plan.md)
-for what remains for visual ship descriptions, crashed ships, and first-wave
-arrival prediction.
-
-## API examples
-
-### Predict a system from a packed UniverseAddress
-
-```bash
-curl -s http://127.0.0.1:5000/api/predict \
-  -H 'Content-Type: application/json' \
-  -d '{"universe_address":133045190759514}'
-```
-
-### Predict a complete civilian roster
-
-```bash
-curl -s http://127.0.0.1:5000/api/ships/roster \
-  -H 'Content-Type: application/json' \
-  -d '{"universe_address":133045190759514}'
-```
-
-### Inspect extracted NMS 5.97 data
-
-```bash
-curl -s http://127.0.0.1:5000/api/game-globals
-curl -s http://127.0.0.1:5000/api/ship-models
-```
-
-### Query known crash-site rows
-
-```bash
-curl -s http://127.0.0.1:5000/api/crash-sites/predict \
-  -H 'Content-Type: application/json' \
-  -d '{"universe_address":"0x00002700FC164930","ship_model":"FIGHTER","include_ship_roster":false}'
-```
-
-For captured systems, the response includes validated generated-building counts
-per planet plus any offline catalog rows matching the optional `ship_model`
-filter. Rows without captured coordinates remain model-filterable but not
-navigable.
-
-Other expert endpoints are documented in
-[In-Game Validation Plan](in_game_validation_plan.md).
-
-## Validation and limitations
-
-Confirmed:
-
-- packed UniverseAddress layout;
-- system seeds, 166/166 reference discoveries;
-- ordered planet seeds, 112/112 exact saved slots;
-- NMS 5.97 solar globals and AI ship model table;
-- deterministic body geometry, locator collision path, civilian pool, and
-  model-resource resolver.
-- descriptor selection and visible-module catalog generation, pending live
-  seed-to-module parity.
-- crash-site generated-building counts for the captured fixture system, plus an
-  offline placed-site catalog filterable by base ship model.
-
-Still pending:
-
-- broad in-game validation of complete ship rosters;
-- procedural ship part/color rendering;
-- C/B/A/S inventory grade and slot layout;
-- generated crash-site coordinate enumeration for arbitrary systems;
-- supercharged slot positions;
-- automatic live-save monitoring.
-
-The bundled tables target NMS 5.97. A later game update may change executable
-draw order, global values, or model tables. The API reports its engine and data
-version so results can be tied to the correct build.
-
-## Performance and disk footprint
-
-The normal predictor is lightweight:
-
-- one small Python process;
-- no database;
-- no background game-memory reader;
-- no Node build or frontend framework;
-- only the Flask dependency;
-- predictions complete locally and normally return immediately.
-
-At the time of writing, the project-owned runtime files total approximately
-124 KB before the Python virtual environment. Flask and its small dependencies
-add only a few megabytes.
-
-The large repository footprint comes from reverse-engineering assets:
-
-- Ghidra installation and analyzed project;
-- thousands of pseudocode exports;
-- extracted game data and validation saves;
-- PyGhidra virtual environment.
-
-Those assets are not loaded by the local application. A distributable runtime
-can consist only of:
-
-```text
-4_seed_engine/
-6_ui/
-data/game_globals/
-requirements.txt
-run_local.sh
-```
-
-## Troubleshooting
-
-### `Flask is not installed`
-
-Install into the project virtual environment:
-
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-PYTHON=.venv/bin/python ./run_local.sh
-```
-
-### Port 5000 is already in use
-
-```bash
-NMS_PREDICTOR_PORT=5050 PYTHON=.venv/bin/python ./run_local.sh
-```
-
-Then open <http://127.0.0.1:5050>.
-
-### Results differ after a game update
-
-Check the game's version. This dataset and executable analysis target NMS 5.97.
-Do not silently treat results from a later build as validated.
+The engine is pinned to build 26540391. If the game updates, the binary and the
+generation data may change; see `okf/project/target-binary.md` and re-run the
+validators in `5_validation/` before trusting results.

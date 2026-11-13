@@ -1,5 +1,14 @@
 # Log
 
+## 2026-11-13
+
+**Web app rewired onto the build-26540391 engine** — Binary unchanged (`02a84420…`, Steam copy identical). Acts on the 2026-11-12 audit.
+- New `predictor/4_seed_engine/system_report.py` shared by the app and `tools/search_systems.py` (output unchanged): address parsing, system report (existence from `galaxy_map`, attributes, planets with biomes and radius, 21-ship pool, Exotic parts, Sentinel seed), per-planet crash sites, search.
+- `planet_crash_sites`: slot roll over every Voronoi site (density index 2, water on, no relic/scrap/corrupt flags), DistressSignal sites with lat/long and `system_rng.crashed_ship` type and class. 4.5 s per planet. Home planet 1 gives the same 422 sites as `crash_predictions_planet1.json`, including the verified B-class Shuttle `0xbc8fad15e8e3d333`. Six cross-face edge cells are skipped (transform round-trip raises).
+- `6_ui` rewritten: endpoints `/api/system`, `/api/crash-sites`, `/api/search`; the 5.97 endpoints (roster, crash catalog, appearance, first-wave stub) were removed. Address input accepts glyphs, signal-booster `X:Y:Z:SYS` and `0x` packed UAs; a bare 12-digit string is always glyphs, which fixes the `0x10A3FC164930` mis-parse. Crash list filters by type/class and sorts by distance from an entered lat/long.
+- New gate `5_validation/validate_web_api.py` (address forms, the verified crash site, 220/220 search hits in the home region). `run_local.sh` now finds the repo-root `.venv`. Docs: `predictor/README.md`, `docs/local_usage.md`, `docs/prediction_scope.md`, root `README.md`.
+- Not in the app: pool ships' classes (seed → class link unknown), colours, terrain/water acceptance, override crash sites.
+
 ## 2026-11-12
 
 **Live session (evening)** — Binary unchanged (26540391). New capture helper `nms-re-work/live-26540391/capture.sh <label>` (main heap included, saves copied). Negative/tooling: the first capture attached to Steam's `reaper` wrapper (30 MB); the helper now picks the NMS.exe-matching process with the largest RSS.

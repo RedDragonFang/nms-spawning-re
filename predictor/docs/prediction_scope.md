@@ -2,20 +2,20 @@
 
 ## What can be verified today
 
-| Output | Human-verifiable? | Current confidence |
+| Output | Human-verifiable? | Current confidence (build 26540391, 2026-11-13) |
 |---|---:|---|
-| Dominant lifeform: Gek/Vy'keen/Korvax | Yes | Generator ported |
-| Star color | Yes | Generator ported |
-| Planet/moon count | Yes | Exact saved slots validated 112/112 |
-| Economy/conflict/pirate state | Yes | NMS 5.97 tables loaded |
-| Ship archetype pool | Partly | Algorithm ported; broad in-game roster validation pending |
-| Exact ship shape and colors | Partly | Descriptor selection and visible-module catalog recovered; live seed->module parity and colors pending |
-| Station arrival order or “first wave” | No | Spawn scheduler not ported |
-| Crashed-ship location and model | Partly | Counts validated for captured fixture systems; offline known-site catalog is filterable by base model; full generated coordinate enumeration pending |
+| System exists at this index | Yes (portal accepts it) | Galaxy-map generator ported; matches the game's code on 200/200 regions |
+| Dominant lifeform, economy, conflict, star colour | Yes | Ported; 196/196 against the save |
+| Planet count, biomes, start planet | Yes | Live-verified 16/16 planets |
+| Ship pool: types | Yes, over time | Live-verified 42/42 seeds and types on 2 systems |
+| Exotic ship parts | Yes | Part walk live-verified on 3 ships |
+| Ship colours | Partly | Palette set bit-exact; texture choice ported but not live-verified; not shown in the app |
+| Station arrival order or "first wave" | No | Not deterministic |
+| Crashed-ship positions | Yes | Every slot-rolled site per planet listed; one pre-predicted site confirmed in game; terrain/water and the override site not modelled |
+| Crashed-ship type and class | Yes | Draft rule; 3/3 types and 2/2 classes seen in game |
 
-Raw seeds and scene-resource paths are regression diagnostics, but a player
-cannot verify them by sight. The browser therefore collapses them beneath
-diagnostic sections rather than treating them as the main result.
+Raw seeds are shown for cross-checking against saves and memory captures; a
+player can't verify them by sight.
 
 ## Recognizable ship descriptions
 
