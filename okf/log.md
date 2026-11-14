@@ -2,6 +2,8 @@
 
 ## 2026-11-14
 
+**Terrain context leads** — `FUN_1416bde60` builds the planet terrain context from voxel-generator settings row `planet+0x332c` (8 on home planet 1) with per-layer rolls `FUN_1416c9180`/`FUN_1416ca980` ([terrain-context-builder-26540391](/findings/terrain-context-builder-26540391.md)). Not ported; next session's main task. Ship colours remain blocked on live data. Snapshot `rw.raw` deleted.
+
 **System attributes re-ported from the current binary** — New `emu_nms.py key-attrs`/`bodies` run `FUN_1413545b0`/`FUN_141355660`. The 5.97-era port was wrong for 18% of non-prime systems (centre-region star roll, abandoned draw, extra-body rule) and had no gas giants. Ported; 1500/1500 systems match on every field and body seed ([system-key-attributes-26540391](/findings/system-key-attributes-26540391.md)). Engine 1.4.
 - Negative: "Ageol QG3" `0x1821B5E45320E751` is in no pool of 5×3×5 regions × 800 systems around `0x2700fc164930` (60k pools). Left unexplained.
 
