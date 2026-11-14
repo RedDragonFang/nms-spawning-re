@@ -1,5 +1,9 @@
 # Log
 
+## 2026-11-14
+
+**Crashed-ship class solved from the game code** — Binary unchanged (`02a84420…`). The crash-visit snapshot holds "Raging Sword KV8" (pool entry 14's emulated name) in the crash-site interaction's ship data with class B; the AI ship's inventories record the site id as their seed. Traced `SpawnProceduralShipwreck` (`FUN_1412bb9a0`) → `FUN_14175bf10` (type, Sail override, pool pick with whole-pool fallback) → `FUN_1412cf900` (inventory/class re-roll from building `+0xa0`). Engine (`system_rng.crashed_ship`, `crash_scan.crashed_ships`) ports it; app shows per-site class again, class filter, "Best class" sort, S/A counts per pool design. Sail-rolled Shuttles in Sail-less pools become pool entry ~4 (a Fighter) with the Shuttle's class: S-class crashed Fighters ([ship-inventory-class-roll-26540391](/findings/ship-inventory-class-roll-26540391.md)).
+
 ## 2026-11-13
 
 **Update (crashed ship = pool ship)** — Scene node table in the crash-visit snapshot: the visited crashed Shuttle's resource seed is home pool entry 14; the claimed "Areya HO7" is pool entry 4 of its system. Rule: type from draw 1 of `scrambled(mSeed)`, pool entry of that type from draw 2. Draw 2 is the slot draw (~0.205 at every crash site), so effectively one design per type per system ([ship-inventory-class-roll-26540391](/findings/ship-inventory-class-roll-26540391.md)). The app shows each site's pool ship (seed, parts), filters by design, and lists where each pool ship lies crashed (including the Exotic). Per-site class removed from the app (system odds shown instead): the roll on the pool seed gave A for the B-class Shuttle, and the mSeed roll is tied to type. "Ageol QG3" is unexplained (seed in no pool of its region).

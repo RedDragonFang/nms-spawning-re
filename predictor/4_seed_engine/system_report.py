@@ -235,26 +235,26 @@ def planet_scan(pua: int) -> dict:
 
 
 def _crashed_ships(scan: dict, ua: int):
-    """(index array, type ids) of the DistressSignal sites. Type = race-weighted
-    roll on scrambled(site id): draft rule, 3/3 sightings."""
+    """(index array, pool index, ship type, class 0..3) of the DistressSignal
+    sites (crash_scan.crashed_ships; rule read from the game code, see
+    system_rng.crashed_ship)."""
     attrs = galaxy.system_key_attributes(ua)
     k = np.nonzero(scan["building_class"] == DISTRESS)[0]
-    types = crash_scan.weighted_types(scan["id"][k], ships._normalise_weights(system_rng.RACE_WEIGHTS[attrs["alien_race"]]))
-    return k, types
-
-
-def _crash_pool_picks(scan: dict, k, types, ua: int):
-    """Pool index of each crashed ship (crash_scan.pool_picks)."""
     pool = system_rng.civilian_pool(ua)
-    return crash_scan.pool_picks(scan["id"][k], types, [e["ship_class"] for e in pool])
+    picks, types, cls = crash_scan.crashed_ships(
+        scan["id"][k], ships._normalise_weights(system_rng.RACE_WEIGHTS[attrs["alien_race"]]),
+        [e["ship_class"] for e in pool], ua,
+        system_rng.CLASS_PROBABILITIES[attrs["wealth_class"]],
+        system_rng.GLOBALS["sail_override_probability"])
+    return k, picks, types, cls
 
 
 def class_odds(ua: int) -> dict:
     """Chance of each ship class in this system (GcInventoryTable.ClassProbabilityData,
     row = system wealth). Exotics and Living Ships are always S.
 
-    The crashed ship's class is rolled from the ship's own seed, which is not
-    the site id (two claimed ships prove it), so no per-site class is given.
+    Crashed ships don't follow these odds independently: their class comes
+    from the same draw as their type (see system_rng.crashed_ship).
     """
     w = galaxy.system_key_attributes(ua)["wealth_class"]
     return {c: system_rng.CLASS_PROBABILITIES[w][i] for i, c in enumerate(system_rng.CLASS_NAMES)}
@@ -262,23 +262,23 @@ def class_odds(ua: int) -> dict:
 
 def planet_crash_sites(ua: int, planet: int) -> dict:
     """Every slot-rolled DistressSignal site on a planet (planet = UA digit 1..),
-    with lat/long, the crashed ship's predicted type and its design (`pool` = index
-    into the system report's 21-ship pool, same seed and parts), the system's class odds,
+    with lat/long, the crashed ship's type, design (`pool` = index into the system
+    report's 21-ship pool, same seed and parts) and class, the system's class odds,
     and the number of rolled sites of every other building class.
 
     Not modelled: terrain/water acceptance (a site under water or on steep ground
     may be empty), the one override crash site per planet, grouped offsets, and
-    the per-ship class (see class_odds).
+    ships recorded for a building (FUN_14175c5a0 branch, e.g. after a save).
     """
     pua = _planet_ua(ua, planet)
     scan = planet_scan(pua)
     sua = pua & ~(0xF << 52)
-    k, types = _crashed_ships(scan, sua)
-    picks = _crash_pool_picks(scan, k, types, sua)
+    k, picks, types, cls = _crashed_ships(scan, sua)
     sites = [{"id": f"{sid:#018x}", "lat": round(la, 2), "long": round(lo, 2), "type": SHIP_TYPE_NAMES[t],
-              "pool": p}
-             for sid, la, lo, t, p in zip(scan["id"][k].tolist(), scan["lat"][k].tolist(),
-                                          scan["long"][k].tolist(), types.tolist(), picks.tolist())]
+              "pool": p, "class": system_rng.CLASS_NAMES[c] if c >= 0 else "C"}
+             for sid, la, lo, t, p, c in zip(scan["id"][k].tolist(), scan["lat"][k].tolist(),
+                                             scan["long"][k].tolist(), types.tolist(), picks.tolist(),
+                                             cls.tolist())]
     counts = np.bincount(scan["building_class"], minlength=len(cs.BUILDING_CLASS_NAMES))
     return {"ua": f"{pua:#014x}", "planet": planet, "planet_seed": f"{scan['seed']:#018x}",
             "radius": scan["radius"], "sites_rolled": scan["total"], "crash_sites": sites,
@@ -304,13 +304,16 @@ def system_crash_summary(ua: int) -> dict:
     out = []
     for planet in range(1, len(galaxy.planet_layout_from_address(ua)) + 1):
         scan = planet_scan(ua | (planet << 52))
-        k, types = _crashed_ships(scan, ua)
-        picks = _crash_pool_picks(scan, k, types, ua)
-        tally = {}
+        k, picks, types, cls = _crashed_ships(scan, ua)
+        tally, by_class = {}, {}
         for t in types.tolist():
             tally[SHIP_TYPE_NAMES[t]] = tally.get(SHIP_TYPE_NAMES[t], 0) + 1
-        by_pool = np.bincount(picks[picks >= 0], minlength=21).tolist()
-        out.append({"planet": planet, "crash_sites": int(k.size), "by_type": tally, "by_pool": by_pool})
+        for p, c in zip(picks.tolist(), cls.tolist()):
+            key = f"{p}:{system_rng.CLASS_NAMES[c] if c >= 0 else 'C'}"
+            by_class[key] = by_class.get(key, 0) + 1
+        by_pool = np.bincount(picks, minlength=21).tolist()
+        out.append({"planet": planet, "crash_sites": int(k.size), "by_type": tally, "by_pool": by_pool,
+                    "by_pool_class": by_class})
     return {"ua": f"{ua:#014x}", "class_odds": class_odds(ua), "planets": out}
 
 

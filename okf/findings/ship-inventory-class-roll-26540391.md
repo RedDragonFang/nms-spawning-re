@@ -1,10 +1,14 @@
 ---
 type: RE Finding
 title: Ship quality class (C/B/A/S) roll and crashed-ship type
-description: FUN_1404da470 rolls C/B/A/S from a seed with the GcInventoryTable.ClassProbabilityData row for the current system's wealth. Royal and Alien ships are forced to S. Applied to a crash site's mSeed, it and the race-weighted type roll match every crashed ship seen in game so far, 3/3 types (Fighter, Explorer, Shuttle) and 2/2 classes (C, B). The type path is traced (5.97 PollToUpgradeLandmarks → SHIP_ROOT → weighted type roll); the class caller for crash sites isn't confirmed.
+description: FUN_1404da470 rolls C/B/A/S from a seed with the GcInventoryTable.ClassProbabilityData row for the current system's wealth. Crashed ships are fully traced in build 26540391 (SpawnProceduralShipwreck → FUN_14175bf10 → FUN_1412cf900); type and class from draw 1 of scrambled(site id), Shuttle→Sail override, pool entry from draw 2 (whole-pool fallback). Live capture confirms the class B and the site id as inventory seed.
 resource: ../../predictor/4_seed_engine/system_rng.py
 tags: [ships, inventory-class, crashed-ships, current-binary]
 status: draft
+verified:
+  - by: claude-code/claude-opus-5-5
+    at: 2026-11-14T00:00:00-07:00
+    method: decompile of FUN_1412bb9a0 (SpawnProceduralShipwreck), FUN_14175bf10, FUN_1412cf900, FUN_14174e7e0, FUN_1404d78c0; live snap-20261112-210736-crash-visit (interaction ship data class 1, AI-ship inventories seeded with the site id); emulated FUN_1404da470 and FUN_1404d7630 agree with the port; gate validate_crashed_ship_design
 generated:
   by: claude-code/claude-opus-5-5
   at: 2026-11-12T23:40:00-07:00
@@ -126,3 +130,22 @@ Test in game: two crashed Fighters (or Haulers, Shuttles…) in one ordinary sys
 ## In-game test
 
 In a non-pirate system: a crashed Hauler above C class, or a crashed A/S Fighter, falsifies the rule. Three or four more crashed ships with class noted (any type) would settle it either way.
+
+## Solved 2026-11-14: the full crashed-ship rule from the game code
+
+`cGcRegionDecoratorBuildings::SpawnProceduralShipwreck(cTkSeed site, matrix, cGcBuilding*, handle)` = `FUN_1412bb9a0`:
+1. Unless the building already has a recorded ship (`FUN_14175c5a0` branch, e.g. via a 0x350-record list at `*(G+0x4deab0)+200`) or is a SentinelDistressSignal (class '4' = 52, uses `G+0x6cdfc8`), it calls `FUN_14175bf10(mgr=G+0x6cdf10, 1, 0, 0xb, matrix, &site_seed, …)`.
+2. `FUN_14175bf10` with (1, 0): scrambled(site seed); **type** = race-weighted roll on draw 1 (`solar+0x2534` race row of `DAT_1452f1940`). If the type is 4 (Shuttle), or `solar+0x2e17` is set, the class-8 hash test on `FUN_14167ca00() ^ site seed` (`FUN_14167ca00` = packed system address, planet 0; probability `DAT_1452f1a28` = 0.1, `…2c` = 0.85 for Shuttles when the flag is set) turns it into **Sail** (8). **Pool entry** = `members[(n·draw2)>>32]` of that type, or `(21·draw2)>>32` of the whole pool when the pool has none.
+3. `FUN_1412cf900(spawn handle, building record)` walks the spawned nodes and calls `FUN_14174e7e0(aiShip, &seed)` with seed = building `+0xa0` (the site id), rebuilding the AI ship's three inventories (`+0x7d20/+0x7f68/+0x81b0`) via `FUN_1404d78c0(..., class argument 4)` → **class roll `FUN_1404da470` on the site id**; pool types 6/7 → class 3 (S).
+4. The interaction object copies the AI ship (`FUN_1408f7bd0`, ship data at `+0x10c0`, name from the pool seed with type 2).
+
+Earlier class roll that is overwritten: `cGcAISpaceshipComponent::Prepare` (vtable `0x144bc5750`) rolls from the sign-extended handle int at `*(comp+8)+8`. That is why flying pool ships' classes are not predictable from the address (runtime handles).
+
+Live (crash-visit snapshot): interaction `0xb68add20` (+0x3458 → building with +0xa0 = `0xbc8fad15e8e3d333`), ship data `0xb68aede0`: seed `0x7CC040C5AFCB298E`, name "Raging Sword KV8" (matches the emulated name generator), class 1 in all three inventories. The single AI-ship component `0xa3621010`: class 1, inventory seed field `+0xe0` = the site id. Emulated `FUN_1404da470`/`FUN_1404d7630`: pool seed → A (2), site id → B (1).
+
+Consequences:
+- Class and type share draw 1, as the 2026-11-13 review said, but it's the game's behaviour, not a port error.
+- **S-class Fighters do occur**: a Sail-rolled Shuttle in a pool without Sails falls back to whole-pool entry ≈ 21·0.205 → entry 4 (a Fighter in Vy'keen pools) and keeps the Shuttle's class. Home system: Fighter pool #5 has S and A crashes on every large planet.
+- The emulated-name proof of "Areya HO7" and the live seed stay consistent (pool entry by draw 2).
+
+Negatives: the other writers of `+0xa80`/`+0x1b40` (`FUN_1408f6810`, `FUN_14096…`) are the player/offer ship builders (`G+0x89aa20`), not crash sites. `FUN_141023e70` uses the site id only for UI names (`FUN_140ea8b40`, `FUN_140ec2dd0`).

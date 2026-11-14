@@ -210,21 +210,20 @@ def second_draw(seeds):
 
 
 def pool_picks(seeds, types, pool_types):
-    """Index into the system pool of the crashed ship at each site.
+    """Index into the system pool of the crashed ship at each site
+    (FUN_14175bf10 after the type roll).
 
-    After the type roll, the next draw of scrambled(site id) picks one of the
-    pool's ships of that type: k = (s0 * n) >> 32. -1 when the pool has none.
+    Draw 2 of scrambled(site id) picks one of the pool's ships of that type,
+    k = (s0 * n) >> 32, or entry (s0 * len(pool)) >> 32 of the whole pool when
+    the pool has none of that type.
 
-    That draw is the same one the slot roll used to make the site a
-    DistressSignal (slots 200..209), so it is always about 0.200..0.210 here:
-    k = 1 when the type has 7 pool ships, 0 when it has 3. In effect every
-    crashed ship of a type in a system is the same design. 2/2 in game (each
-    a 1-in-7 chance): a visited Shuttle's live resource seed and a claimed
-    Fighter's name.
+    That draw is the one the slot roll used to make the site a DistressSignal
+    (slots 200..209), so it is always about 0.200..0.210 here: every crashed
+    ship of a type in a system is the same design.
     """
     pool_types = np.asarray(pool_types)
     draw = second_draw(seeds)
-    out = np.full(seeds.shape, -1, dtype=np.int64)
+    out = ((draw * np.uint64(len(pool_types))) >> np.uint64(32)).astype(np.int64)
     for t in np.unique(types):
         members = np.nonzero(pool_types == t)[0]
         if not members.size:
@@ -233,3 +232,45 @@ def pool_picks(seeds, types, pool_types):
         k = ((draw[sel] * np.uint64(members.size)) >> np.uint64(32)).astype(np.int64)
         out[sel] = members[k]
     return out
+
+
+_HASH = np.uint64(0x9DDFEA08EB382D69)
+_S47_ = np.uint64(47)
+
+
+def sail_override(seeds, system_ua: int, probability: float):
+    """ships.special_class_override on (seed ^ system address), per seed: True
+    where the class-8 (Sail) hash draw is below `probability`."""
+    ua = np.uint64(system_ua)
+    v = (seeds ^ ua) * _HASH
+    v = ((v >> _S47_) ^ v ^ ua) * _HASH
+    v = ((v >> _S47_) ^ v) * _HASH
+    u = first_draw(v)
+    return (u.astype(np.float64) / 4294967296.0) < probability
+
+
+def class_rolls(seeds, row):
+    """FUN_1404da470 per seed: 0..3 = C, B, A, S from one ClassProbabilityData
+    row (percent). -1 where the walk ends without a class (the game keeps C)."""
+    u = (first_draw(seeds).astype(np.float64) * 2.3283064370807974e-10).astype(np.float32)
+    out = np.full(seeds.shape, -1, dtype=np.int64)
+    acc = np.float32(0.0)
+    for i, p in enumerate(row):
+        acc = np.float32(acc + np.float32(np.float32(p) * np.float32(0.01)))
+        out[(out < 0) & (u <= acc)] = i
+    return out
+
+
+def crashed_ships(seeds, race_weights, pool_types, system_ua: int, class_row,
+                  sail_probability: float = 0.1):
+    """The ship at each DistressSignal site, as system_rng.crashed_ship:
+    (pool index, ship type, class 0..3). See that function for the code path."""
+    pool_types = np.asarray(pool_types)
+    types = weighted_types(seeds, race_weights)
+    shuttle = types == 4
+    if shuttle.any():
+        types[shuttle] = np.where(sail_override(seeds[shuttle], system_ua, sail_probability), 8, 4)
+    picks = pool_picks(seeds, types, pool_types)
+    ship_type = pool_types[picks]
+    cls = np.where((ship_type == 6) | (ship_type == 7), 3, class_rolls(seeds, class_row))
+    return picks, ship_type, cls

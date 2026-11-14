@@ -530,11 +530,29 @@ def validate_crashed_ship_design():
     for ua, ms, want, _how in cases:
         got = system_rng.crashed_ship(ms, ua)
         assert got["ship_seed"] == want, (hex(ms), got)
+    # Live, snap-20261112-210736-crash-visit: the crash-site interaction object
+    # (+0x3458 building with +0xa0 = the site id) holds ship data with seed
+    # 0x7CC040C5AFCB298E, name "Raging Sword KV8" and class 1 (B) in all three
+    # inventories; the AI-ship component's inventories record the site id as
+    # their seed (+0xe0). B was also seen in game.
+    assert system_rng.crashed_ship(0xbc8fad15e8e3d333, 0xa300fc164930)["class"] == "B"
+
+    import ships
+    rng = np.random.default_rng(11)
+    seeds = rng.integers(0, 2**63, 4000, dtype=np.uint64) * np.uint64(2) + np.uint64(1)
+    n = 0
+    for ua in (0xa300fc164930, 0x2400fc164930, 0x2700fc164930, 0x0400fc164930, 0x150a1b7c03f1):
+        attrs = system_rng.galaxy.system_key_attributes(ua)
         pool = system_rng.civilian_pool(ua)
-        vec = crash_scan.pool_picks(np.array([ms], dtype=np.uint64), np.array([got["type"]]),
-                                    [e["ship_class"] for e in pool])
-        assert int(vec[0]) == got["pool_index"], (vec, got)
-    print(f"crashed ship = pool ship picked by the site seed: PASS ({len(cases)}/2 in-game, each 1-in-7 by chance; vector == scalar)")
+        picks, types, cls = crash_scan.crashed_ships(
+            seeds, ships._normalise_weights(system_rng.RACE_WEIGHTS[attrs["alien_race"]]),
+            [e["ship_class"] for e in pool], ua, system_rng.CLASS_PROBABILITIES[attrs["wealth_class"]])
+        for s, p, t, c in zip(seeds[:800].tolist(), picks.tolist(), types.tolist(), cls.tolist()):
+            one = system_rng.crashed_ship(s, ua)
+            assert (one["pool_index"], one["type"], one["class"]) == (p, t, "CBAS"[c] if c >= 0 else None), (hex(ua), hex(s))
+            n += 1
+    print(f"crashed ship = pool ship, class from the site seed: PASS (2/2 designs in game, "
+          f"class B live; vector == scalar on {n} random sites in 5 systems)")
 
 
 def validate_vector_scan():

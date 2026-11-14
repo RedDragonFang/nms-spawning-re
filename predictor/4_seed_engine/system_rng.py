@@ -222,28 +222,42 @@ def inventory_class(seed, wealth):
     return None  # the game leaves the class unchanged (default C)
 
 
-def crashed_ship(mseed, packed_ua):
-    """DRAFT: the ship at a DistressSignal site (mSeed = site id).
+def crashed_ship(mseed, packed_ua, g=GLOBALS):
+    """The ship at a DistressSignal site (mSeed = site id). Scalar reference.
 
-    type  = race-weighted roll on scrambled(mSeed)                 3/3 sightings
-    pool  = the next draw picks one of the system pool's ships of
-            that type, k = (s0 * n) >> 32; the ship IS that pool
-            entry (seed, parts, name)                              2/2 (live
-            resource seed of a visited crashed Shuttle; name of a claimed Fighter).
-            That draw also decided the site's slot (200..209), so it is always
-            ~0.205: every crashed ship of a type in a system is the same design.
-    class = FUN_1404da470 roll on the mSeed with the system wealth  2/2 sightings,
-            but it shares the type roll's draw, so S lands only on Shuttles and
-            Exotics in ordinary systems; doubtful. The roll on the pool seed
-            gave A for the B-class Shuttle, so that isn't it either.
+    Read from the game code (build 26540391):
+    cGcRegionDecoratorBuildings::SpawnProceduralShipwreck (FUN_1412bb9a0) asks
+    the AI-ship manager for a ship with FUN_14175bf10(mgr, 1, 0, 0xb, matrix,
+    &mSeed); with no ship recorded for the building:
+      type  = race-weighted roll on draw 1 of scrambled(mSeed);
+      Sail  = a Shuttle becomes a Sail when the pool's class-8 hash test on
+              (mSeed ^ system address) passes (p = 0.1; flag solar+0x2e17 clear);
+      pool  = draw 2 picks members[(s0 * n) >> 32] of the pool ships of that
+              type, or entry (s0 * 21) >> 32 of the whole pool when none.
+    The spawned AI ship's three inventories are then rebuilt by FUN_1412cf900
+    with seed = building +0xa0 (the mSeed): FUN_14174e7e0 -> FUN_1404d78c0
+    (class argument 4) -> class roll FUN_1404da470 on the mSeed and the system
+    wealth; pool type Royal/Alien forces S.
+
+    Draw 1 feeds both the type and the class roll, so class follows type
+    (S only on the type at the top of the race row). Draw 2 is the same draw
+    the slot roll used (~0.205 at every crash site), so each type has one
+    design per system. Live: the crash-visit capture holds the B-class Shuttle
+    as pool entry 14 ("Raging Sword KV8") with its inventory seed = the mSeed.
     """
     attrs = galaxy.system_key_attributes(packed_ua)
+    sys_ua = packed_ua & ~(0xF << 52)
     r = _scrambled(mseed)
     t = ships.weighted_ship_class(r, RACE_WEIGHTS[attrs["alien_race"]])
-    pool = civilian_pool(packed_ua)
+    if t == 4 and ships.special_class_override(mseed, sys_ua, t, False,
+                                               g["sail_override_probability"],
+                                               g["sail_override_class4_probability"]):
+        t = ships.SPECIAL_OVERRIDE_CLASS
+    pool = civilian_pool(sys_ua)
     members = [i for i, e in enumerate(pool) if e["ship_class"] == t]
     r._shuffle()
-    idx = members[(r.s0 * len(members)) >> 32] if members else None
-    cls = "S" if t in (6, 7) else inventory_class(mseed, attrs["wealth_class"])
-    return {"type": t, "type_name": ships.SHIP_TYPE_HUMAN_NAMES[t], "class": cls,
-            "pool_index": idx, "ship_seed": pool[idx]["seed"] if idx is not None else None}
+    idx = members[(r.s0 * len(members)) >> 32] if members else (r.s0 * len(pool)) >> 32
+    ship_type = pool[idx]["ship_class"]
+    cls = "S" if ship_type in (6, 7) else inventory_class(mseed, attrs["wealth_class"])
+    return {"type": ship_type, "type_name": ships.SHIP_TYPE_HUMAN_NAMES[ship_type],
+            "rolled_type": t, "class": cls, "pool_index": idx, "ship_seed": pool[idx]["seed"]}

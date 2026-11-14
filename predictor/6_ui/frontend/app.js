@@ -28,7 +28,7 @@ const S = {
   crash: {},          // planet index -> /api/crash-sites response
   layers: {},         // planet index -> {class: [[lat, long], ...]}
   layerOn: {},        // planet index -> [class, ...] in colour order
-  pf: { types: new Set(), pool: "", me: null, sel: null, sort: "type" },
+  pf: { types: new Set(), classes: new Set(), pool: "", me: null, sel: null, sort: "type" },
   summary: null,
   region: { rows: [], loaded: [], loading: false, sort: "system", dir: 1,
             f: { race: "", wealth: "", economy: "", conflict: "", star: "", flag: "", biomes: new Set(), part: "", style: "" } },
@@ -130,7 +130,7 @@ async function loadSystem(address, galaxy, opts = {}) {
   try {
     const d = await api("/api/system", typeof address === "object" ? { ...address, galaxy } : { address, galaxy });
     S.sys = d; S.crash = {}; S.layers = {}; S.layerOn = {}; S.summary = null;
-    S.pf = { types: new Set(), pool: "", me: null, sel: null, sort: "type" };
+    S.pf = { types: new Set(), classes: new Set(), pool: "", me: null, sel: null, sort: "type" };
     S.planet = opts.planet || d.requested_planet || null;
     if (S.planet && !d.planets.some(p => p.index === S.planet)) S.planet = null;
     $("#addr").value = d.glyphs; $("#galaxy").value = d.galaxy;
@@ -238,8 +238,10 @@ function poolHtml(s) {
 
 function crashedAt(i) {
   if (!S.summary || S.summary === "loading") return "";
-  const where = S.summary.planets.filter(p => p.by_pool[i]).map(p =>
-    `<span class="chip btnlike" data-act="find-design" data-p="${p.planet}" data-i="${i}">planet ${p.planet} × ${p.by_pool[i]}</span>`);
+  const where = S.summary.planets.filter(p => p.by_pool[i]).map(p => {
+    const by = CLASS_ORDER.split("").map(c => [c, (p.by_pool_class || {})[`${i}:${c}`] || 0]).filter(([, n]) => n);
+    return `<span class="chip btnlike" data-act="find-design" data-p="${p.planet}" data-i="${i}" title="${by.map(([c, n]) => `${n} ${c}-class`).join(", ")}">planet ${p.planet} × ${p.by_pool[i]}${by.some(([c]) => c === "S" || c === "A") ? " · " + by.filter(([c]) => c === "S" || c === "A").map(([c, n]) => `${n}${cls(c)}`).join(" ") : ""}</span>`;
+  });
   return `<div class="chips" style="margin-top:6px"><span class="dim small">Crashed on</span>${where.length ? where.join("") : '<span class="dim small">no planet</span>'}</div>`;
 }
 function summaryHtml() {
@@ -252,7 +254,7 @@ function summaryHtml() {
       <td class="num">${fmt(p.crash_sites)}</td>${types.map(t => `<td class="num">${p.by_type[t] ? fmt(p.by_type[t]) : "·"}</td>`).join("")}</tr>`;
   }).join("");
   return `<div class="tablewrap" style="margin-top:10px"><table><tr><th>Planet</th><th class="num">Crash sites</th>${types.map(t => `<th class="num">${dot(SHIP_COLOR[t] || "#888")} ${esc(t)}</th>`).join("")}</tr>${rows}</table></div>
-    <div class="dim small" style="margin-top:6px">Rolled sites before terrain checks. Type is a draft rule (3 of 3 sightings); class isn't predicted (odds ${oddsHtml(S.summary.class_odds)}; Exotics always S).</div>`;
+    <div class="dim small" style="margin-top:6px">Rolled sites before terrain checks. Type, design and class follow the game's crash-site code; checked against 3 sightings (types), 2 designs and 2 classes.</div>`;
 }
 
 function renderSystem() {
@@ -330,10 +332,11 @@ function gcKm(lat1, lon1, lat2, lon2, radius) {
 function filteredSites() {
   const d = S.crash[S.planet]; if (!d || d.loading) return [];
   const f = S.pf;
-  const rows = d.crash_sites.filter(c => (!f.types.size || f.types.has(c.type)) && (f.pool === "" || c.pool === +f.pool));
+  const rows = d.crash_sites.filter(c => (!f.types.size || f.types.has(c.type)) && (!f.classes.size || f.classes.has(c.class)) && (f.pool === "" || c.pool === +f.pool));
   if (f.me) rows.forEach(c => { c.km = gcKm(f.me[0], f.me[1], c.lat, c.long, d.radius); });
   const byType = (a, b) => typeRank(a.type) - typeRank(b.type);
-  const cmp = { type: (a, b) => byType(a, b) || b.lat - a.lat, near: (a, b) => a.km - b.km, lat: (a, b) => b.lat - a.lat }[f.sort === "near" && !f.me ? "type" : f.sort];
+  const byCls = (a, b) => CLASS_ORDER.indexOf(a.class) - CLASS_ORDER.indexOf(b.class);
+  const cmp = { cls: (a, b) => byCls(a, b) || byType(a, b), type: (a, b) => byType(a, b) || byCls(a, b) || b.lat - a.lat, near: (a, b) => a.km - b.km, lat: (a, b) => b.lat - a.lat }[f.sort === "near" && !f.me ? "type" : f.sort];
   return rows.sort(cmp);
 }
 function fmtLL(v) { return (v >= 0 ? "+" : "") + v.toFixed(2); }
@@ -377,19 +380,19 @@ function planetBody(d) {
     return `<span class="chip btnlike${i >= 0 ? " on" : ""}" data-act="layer" data-n="${esc(n)}">${i >= 0 ? dot(LAYER_COLORS[i % LAYER_COLORS.length]) : ""}${esc(n.replace(/_/g, " "))} <span class="dim">${fmt(d.building_counts[n])}</span></span>`;
   }).join("");
   const sel = f.sel && d.crash_sites.find(c => c.id === f.sel);
-  const selCard = sel ? `<div class="sel-card"><div class="big">${dot(SHIP_COLOR[sel.type] || "#888", 11)} ${esc(sel.type)}${sel.type === "Exotic" || sel.type === "Living Ship" ? " " + cls("S") : ""}
+  const selCard = sel ? `<div class="sel-card"><div class="big">${dot(SHIP_COLOR[sel.type] || "#888", 11)} ${esc(sel.type)} ${cls(sel.class)}
       <button class="btn sm" style="margin-left:auto" data-act="copy" data-v="${fmtLL(sel.lat)}, ${fmtLL(sel.long)}">Copy coordinates</button></div>
       <div class="kv"><span>Latitude, longitude</span><span class="mono">${fmtLL(sel.lat)}, ${fmtLL(sel.long)}</span>
         ${f.me ? `<span>From you</span><span>${fmt(Math.round(gcKm(f.me[0], f.me[1], sel.lat, sel.long, d.radius) * 1000))} u · latitude ${fmtLL(sel.lat - f.me[0])}, longitude ${fmtLL(((sel.long - f.me[1] + 540) % 360) - 180)}</span>` : ""}
         ${sel.pool >= 0 ? `<span>Ship</span><span>pool ship #${sel.pool + 1} · <span class="mono copy" data-act="copy" data-v="${esc(S.sys.pool[sel.pool].seed)}">${esc(S.sys.pool[sel.pool].seed)}</span></span>` : ""}
-        <span>Class</span><span>${sel.type === "Exotic" || sel.type === "Living Ship" ? "always S" : "not predicted · odds " + oddsHtml(d.class_odds)}</span>
+        <span>Class</span><span>${cls(sel.class)} ${sel.type === "Exotic" ? "· Exotics are always S" : "· rolled from the site id with the system's odds"}</span>
         <span>Site id</span><span class="mono copy" data-act="copy" data-v="${esc(sel.id)}">${esc(sel.id)}</span></div>
       ${sel.pool >= 0 && S.sys.pool[sel.pool].parts ? partChips(S.sys.pool[sel.pool].parts) : ""}</div>` : "";
   const shown = rows.slice(0, 600);
   return `
   <div class="grid map" style="margin-top:14px">
     <div class="card">
-      <h2>Crashed ships · ${fmt(d.crash_sites.length)} sites <span class="tag v">positions verified</span><span class="tag d">type draft</span><span class="sp"></span>
+      <h2>Crashed ships · ${fmt(d.crash_sites.length)} sites <span class="tag v">positions verified</span><span class="tag d">ship draft</span><span class="sp"></span>
         <span class="dim small" style="text-transform:none;letter-spacing:0">${fmt(d.sites_rolled)} building sites rolled</span></h2>
       <div class="mapbox" id="mapbox"><canvas id="map"></canvas>
         <div class="maptools"><button data-act="zoom" data-z="1.6" title="Zoom in">+</button><button data-act="zoom" data-z="0.625" title="Zoom out">−</button><button data-act="zoom" data-z="0" title="Reset view">⌂</button></div>
@@ -404,20 +407,20 @@ function planetBody(d) {
       ${selCard}
       <div class="filters">
         <div><label>Type</label><div class="chips">${types.map(t => `<span class="chip btnlike${f.types.has(t) ? " on" : ""}" data-act="ftype" data-t="${esc(t)}">${dot(SHIP_COLOR[t] || "#888")}${esc(t)}</span>`).join("")}</div></div>
+        <div><label>Class</label><div class="chips">${CLASS_ORDER.split("").map(c => `<span class="chip btnlike${f.classes.has(c) ? " on" : ""}" data-act="fcls" data-c="${c}">${cls(c)} <span class="dim">${fmt(d.crash_sites.filter(x => x.class === c).length)}</span></span>`).join("")}</div></div>
         <div><label>Ship design</label><select id="fPool"><option value="">Any</option>${[...new Set(d.crash_sites.map(c => c.pool).concat(f.pool === "" ? [] : [+f.pool]))].filter(i => i >= 0).sort((a, b) => a - b)
           .map(i => `<option value="${i}"${String(i) === String(f.pool) ? " selected" : ""}>#${i + 1} ${esc(S.sys.pool[i].type)} · ${esc(S.sys.pool[i].seed.slice(-6))}</option>`).join("")}</select></div>
         <div><label>Your position (lat, long)</label><input id="fMe" placeholder="-26.67, 97.93" value="${f.me ? f.me.join(", ") : ""}" style="width:150px"></div>
-        <div><label>Sort</label><select id="fSort">${[["type", "Type"], ["near", "Nearest"], ["lat", "Latitude"]].map(([v, l]) => `<option value="${v}"${v === f.sort ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+        <div><label>Sort</label><select id="fSort">${[["type", "Type"], ["cls", "Best class"], ["near", "Nearest"], ["lat", "Latitude"]].map(([v, l]) => `<option value="${v}"${v === f.sort ? " selected" : ""}>${l}</option>`).join("")}</select></div>
       </div>
       <div class="dim small" style="margin-bottom:6px">${fmt(rows.length)} match${rows.length === 1 ? "" : "es"}${rows.length > shown.length ? ` · showing the first ${shown.length}` : ""}
         · <a href="#" data-act="csv">Download CSV</a></div>
-      <div class="tablewrap listwrap"><table id="siteTable"><tr><th>Type</th><th class="num">Ship</th><th class="num">Lat</th><th class="num">Long</th>${f.me ? '<th class="num">Distance</th>' : ""}</tr>
-        ${shown.map(c => `<tr class="click${c.id === f.sel ? " sel" : ""}" data-act="site" data-id="${c.id}"><td>${dot(SHIP_COLOR[c.type] || "#888")} ${esc(c.type)}</td><td class="num">${c.pool >= 0 ? "#" + (c.pool + 1) : "—"}</td>
+      <div class="tablewrap listwrap"><table id="siteTable"><tr><th>Type</th><th>Class</th><th class="num">Ship</th><th class="num">Lat</th><th class="num">Long</th>${f.me ? '<th class="num">Distance</th>' : ""}</tr>
+        ${shown.map(c => `<tr class="click${c.id === f.sel ? " sel" : ""}" data-act="site" data-id="${c.id}"><td>${dot(SHIP_COLOR[c.type] || "#888")} ${esc(c.type)}</td><td>${cls(c.class)}</td><td class="num">${c.pool >= 0 ? "#" + (c.pool + 1) : "—"}</td>
           <td class="num mono">${fmtLL(c.lat)}</td><td class="num mono">${fmtLL(c.long)}</td>${f.me ? `<td class="num">${fmt(Math.round(c.km * 1000))} u</td>` : ""}</tr>`).join("")}
       </table></div>
       <div class="note" style="margin-bottom:0">Positions come from the game's building lattice and are exact for the sites it rolls. Some sites will be empty in game: the terrain check
-        (under water, too steep) isn't modelled, and each planet has one extra crash site that isn't listed. Ship type has matched 3 of 3 sightings. The ship itself is one of the system's 21 pool ships: the rule picks the same design for every crashed ship of a type in the system (2 of 2 checked in game), so its seed and parts are shown.</div>
-      <div class="note" style="margin-bottom:0">Class isn't predicted yet. Odds for any ship in this system: ${oddsHtml(d.class_odds)}. Exotics are always S.</div>
+        (under water, too steep) isn't modelled, and each planet has one extra crash site that isn't listed. The ship follows the game's crash-site code: its type and class come from the same roll on the site id, and it is one of the system's 21 pool ships, the same design for every crashed ship of a type in the system. Checked in game: 3 types, 2 designs, 2 classes (one also read from game memory).</div>
     </div>
   </div>`;
 }
@@ -446,8 +449,8 @@ async function toggleLayer(name) {
 }
 function downloadCsv() {
   const d = S.crash[S.planet], rows = filteredSites();
-  const lines = ["type,pool_ship,ship_seed,latitude,longitude,site_id" + (S.pf.me ? ",distance_u" : "")]
-    .concat(rows.map(c => [c.type, c.pool + 1, c.pool >= 0 ? S.sys.pool[c.pool].seed : "", c.lat, c.long, c.id].concat(S.pf.me ? [Math.round(c.km * 1000)] : []).join(",")));
+  const lines = ["type,class,pool_ship,ship_seed,latitude,longitude,site_id" + (S.pf.me ? ",distance_u" : "")]
+    .concat(rows.map(c => [c.type, c.class, c.pool + 1, c.pool >= 0 ? S.sys.pool[c.pool].seed : "", c.lat, c.long, c.id].concat(S.pf.me ? [Math.round(c.km * 1000)] : []).join(",")));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/csv" }));
   a.download = `crashed-ships-${S.sys.planets.find(p => p.index === d.planet).glyphs}.csv`;
@@ -507,7 +510,7 @@ class PlanetMap {
   }
   hover(x, y) {
     const p = this.pick(x, y), [lat, lon] = this.unproject(x, y);
-    this.tip.innerHTML = p ? `${dot(SHIP_COLOR[p.type] || "#888")} <b>${esc(p.type)}</b>${p.pool >= 0 ? ` #${p.pool + 1}` : ""} &nbsp;<span class="mono">${fmtLL(p.lat)}, ${fmtLL(p.long)}</span>` : `<span class="mono dim">${fmtLL(lat)}, ${fmtLL(lon)}</span>`;
+    this.tip.innerHTML = p ? `${dot(SHIP_COLOR[p.type] || "#888")} <b>${esc(p.type)}</b> ${cls(p.class)}${p.pool >= 0 ? ` #${p.pool + 1}` : ""} &nbsp;<span class="mono">${fmtLL(p.lat)}, ${fmtLL(p.long)}</span>` : `<span class="mono dim">${fmtLL(lat)}, ${fmtLL(lon)}</span>`;
     this.tip.classList.remove("hidden");
     const tw = this.tip.offsetWidth;
     this.tip.style.left = Math.max(4, Math.min(this.w - tw - 4, x + 14)) + "px"; this.tip.style.top = Math.max(4, y - 34) + "px";
@@ -684,9 +687,10 @@ const ACTIONS = {
   step: el => { const s = S.sys, n = s.system + (+el.dataset.d); if (n < 1 || n > 4095) return;
     loadSystem({ x: s.region[0], y: s.region[1], z: s.region[2], system: n }, s.galaxy, { tab: "system" }); },
   summary: () => loadSummary(),
-  "find-design": el => { S.planet = +el.dataset.p; S.pf = { types: new Set(), pool: el.dataset.i, me: S.pf.me, sel: null, sort: S.pf.me ? "near" : "type" }; renderSystem(); setTab("planet"); },
+  "find-design": el => { S.planet = +el.dataset.p; S.pf = { types: new Set(), classes: new Set(), pool: el.dataset.i, me: S.pf.me, sel: null, sort: S.pf.me ? "near" : "type" }; renderSystem(); setTab("planet"); },
   "region-here": () => { const s = S.sys; setTab("region"); loadRegion(s.region[0], s.region[1], s.region[2], s.galaxy, 0); },
   layer: el => toggleLayer(el.dataset.n),
+  fcls: el => { const c = el.dataset.c, set = S.pf.classes; set.has(c) ? set.delete(c) : set.add(c); renderPlanet(); },
   ftype: el => { const t = el.dataset.t, set = S.pf.types; set.has(t) ? set.delete(t) : set.add(t); renderPlanet(); },
   fbiome: el => { const b = el.dataset.b, set = S.region.f.biomes; set.has(b) ? set.delete(b) : set.add(b); renderRegion(); },
   site: el => { S.pf.sel = el.dataset.id; const c = S.crash[S.planet].crash_sites.find(x => x.id === S.pf.sel); renderPlanet(); if (map && c) map.focus(c.lat, c.long); },
