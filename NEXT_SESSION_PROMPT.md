@@ -1,4 +1,4 @@
-# Next session: find the crashed ship's own seed
+# Next session: crashed-ship class
 
 Paste everything below the line into a fresh Claude Code session started in this repo.
 
@@ -15,11 +15,12 @@ You're continuing a reverse-engineering project that predicts No Man's Sky spawn
 2. `md5sum work/bin-26540391/NMS.exe` must be `02a844201976f3cd08c582312433f3bf` and match the Steam copy. If not, the game updated: tell me first.
 3. Baseline from `predictor/` with `../.venv/bin/python -B 5_validation/validate_*.py`. All pass except `validate_expert_boundaries.py` (needs a capture). SKIP lines are lost fixtures, not passes.
 
-## Main task: the crashed ship's seed
+## Main task: crashed-ship class, and confirm one design per type
 
-A claimed crashed ship keeps a seed that is **not** the site mSeed: the save's Fighter `0xF69A262062476CDC` and Explorer `0x1821B5E45320E751` are named "Areya HO7" and "Ageol QG3" by the game's name generator, the names seen at sites `0x656ea697efa2697e` and `0x49d8774ad0a1153d`. No simple RNG path from the mSeed reaches them (negatives in the finding).
-- Find who sets the crashed ship node's seed. Lead: `FUN_141015eb0` copies it from the scene node (`FUN_14187a6c0(node)+0x10`) into the interaction object (`+0x58`), which `FUN_1408f84e0` then uses for name and class.
-- Once found, gate it on the two names above, then switch the app's crash-site class (now labelled "unconfirmed") to the true seed. Every visited crashed ship shows its name, so names are a free in-game check.
+Crashed ships are the system's pool ships (2/2): type from draw 1 of `scrambled(site id)`, pool entry from draw 2. Draw 2 is also the slot draw, so the rule gives one design per type per system. Read `okf/findings/ship-inventory-class-roll-26540391.md` first.
+- **Class is open.** The roll on the pool seed gave A for the B-class Shuttle; the roll on the site seed fits 2/2 but is tied to type (S only on Shuttles/Exotics), which players contradict. Read the class from a live crashed ship (ship data `+0x980`, class `+0x100`) in a capture next to a crash site of known class, then find the seed it was rolled from.
+- "Ageol QG3" (`0x1821B5E45320E751`) is in no pool of its region: check the 5.97 sighting's system/site.
+- Ask me to visit two crashed ships of one type in one system: different designs would disprove the rule.
 
 ## Other open work
 

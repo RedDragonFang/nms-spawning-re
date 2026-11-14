@@ -511,6 +511,30 @@ def main():
     validate_override_chain_samples()
     validate_live_terrain_context()
     validate_vector_scan()
+    validate_crashed_ship_design()
+
+
+def validate_crashed_ship_design():
+    """A crashed ship is a pool ship: next draw after the type roll picks it."""
+    import numpy as np
+
+    import crash_scan
+    import system_rng
+
+    cases = (  # (system, site mSeed, ship seed seen in game, how it was seen)
+        (0xa300fc164930, 0xbc8fad15e8e3d333, 0x7CC040C5AFCB298E,
+         "SHUTTLE_PROC resource seed in snap-20261112-210736-crash-visit, at the site"),
+        (0x2400fc164930, 0x656ea697efa2697e, 0xF69A262062476CDC,
+         "claimed Fighter in the save; game name generator gives 'Areya HO7', the name seen at the site"),
+    )
+    for ua, ms, want, _how in cases:
+        got = system_rng.crashed_ship(ms, ua)
+        assert got["ship_seed"] == want, (hex(ms), got)
+        pool = system_rng.civilian_pool(ua)
+        vec = crash_scan.pool_picks(np.array([ms], dtype=np.uint64), np.array([got["type"]]),
+                                    [e["ship_class"] for e in pool])
+        assert int(vec[0]) == got["pool_index"], (vec, got)
+    print(f"crashed ship = pool ship picked by the site seed: PASS ({len(cases)}/2 in-game, each 1-in-7 by chance; vector == scalar)")
 
 
 def validate_vector_scan():

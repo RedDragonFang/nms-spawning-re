@@ -31,6 +31,8 @@ def main():
     d = c.post("/api/crash-sites", json={"address": HOME, "planet": 1}).get_json()
     site = next(s for s in d["crash_sites"] if s["id"] == "0xbc8fad15e8e3d333")
     assert (site["lat"], site["long"], site["type"]) == (-32.83, 102.84, "Shuttle") and "class" not in site, site
+    home = c.post("/api/system", json={"address": HOME}).get_json()
+    assert site["pool"] == 14 and home["pool"][14]["seed"] == "0x7CC040C5AFCB298E", site   # live resource seed
     assert d["class_odds"] == {"C": 49.0, "B": 35.0, "A": 15.0, "S": 1.0}, d["class_odds"]
     assert len(d["crash_sites"]) == 422, len(d["crash_sites"])
     print("web api crash sites: PASS (422 on home planet 1, incl. the verified Shuttle; class odds by wealth)")

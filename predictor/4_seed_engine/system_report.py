@@ -10,6 +10,7 @@ Shared by the web app (6_ui/backend/app.py) and tools/search_systems.py.
   Sentinel crash-site seed         system_rng.sentinel_seed  (live-verified)
   rolled crashed-ship sites        crash_sites slot roll on every Voronoi site of a planet
   crashed ship type                race-weighted roll on the site id (3/3 types, draft)
+  crashed ship design              next draw picks a pool ship of that type (2/2, draft)
   ship class odds                  wealth row of the inventory table (per-ship class not predicted)
 """
 from __future__ import annotations
@@ -33,7 +34,7 @@ import ships
 import system_rng
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINE_VERSION = "1.2-build-26540391"
+ENGINE_VERSION = "1.3-build-26540391"
 
 DESCRIPTORS = {
     1: "models__common__spacecraft__dropships__dropship_proc.descriptor.mbin",
@@ -242,6 +243,12 @@ def _crashed_ships(scan: dict, ua: int):
     return k, types
 
 
+def _crash_pool_picks(scan: dict, k, types, ua: int):
+    """Pool index of each crashed ship (crash_scan.pool_picks)."""
+    pool = system_rng.civilian_pool(ua)
+    return crash_scan.pool_picks(scan["id"][k], types, [e["ship_class"] for e in pool])
+
+
 def class_odds(ua: int) -> dict:
     """Chance of each ship class in this system (GcInventoryTable.ClassProbabilityData,
     row = system wealth). Exotics and Living Ships are always S.
@@ -255,7 +262,8 @@ def class_odds(ua: int) -> dict:
 
 def planet_crash_sites(ua: int, planet: int) -> dict:
     """Every slot-rolled DistressSignal site on a planet (planet = UA digit 1..),
-    with lat/long and the crashed ship's predicted type, the system's class odds,
+    with lat/long, the crashed ship's predicted type and its design (`pool` = index
+    into the system report's 21-ship pool, same seed and parts), the system's class odds,
     and the number of rolled sites of every other building class.
 
     Not modelled: terrain/water acceptance (a site under water or on steep ground
@@ -264,10 +272,13 @@ def planet_crash_sites(ua: int, planet: int) -> dict:
     """
     pua = _planet_ua(ua, planet)
     scan = planet_scan(pua)
-    k, types = _crashed_ships(scan, pua & ~(0xF << 52))
-    sites = [{"id": f"{sid:#018x}", "lat": round(la, 2), "long": round(lo, 2), "type": SHIP_TYPE_NAMES[t]}
-             for sid, la, lo, t in zip(scan["id"][k].tolist(), scan["lat"][k].tolist(),
-                                       scan["long"][k].tolist(), types.tolist())]
+    sua = pua & ~(0xF << 52)
+    k, types = _crashed_ships(scan, sua)
+    picks = _crash_pool_picks(scan, k, types, sua)
+    sites = [{"id": f"{sid:#018x}", "lat": round(la, 2), "long": round(lo, 2), "type": SHIP_TYPE_NAMES[t],
+              "pool": p}
+             for sid, la, lo, t, p in zip(scan["id"][k].tolist(), scan["lat"][k].tolist(),
+                                          scan["long"][k].tolist(), types.tolist(), picks.tolist())]
     counts = np.bincount(scan["building_class"], minlength=len(cs.BUILDING_CLASS_NAMES))
     return {"ua": f"{pua:#014x}", "planet": planet, "planet_seed": f"{scan['seed']:#018x}",
             "radius": scan["radius"], "sites_rolled": scan["total"], "crash_sites": sites,
@@ -292,11 +303,14 @@ def system_crash_summary(ua: int) -> dict:
     ua &= ~(0xF << 52)
     out = []
     for planet in range(1, len(galaxy.planet_layout_from_address(ua)) + 1):
-        k, types = _crashed_ships(planet_scan(ua | (planet << 52)), ua)
+        scan = planet_scan(ua | (planet << 52))
+        k, types = _crashed_ships(scan, ua)
+        picks = _crash_pool_picks(scan, k, types, ua)
         tally = {}
         for t in types.tolist():
             tally[SHIP_TYPE_NAMES[t]] = tally.get(SHIP_TYPE_NAMES[t], 0) + 1
-        out.append({"planet": planet, "crash_sites": int(k.size), "by_type": tally})
+        by_pool = np.bincount(picks[picks >= 0], minlength=21).tolist()
+        out.append({"planet": planet, "crash_sites": int(k.size), "by_type": tally, "by_pool": by_pool})
     return {"ua": f"{ua:#014x}", "class_odds": class_odds(ua), "planets": out}
 
 

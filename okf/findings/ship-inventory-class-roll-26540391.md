@@ -109,6 +109,20 @@ Consequences:
 
 Emulator additions for this: TLS block for guarded statics (`gs:[0x58]`), `__stdio_common_vsprintf`/`vsnprintf_s`, and CRT string stubs.
 
+## The crashed ship is a pool ship (2026-11-13, later)
+
+In the crash-visit snapshot, the scene node table (`*(0x146efe830)`: `+0x90` entry pointers, `+0xe8` handle→index; node data `**(entry+0x28)`, cTkSeed at `+0x10`, valid byte `+0x18`) holds 49,581 nodes but only 76 distinct seeds: the seed belongs to the loaded procedural resource. The only ship resource (`_SHUTTLE_SINGLE`) has seed `0x7CC040C5AFCB298E`, which is **pool entry 14 of the home system** (a Shuttle). The claimed Fighter "Areya HO7" `0xF69A262062476CDC` is **pool entry 4 of `0x2400fc164930`** (a Fighter). So crashed ships are the system's pool ships.
+
+Rule that fits both: type from the first draw of `scrambled(mSeed)` (as before), then pool entry = `members[(s0·n)>>32]` from the second draw, where `members` are the pool indices of that type. Both give position 1 of 7.
+
+Caveat: that second draw is the one the slot roll used to make the site a DistressSignal (slot 200..209), so it is always about 0.200..0.210 at crash sites. In effect the rule says **every crashed ship of a given type in a system is the same design**: position 1 when the type has 7 pool ships, 0 when it has 3. The two matches each had a 1-in-7 chance, so the evidence is about 1 in 49 against coincidence, but it tests only this "one design per type" form. Gate `validate_crashed_ship_design`; app and `system_rng.crashed_ship` give the pool index.
+
+Not explained:
+- "Ageol QG3" `0x1821B5E45320E751` is in no pool of systems 1..599 of its region. The sighting was matched to site `0x49d8774ad0a1153d` offline (15 m) in a 5.97 log, so the site or system may be wrong, or the ship came from elsewhere.
+- **Class:** the roll on the pool seed gives A for the Shuttle seen as B. The roll on the mSeed gives B and C (2/2) but is tied to the type. Neither works; class remains open. Next: read the crashed ship's inventory class in a snapshot (ship data `+0x980`, class `+0x100`) next to a crash site with a known class.
+
+Test in game: two crashed Fighters (or Haulers, Shuttles…) in one ordinary system that look different disprove the one-design-per-type rule.
+
 ## In-game test
 
 In a non-pirate system: a crashed Hauler above C class, or a crashed A/S Fighter, falsifies the rule. Three or four more crashed ships with class noted (any type) would settle it either way.

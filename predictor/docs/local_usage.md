@@ -80,11 +80,14 @@ What to expect in game:
   advance held a crashed ship at the predicted coordinates (B-class Shuttle,
   2026-11-12).
 - Ship type is a draft rule (3 of 3 sightings).
-- Class isn't predicted per site. Each ship rolls its class from its own seed
-  with the system's odds (shown, from the game's inventory table and the
-  system's wealth), so any type can be any class; Exotics are always S. The
-  crashed ship's seed isn't the site seed (see
-  `okf/findings/ship-inventory-class-roll-26540391.md`).
+- The crashed ship is one of the system's 21 pool ships, so the map shows which
+  pool ship (#1–21), its seed and its parts. The rule gives every crashed ship
+  of a type in a system the same design (2 of 2 checked in game; two crashed
+  Fighters in one system that look different would disprove it). "Find crashed ships on every planet" on the System tab lists
+  where each pool ship lies crashed, including the Exotic.
+- Class isn't predicted. The app shows the system's odds (game inventory table
+  by wealth); Exotics are always S. See
+  `okf/findings/ship-inventory-class-roll-26540391.md`.
 - Terrain and water checks aren't modelled, so some sites will be under water or
   empty.
 - Each planet also has one override crash site that isn't listed.

@@ -198,3 +198,38 @@ def weighted_types(seeds, weights):
         done |= hit
         threshold = threshold - v
     return out
+
+
+def second_draw(seeds):
+    """Second shuffle word of cTkPersonalRNG.reseed_scrambled(seed), per seed."""
+    low, high = seeds & _M32, seeds >> np.uint64(32)
+    rot = ((low >> np.uint64(16)) | (low << np.uint64(16))) & _M32
+    w = (low + (low == 0)) * _RNG_K + (rot ^ high ^ low)
+    s0, s1 = w & _M32, w >> np.uint64(32)
+    return (s0 * _RNG_K + s1) & _M32
+
+
+def pool_picks(seeds, types, pool_types):
+    """Index into the system pool of the crashed ship at each site.
+
+    After the type roll, the next draw of scrambled(site id) picks one of the
+    pool's ships of that type: k = (s0 * n) >> 32. -1 when the pool has none.
+
+    That draw is the same one the slot roll used to make the site a
+    DistressSignal (slots 200..209), so it is always about 0.200..0.210 here:
+    k = 1 when the type has 7 pool ships, 0 when it has 3. In effect every
+    crashed ship of a type in a system is the same design. 2/2 in game (each
+    a 1-in-7 chance): a visited Shuttle's live resource seed and a claimed
+    Fighter's name.
+    """
+    pool_types = np.asarray(pool_types)
+    draw = second_draw(seeds)
+    out = np.full(seeds.shape, -1, dtype=np.int64)
+    for t in np.unique(types):
+        members = np.nonzero(pool_types == t)[0]
+        if not members.size:
+            continue
+        sel = types == t
+        k = ((draw[sel] * np.uint64(members.size)) >> np.uint64(32)).astype(np.int64)
+        out[sel] = members[k]
+    return out
