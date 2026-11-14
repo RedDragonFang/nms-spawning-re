@@ -251,7 +251,7 @@ function summaryHtml() {
       <td class="num">${exotic || "·"}</td><td class="dim small">${Object.entries(types).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${esc(t)} ${n}`).join(" · ")}</td></tr>`;
   }).join("");
   return `<div class="tablewrap" style="margin-top:10px"><table><tr><th>Planet</th><th class="num">Crash sites</th>${CLASS_ORDER.split("").map(c => `<th class="num">${cls(c)}</th>`).join("")}<th class="num">Exotic</th><th>Types</th></tr>${rows}</table></div>
-    <div class="dim small" style="margin-top:6px">Rolled sites before terrain checks. Type is a draft rule (3/3 sightings); class is unconfirmed.</div>`;
+    <div class="dim small" style="margin-top:6px">Rolled sites before terrain checks. Type is a draft rule (3 of 3 sightings); class is a guess.</div>`;
 }
 
 function renderSystem() {
@@ -385,7 +385,7 @@ function planetBody(d) {
   return `
   <div class="grid map" style="margin-top:14px">
     <div class="card">
-      <h2>Crashed ships · ${fmt(d.crash_sites.length)} sites <span class="tag v">positions verified</span><span class="tag d">class unconfirmed</span><span class="sp"></span>
+      <h2>Crashed ships · ${fmt(d.crash_sites.length)} sites <span class="tag v">positions verified</span><span class="tag d">type draft · class unconfirmed</span><span class="sp"></span>
         <span class="dim small" style="text-transform:none;letter-spacing:0">${fmt(d.sites_rolled)} building sites rolled</span></h2>
       <div class="mapbox" id="mapbox"><canvas id="map"></canvas>
         <div class="maptools"><button data-act="zoom" data-z="1.6" title="Zoom in">+</button><button data-act="zoom" data-z="0.625" title="Zoom out">−</button><button data-act="zoom" data-z="0" title="Reset view">⌂</button></div>

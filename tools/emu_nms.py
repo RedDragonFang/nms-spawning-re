@@ -8,6 +8,8 @@ inputs are runtime state, e.g. the galaxy region generator FUN_141391480.
 
 Usage (needs unicorn: `uv run --no-project --with unicorn python tools/emu_nms.py ...`):
     emu_nms.py EXE SNAPDIR region-count 0xa300fc164930 [...]
+    emu_nms.py EXE SNAPDIR ship-name 0xF69A262062476CDC[:TYPE] [...]
+Wrapper with a memory cap: tools/emu.sh (same arguments).
 """
 import bisect
 import json
@@ -68,6 +70,44 @@ MATH_D = {"floor": math.floor, "sqrt": math.sqrt, "cos": math.cos, "exp": math.e
 MATH_D2 = {"pow": math.pow}
 
 
+def _wstr(e, va, text):
+    e.mwrite(va, text.encode("latin1", "replace") + b"\0")
+
+
+def _cmp(a, b):
+    return (a > b) - (a < b)
+
+
+def _find(e, hay_va, needle, last=False):
+    hay = e.cstr(hay_va)
+    i = hay.rfind(needle) if last else hay.find(needle)
+    return hay_va + i if i >= 0 else 0
+
+
+# CRT string functions by import name: f(emu, rcx, rdx, r8)
+STR_FUNCS = {
+    "strcpy": lambda e, a, b, n: (_wstr(e, a, e.cstr(b)), e._ret(rax=a)),
+    "strncpy": lambda e, a, b, n: (e.mwrite(a, e.cstr(b).encode("latin1")[:n].ljust(n, b"\0")) if n else None, e._ret(rax=a)),
+    "strcat": lambda e, a, b, n: (_wstr(e, a, e.cstr(a) + e.cstr(b)), e._ret(rax=a)),
+    "strncat": lambda e, a, b, n: (_wstr(e, a, e.cstr(a) + e.cstr(b)[:n]), e._ret(rax=a)),
+    "strcmp": lambda e, a, b, n: e._ret(rax=_cmp(e.cstr(a), e.cstr(b))),
+    "strncmp": lambda e, a, b, n: e._ret(rax=_cmp(e.cstr(a)[:n], e.cstr(b)[:n])),
+    "_stricmp": lambda e, a, b, n: e._ret(rax=_cmp(e.cstr(a).lower(), e.cstr(b).lower())),
+    "_strnicmp": lambda e, a, b, n: e._ret(rax=_cmp(e.cstr(a)[:n].lower(), e.cstr(b)[:n].lower())),
+    "strstr": lambda e, a, b, n: e._ret(rax=_find(e, a, e.cstr(b))),
+    "strchr": lambda e, a, b, n: e._ret(rax=_find(e, a, chr(b & 0xFF))),
+    "strrchr": lambda e, a, b, n: e._ret(rax=_find(e, a, chr(b & 0xFF), last=True)),
+    "toupper": lambda e, a, b, n: e._ret(rax=ord(chr(a & 0xFF).upper()) if a < 128 else a),
+    "tolower": lambda e, a, b, n: e._ret(rax=ord(chr(a & 0xFF).lower()) if a < 128 else a),
+    "isalpha": lambda e, a, b, n: e._ret(rax=int(a < 128 and chr(a).isalpha())),
+    "isdigit": lambda e, a, b, n: e._ret(rax=int(a < 128 and chr(a).isdigit())),
+    "isspace": lambda e, a, b, n: e._ret(rax=int(a < 128 and chr(a).isspace())),
+    "isupper": lambda e, a, b, n: e._ret(rax=int(a < 128 and chr(a).isupper())),
+    "islower": lambda e, a, b, n: e._ret(rax=int(a < 128 and chr(a).islower())),
+    "isalnum": lambda e, a, b, n: e._ret(rax=int(a < 128 and chr(a).isalnum())),
+}
+
+
 class Emu:
     def __init__(self, exe, snapdir, verbose=False):
         self.pe = PE(exe)
@@ -88,6 +128,11 @@ class Emu:
         # minimal TEB: self pointer, stack bounds
         self.uc.mem_write(TEB + 0x30, struct.pack("<Q", TEB))
         self.uc.mem_write(TEB + 0x08, struct.pack("<QQ", STACK + STACK_SIZE, STACK))
+        # TLS: gs:[0x58] -> slot array, slot 0 -> block whose static-init epoch (+0x1d48)
+        # is "newer than everything", so guarded statics take their fast path.
+        self.uc.mem_write(TEB + 0x58, struct.pack("<Q", TEB + 0x1000))
+        self.uc.mem_write(TEB + 0x1000, struct.pack("<Q", TEB + 0x2000))
+        self.uc.mem_write(TEB + 0x2000 + 0x1D48, struct.pack("<I", 0x7FFFFFFF))
         self.uc.reg_write(UC_X86_REG_GS_BASE, TEB)
         self.uc.hook_add(UC_HOOK_MEM_UNMAPPED, self._on_unmapped)
         self.slots = self._import_slots()
@@ -244,9 +289,68 @@ class Emu:
             self._ret(rax=0)
         elif name in ("GetTickCount64", "GetTickCount", "QueryPerformanceCounter"):
             self._ret(rax=0)
+        elif name == "__stdio_common_vsprintf":
+            # (options, buffer, count, format, locale, va_list)
+            sp = uc.reg_read(UC_X86_REG_RSP)
+            va = struct.unpack("<Q", self.mread(sp + 0x30, 8))[0]
+            text = self._printf(self.cstr(uc.reg_read(UC_X86_REG_R9)), va).encode("latin1", "replace")
+            if rdx and r8:
+                self.mwrite(rdx, text[:r8 - 1] + b"\0")
+            self._ret(rax=len(text))
+        elif name == "__stdio_common_vsnprintf_s":
+            # (options, buffer, size, max_count, format, locale, va_list)
+            sp = uc.reg_read(UC_X86_REG_RSP)
+            fmt, _, va = struct.unpack("<QQQ", self.mread(sp + 0x28, 24))
+            text = self._printf(self.cstr(fmt), va).encode("latin1", "replace")
+            if rdx and r8:
+                self.mwrite(rdx, text[:r8 - 1] + b"\0")
+            self._ret(rax=min(len(text), max(r8 - 1, 0)))
+        elif name in ("strlen",):
+            self._ret(rax=len(self.cstr(rcx)))
+        elif name in STR_FUNCS:
+            STR_FUNCS[name](self, rcx, rdx, r8)
         else:
             uc.emu_stop()
             raise RuntimeError(f"unhandled import {name}")
+
+    def cstr(self, va, limit=0x1000):
+        out = bytearray()
+        while len(out) < limit:
+            chunk = self.mread(va + len(out), 0x40)
+            i = chunk.find(b"\0")
+            if i >= 0:
+                return (out + chunk[:i]).decode("latin1")
+            out += chunk
+        return out.decode("latin1")
+
+    def _printf(self, fmt, va):
+        """Minimal C printf over a Windows x64 va_list (8-byte slots)."""
+        import re
+        args = iter(range(va, va + 8 * 64, 8))
+
+        def sub(m):
+            flags, width, prec, length, conv = m.groups()
+            if conv == "%":
+                return "%"
+            raw = struct.unpack("<Q", self.mread(next(args), 8))[0]
+            if conv == "s":
+                v = self.cstr(raw) if raw else "(null)"
+                return ("%" + flags + width + (("." + prec) if prec else "") + "s") % v
+            if conv == "c":
+                return chr(raw & 0xFF)
+            if conv in "fgeE":
+                return ("%" + flags + width + (("." + prec) if prec else "") + conv) % _f64(raw)
+            wide = length in ("ll", "I64", "z", "j", "t")
+            if conv in "di":
+                v = raw if wide else raw & 0xFFFFFFFF
+                bits = 64 if wide else 32
+                v -= (1 << bits) if v >> (bits - 1) else 0
+            else:
+                v = raw if wide or conv == "p" else raw & 0xFFFFFFFF
+            py = {"u": "d", "i": "d", "p": "x"}.get(conv, conv)
+            return ("%" + flags + width + (("." + prec) if prec else "") + py) % v
+
+        return re.sub(r"%([-+ #0]*)(\d*)(?:\.(\d+))?(ll|l|h|hh|I64|z|j|t)?([sdiuxXcfgeEp%])", sub, fmt)
 
     def _map_image(self):
         # map the whole image range lazily via the hook (PE + snapshot overlay)
@@ -313,6 +417,23 @@ def region_count(emu, region_ua):
     return count
 
 
+def ship_name(emu, seed, ship_type=0):
+    """FUN_140eadaf0: the game's procedural ship name for a seed (UTF-8).
+
+    Called by the ship-data generator FUN_1408f9650 with the ship's own seed.
+    Checked: owned-ship seeds from the save give the names seen in game
+    ("Areya HO7", "Ageol QG3"). Most ship types share one naming style; types 7
+    and 9 use their own.
+    """
+    g = struct.unpack("<Q", emu.mread(0x146F6C288, 8))[0]
+    mark = emu.brk
+    a, b = emu.alloc(0x400), emu.alloc(0x400)
+    emu.call(0x140EADAF0, g + 0xCD0, seed, a, b, ship_type)
+    out = [emu.read(x, 0x100).split(b"\0")[0].decode("utf8", "replace") for x in (a, b)]
+    emu.brk = mark
+    return out[0] or out[1]
+
+
 if __name__ == "__main__":
     exe, snap, cmd = sys.argv[1:4]
     emu = Emu(exe, snap, verbose=True)
@@ -330,6 +451,11 @@ if __name__ == "__main__":
                 r["error"] = str(e)[:200]
         json.dump(rows, open(sys.argv[5], "w"))
         print(f"{len(rows)} regions in {time.time() - t:.0f}s", file=sys.stderr)
+    if cmd == "ship-name":
+        # ship-name SEED [TYPE] ...  e.g. ship-name 0xF69A262062476CDC
+        for a in sys.argv[4:]:
+            seed, _, typ = a.partition(":")
+            print(f"{int(seed, 16):#018x} {ship_name(emu, int(seed, 16), int(typ or 0))!r}")
     if cmd == "region-count":
         for a in sys.argv[4:]:
             ua = int(a, 16) & ~(0xFFF << 40) & ~(0xF << 52)  # system 0, planet 0

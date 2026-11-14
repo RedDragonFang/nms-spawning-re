@@ -79,9 +79,9 @@ What to expect in game:
 - The listed positions are the game's own site positions. A site picked in
   advance held a crashed ship at the predicted coordinates (B-class Shuttle,
   2026-11-12).
-- Ship type is a draft rule: 3 of 3 sightings. Class is unconfirmed: it matched
-  2 of 2, but the rule ties class to type (see
-  `okf/findings/ship-inventory-class-roll-26540391.md`).
+- Ship type is a draft rule (3 of 3 sightings). Class is a guess: a claimed
+  crashed ship keeps its own seed, which is not the site seed the class is
+  rolled from (see `okf/findings/ship-inventory-class-roll-26540391.md`).
 - Terrain and water checks aren't modelled, so some sites will be under water or
   empty.
 - Each planet also has one override crash site that isn't listed.
