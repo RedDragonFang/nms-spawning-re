@@ -15,6 +15,9 @@ FUN_141216440 is Threefry4x64-20 keyed by the voxel address; SSI selects a uint3
 lane. planet_key_attributes() ports the count-relevant FUN_141216950 path, and
 planet_layout() ports FUN_1412174f0's seed/type loop.
 """
+import math
+import struct
+
 from game_globals import solar_values
 from prng import cTkPersonalRNG, cTkSeed, KI_RAND_CONTEXT as K
 
@@ -117,117 +120,141 @@ def _key_attribute_rng(packed_ua):
     return rng
 
 
-def system_key_attributes(packed_ua):
-    """Generate the address-derived StarSystemKeyAttributes core.
+def _f32(x):
+    return struct.unpack("<f", struct.pack("<f", x))[0]
 
-    The enum field order is confirmed by the ReNMS structure and
-    FUN_141216950's output writes. The NMS 5.97 runtime probability tables are
-    loaded from the versioned read-only extraction in data/game_globals.
+
+def _u01(rng):
+    """(float)((double)s0 * 2^-32), the game's float draw."""
+    return _f32(rng.s0 * 2.3283064370807974e-10)
+
+
+REGION_PRIME_COUNT = 120        # FUN_141354330: +0x70
+REGION_PURPLE_START = 1000      # +0x7c (zero-based system index)
+REGION_PURPLE_COUNT = 65        # +0x78
+CORE_RADIUS = 8.0               # DAT_14533d814
+CENTRE_RANGE = 1440.0
+
+
+def region_key_counts(packed_ua):
+    """FUN_141354330: the region's index ranges for StarSystemKeyAttributes.
+
+    prime (guide stars), black_hole and atlas are 120/1/1, or 0 inside the core
+    (|x,y,z| < 8 regions). centre: within 1440 regions of the centre the first
+    `centre` systems get an extra coloured-star roll (120 at the core edge,
+    falling to 0 at 1440).
     """
-    packed = packed_ua & ~(0xF << 52)
-    system_index = ((packed >> 40) & 0xFFF) - 1
-    rng = _key_attribute_rng(packed)
-    tag = 0
-    anomaly = 0
-    star_type = 0
-    has_star_override = False
+    x = ((packed_ua & 0xFFF) ^ 0x800) - 0x800
+    z = (((packed_ua >> 12) & 0xFFF) ^ 0x800) - 0x800
+    y = (((packed_ua >> 24) & 0xFF) ^ 0x80) - 0x80
+    d = _f32(float(int(math.sqrt(float(x * x + y * y + z * z))) & M32))
+    core = d < CORE_RADIUS
+    centre = 0
+    if d < CENTRE_RANGE and CORE_RADIUS < d:
+        k = int(_f32(_f32(_f32(d - CORE_RADIUS) * 120.0) / CENTRE_RANGE))
+        centre = 120 - min(max(k, 0), 120)
+    return {"prime": 0 if core else REGION_PRIME_COUNT, "black_hole": 0 if core else 1,
+            "atlas": 0 if core else 1, "centre": centre, "core": core}
 
-    if system_index < 120:
-        # The first 120 systems in a voxel use the prime-system count path.
+
+def canonical_ua(packed_ua):
+    """FUN_141355660's clamp: X and Z to [-2047, 2047], Y to [-127, 127]
+    (so the never-used edge values -2048 / -128 alias their neighbours)."""
+    x = ((packed_ua & 0xFFF) ^ 0x800) - 0x800
+    z = (((packed_ua >> 12) & 0xFFF) ^ 0x800) - 0x800
+    y = (((packed_ua >> 24) & 0xFF) ^ 0x80) - 0x80
+    x, z, y = max(x, -2047), max(z, -2047), max(y, -127)
+    return (packed_ua & ~0xFFFFFFFF) | (x & 0xFFF) | (z & 0xFFF) << 12 | (y & 0xFF) << 24
+
+
+def system_key_attributes(packed_ua):
+    """StarSystemKeyAttributes from the address (build 26540391 FUN_141354ac0,
+    called through FUN_1413545b0 with the region counts of FUN_141354330).
+
+    Checked field by field against the game's own function run in an emulator
+    (tools/emu_nms.py key-attrs). Not modelled: runtime changes (a wealth bump
+    from discovered settlement stats, Atlas-station and game-mode overrides).
+    """
+    packed = canonical_ua(packed_ua & ~(0xF << 52))
+    system_index = ((packed >> 40) & 0xFFF) - 1
+    reg = region_key_counts(packed)
+    rng = _key_attribute_rng(packed)
+    tag = anomaly = star_type = star_override = 0
+    insertion_limit = 0
+
+    if system_index < reg["prime"]:
         tag = 1
         base_count = (rng.s0 >> 30) + 3
         rng._shuffle()
         insertion_limit = 1 + ((base_count * rng.s0) >> 32)
     else:
-        # 30% star-type override consumes one extra draw.
         if ((rng.s0 * 100) >> 32) < 30:
             rng._shuffle()
-            star_type = 1 + ((rng.s0 * 3) >> 32)
-            has_star_override = True
-
-        relative_index = system_index - 120
-        if relative_index == 0:
-            anomaly = 2
-            star_type = 0
-        elif relative_index == 1 and system_index < 1000:
-            anomaly = 1
-            star_type = 0
-
+            star_override = star_type = 1 + ((rng.s0 * 3) >> 32)
+        rel = system_index - reg["prime"]
+        special = 0
+        if reg["black_hole"] > 0 and 0 <= rel < reg["black_hole"]:
+            anomaly, special, star_type, star_override = 2, 2, 0, 0
+        rel2 = rel - reg["black_hole"]
+        if (reg["atlas"] > 0 and 0 <= rel2 < reg["atlas"]
+                and system_index < REGION_PURPLE_START):
+            anomaly, special, star_type, star_override = 1, 1, 0, 0
         rng._shuffle()
         base_count = 1 + ((rng.s0 * 6) >> 32)
-
-        # A prior star-type override suppresses PrimePlanetCount.
-        if has_star_override or anomaly:
-            insertion_limit = 0
-        else:
+        if reg["centre"] < 10 and special == 0 and star_override == 0:
             rng._shuffle()
             insertion_limit = ((base_count + 1) * rng.s0) >> 32
 
     trading_class = rng.gen_int32_range(0, 6)
-
     rng._shuffle()
-    wealth_roll = rng.s0 / 4294967296.0
-    if wealth_roll < 0.1:
-        wealth_class = 2
-    elif wealth_roll < 0.3:
-        wealth_class = 0
-    else:
-        wealth_class = 1
-
+    wealth_roll = _u01(rng)
+    wealth_class = 2 if wealth_roll < 0.1 else (0 if wealth_roll < 0.3 else 1)
     conflict_level = rng.gen_int32_range(0, 2)
     alien_race = rng.gen_int32_range(0, 2)
-
-    # FUN_1412161c0 normally leaves the centre-range count at zero. The purple
-    # range is fixed at zero-based system indices 1000..1064.
-    if 1000 <= system_index < 1065:
+    if system_index < reg["centre"]:
+        rng._shuffle()
+        star_type = 1 + ((rng.s0 * 3) >> 32)
+    if REGION_PURPLE_START <= system_index < REGION_PURPLE_START + REGION_PURPLE_COUNT:
         star_type = 4
 
     rng._shuffle()
-    abandoned_roll = rng.s0 / 4294967296.0
-    abandoned = (
-        abandoned_roll
-        < SOLAR_GLOBALS["abandoned_system_probability"][star_type]
-    )
-
-    # Both ordinary paths advance once here. For an abandoned system the game
-    # clears wealth/conflict; otherwise this is the empty-system race test.
-    rng._shuffle()
-    empty_roll = rng.s0 / 4294967296.0
-    empty = (
-        not abandoned
-        and empty_roll < SOLAR_GLOBALS["empty_system_probability"][star_type]
-    )
+    abandoned_roll = _u01(rng)
+    abandoned = abandoned_roll < _f32(SOLAR_GLOBALS["abandoned_system_probability"][star_type])
+    empty_roll, empty = None, False
     if abandoned:
-        wealth_class = 0
-        conflict_level = 0
-    elif empty:
-        alien_race = 7
-
-    if base_count >= 6:
-        additional_count = 0
-        extra_prime_roll = None
+        wealth_class = conflict_level = 0          # no empty-system draw
     else:
         rng._shuffle()
-        extra_prime_roll = (rng.s0 * 100) >> 32
-        additional_count = (
-            2 if extra_prime_roll < PERCENT_CHANCE_EXTRA_PRIME else 1
-        )
+        empty_roll = _u01(rng)
+        empty = empty_roll < _f32(SOLAR_GLOBALS["empty_system_probability"][star_type])
+        if empty:
+            alien_race = 7
 
-    # FUN_141216950 peeks the next PersonalRNG shuffle for the pirate-system
-    # gate. Yellow prime systems suppress this path when PrimePlanetCount is
-    # non-zero.
+    free = 6 - base_count
+    additional_count, extra_prime_roll = 0, None
+    if free > 0:
+        rng._shuffle()
+        extra_prime_roll = (rng.s0 * 100) >> 32
+        additional_count = 2 if (extra_prime_roll < PERCENT_CHANCE_EXTRA_PRIME and free >= 2) else 1
+
+    giant = giant_only = False
+    if star_type == 4:
+        additional_count += base_count
+        base_count = 0
+        rng._shuffle()
+        if ((rng.s0 * 100) >> 32) < 15:
+            giant = True
+            rng._shuffle()
+            giant_only = ((rng.s0 * 100) >> 32) < 66
+    if giant_only:
+        base_count, additional_count = 0, 6
+
     rng._shuffle()
-    pirate_roll = rng.s0 / 4294967296.0
-    pirate = (
-        (star_type != 0 or insertion_limit == 0)
-        and not abandoned
-        and not empty
-        and pirate_roll
-        < SOLAR_GLOBALS["pirate_system_probability"][star_type]
-    )
+    pirate_roll = _u01(rng)
+    pirate = ((star_type != 0 or insertion_limit == 0) and not abandoned and alien_race != 7
+              and pirate_roll < _f32(SOLAR_GLOBALS["pirate_system_probability"][star_type]))
     if pirate:
-        wealth_class = 3
-        conflict_level = 3
+        wealth_class = conflict_level = 3
 
     return {
         "trading_class": trading_class,
@@ -255,10 +282,13 @@ def system_key_attributes(packed_ua):
         "pirate_roll": pirate_roll,
         "pirate": pirate,
         "extra_prime_roll": extra_prime_roll,
+        "centre_count": reg["centre"],
+        "giant_planet": giant,      # +0x2c: body 0 is a giant planet (type 4)
+        "gas_giant": giant_only,    # +0x2d: ... and it is a Gas Giant with 5 moons
         "runtime_modifiers_resolved": True,
         "moons_enabled": True,
-        "special_a": False,
-        "special_b": False,
+        "special_a": giant,
+        "special_b": giant_only,
     }
 
 
@@ -275,6 +305,7 @@ def planet_key_attributes(packed_ua):
 def system_rng(packed_ua):
     """Packed UniverseAddress int -> a cTkPersonalRNG seeded exactly as the engine
     seeds a solar system (FUN_1412174f0 lines 111-116). Planet bits are ignored."""
+    packed_ua = canonical_ua(packed_ua)
     packed = packed_ua & ~(0xF << 52)            # clear planet index
     high_part = (packed_ua >> 32) & 0xFFFFF      # Reality(8) | SSI<<8
     fin = (((high_part >> 1) ^ packed) * C1) & M64
@@ -313,8 +344,9 @@ def planet_layout(packed_ua, base_count, additional_count=0,
     rng = system_rng(packed_ua)
 
     if special_a or special_b:
+        # FUN_141355660: a gas giant then additional - 1 + base moons around it.
         records = [{"seed": rng.gen_seed().value, "type": 4, "parent": 0}]
-        for _ in range(max(0, additional_count)):
+        for _ in range(max(0, additional_count - 1 + base_count)):
             records.append({
                 "seed": rng.gen_seed().value,
                 "type": 3,

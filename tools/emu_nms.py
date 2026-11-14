@@ -434,8 +434,64 @@ def ship_name(emu, seed, ship_type=0):
     return out[0] or out[1]
 
 
+KEY_ATTR_FIELDS = ("trading", "wealth", "conflict", "race", "star", "tag", "anomaly",
+                   "base_count", "prime_limit", None, "additional")
+
+
+def key_attributes(emu, ua):
+    """FUN_1413545b0(ua, out): StarSystemKeyAttributes (via FUN_141354ac0).
+
+    Ints 0..10 as KEY_ATTR_FIELDS (index 9 holds the bytes below), bytes
+    +0x24 abandoned, +0x25 pirate, +0x2c gas-giant system, +0x2d giant-only.
+    Runtime inputs (game mode, discovered-settlement stats) come from the snapshot.
+    """
+    mark = emu.brk
+    out = emu.alloc(0x80)
+    emu.uc.mem_write(out, b"\0" * 0x80)
+    emu.call(0x1413545B0, ua & ~(0xF << 52), out)
+    raw = emu.read(out, 0x30)
+    emu.brk = mark
+    ints = struct.unpack_from("<11i", raw)
+    d = {k: v for k, v in zip(KEY_ATTR_FIELDS, ints) if k}
+    d.update(abandoned=raw[0x24], pirate=raw[0x25], giant=raw[0x2C], giant_only=raw[0x2D])
+    return d
+
+
+def system_bodies(emu, ua):
+    """FUN_141355660(ua, out): body types (+0x640), parents (+0x600) and seeds
+    (+0x400, 16 bytes each) of a system; counts at +0x690 (base) and +0x694."""
+    mark = emu.brk
+    out = emu.alloc(0x2000)
+    emu.uc.mem_write(out, b"\0" * 0x2000)
+    emu.call(0x141355660, ua & ~(0xF << 52), out)
+    raw = emu.read(out, 0x700)
+    emu.brk = mark
+    base, extra = struct.unpack_from("<2i", raw, 0x690)
+    n = base + extra
+    bodies = []
+    for i in range(min(n, 16)):
+        seed = struct.unpack_from("<Q", raw, 0x400 + 16 * i)[0]
+        bodies.append({"type": struct.unpack_from("<i", raw, 0x640 + 4 * i)[0],
+                       "parent": struct.unpack_from("<i", raw, 0x600 + 4 * i)[0], "seed": seed})
+    return {"base": base, "extra": extra, "bodies": bodies}
+
+
 if __name__ == "__main__":
     exe, snap, cmd = sys.argv[1:4]
+    if cmd in ("key-attrs", "bodies"):
+        # key-attrs IN.json OUT.json : list of packed UAs (ints) -> [{ua, ...}]
+        import time
+        emu = Emu(exe, snap)
+        fn = key_attributes if cmd == "key-attrs" else system_bodies
+        rows, t = [], time.time()
+        for ua in json.load(open(sys.argv[4])):
+            try:
+                rows.append({"ua": ua, **fn(emu, ua)})
+            except RuntimeError as e:
+                rows.append({"ua": ua, "error": str(e)[:200]})
+        json.dump(rows, open(sys.argv[5], "w"))
+        print(f"{len(rows)} systems in {time.time() - t:.0f}s", file=sys.stderr)
+        sys.exit()
     emu = Emu(exe, snap, verbose=True)
     if cmd == "region-batch":
         # region-batch IN.json OUT.json : [{"galaxy","region":[x,y,z],...}] -> adds "count"

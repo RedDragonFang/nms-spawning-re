@@ -34,7 +34,7 @@ import ships
 import system_rng
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINE_VERSION = "1.3-build-26540391"
+ENGINE_VERSION = "1.4-build-26540391"
 
 DESCRIPTORS = {
     1: "models__common__spacecraft__dropships__dropship_proc.descriptor.mbin",
@@ -217,9 +217,14 @@ def _placement_table():
 
 def _planet_ua(ua: int, planet: int) -> int:
     ua &= ~(0xF << 52)
-    n = len(galaxy.planet_layout_from_address(ua))
+    layout = galaxy.planet_layout_from_address(ua)
+    n = len(layout)
     if not 1 <= planet <= n:
         raise ValueError(f"planet must be 1..{n}")
+    if layout[planet - 1]["type"] == 4:
+        # ~29 million lattice sites at radius 523k; gas giants have no surface at all.
+        raise ValueError("giant planets aren't scanned for buildings: gas giants have no surface, "
+                         "and a giant's 29 million sites are too many for this app")
     return ua | (planet << 52)
 
 
@@ -302,7 +307,11 @@ def system_crash_summary(ua: int) -> dict:
     """Crashed ships on every planet of a system, counted by type."""
     ua &= ~(0xF << 52)
     out = []
-    for planet in range(1, len(galaxy.planet_layout_from_address(ua)) + 1):
+    for planet, body in enumerate(galaxy.planet_layout_from_address(ua), 1):
+        if body["type"] == 4:  # giant: not scanned (see _planet_ua)
+            out.append({"planet": planet, "crash_sites": 0, "by_type": {}, "by_pool": [0] * 21,
+                        "by_pool_class": {}, "skipped": "giant"})
+            continue
         scan = planet_scan(ua | (planet << 52))
         k, picks, types, cls = _crashed_ships(scan, ua)
         tally, by_class = {}, {}

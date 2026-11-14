@@ -97,9 +97,14 @@ def _archive(subtype, biome, s0, s1, archive, star):
     return subtype
 
 
-def planet_biomes(packed_ua, mode=1, f0=4, gas_giant=False):
-    """[{index, biome, biome_name, subtype, class}] for every body (base + additional)."""
+def planet_biomes(packed_ua, mode=1, f0=4, gas_giant=None):
+    """[{index, biome, biome_name, subtype, class}] for every body (base + additional).
+
+    gas_giant: system flag +0x755 (key attribute +0x2d), forcing GasGiant on body 0;
+    from the address when None."""
     attrs = galaxy.system_key_attributes(packed_ua)
+    if gas_giant is None:
+        gas_giant = attrs["gas_giant"]
     bodies, r = system_rng.body_layout(packed_ua, return_rng=True)
     star = attrs["star_type"]
     S = bt.star_lists()

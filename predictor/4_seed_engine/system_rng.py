@@ -107,8 +107,9 @@ def body_layout(packed_ua, g=GLOBALS, return_rng=False):
             pos[i] = (math.floor(f32(f32(math.sin(a) * ce) * R)),
                       math.floor(f32(math.sin(e) * R)),
                       math.floor(f32(f32(math.cos(a) * ce) * R)))
-            sp = f32(radii[i] * 3.0)
-            st["R"] = f32(R + ((g["max_radius"] - R) / n_base - sp) * _uf(rng) + sp * 2.0)
+            if n_base > 0:  # no draw and no step out when there are no base bodies (purple)
+                sp = f32(radii[i] * 3.0)
+                st["R"] = f32(R + ((g["max_radius"] - R) / n_base - sp) * _uf(rng) + sp * 2.0)
 
     children = {}
     for i, t in enumerate(types):

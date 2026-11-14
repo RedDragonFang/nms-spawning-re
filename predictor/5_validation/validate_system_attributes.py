@@ -5,7 +5,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "4_seed_engine"))
-from galaxy import system_key_attributes
+from galaxy import planet_layout_from_address, system_key_attributes
 
 DATA = os.path.join(os.path.dirname(__file__), "..", "data", "known_spawns",
                     "validation_set.json")
@@ -37,7 +37,34 @@ def main():
         valid += ok
     print("system attribute draw-order regressions: %d/%d" %
           (valid, len(records)))
-    return valid == len(records)
+    return valid == len(records) and emulated()
+
+
+KEYS = ("trading_class", "wealth_class", "conflict_level", "alien_race", "star_type", "tag",
+        "anomaly", "base_count", "insertion_limit", "additional_count", "abandoned", "pirate",
+        "giant_planet", "gas_giant")
+
+
+def emulated():
+    """Every field and body against the game's own FUN_1413545b0 / FUN_141355660
+    run in the emulator (1500 random systems, 500 purple)."""
+    fx = json.load(open(os.path.join(os.path.dirname(DATA), "..", "galaxy",
+                                     "key_attributes_emulated_26540391.json")))
+    bad = 0
+    for row in fx["systems"]:
+        ua = int(row["ua"], 16)
+        a = system_key_attributes(ua)
+        got = [int(a[k]) for k in KEYS]
+        bodies = [[b["type"], "%016x" % b["seed"]] for b in planet_layout_from_address(ua)]
+        if got != row["attrs"] or bodies != row["bodies"]:
+            bad += 1
+            if bad <= 3:
+                print("  mismatch", row["ua"], got, row["attrs"])
+    n = len(fx["systems"])
+    giants = sum(r["attrs"][12] for r in fx["systems"])
+    print("key attributes + body layout vs emulated game: %d/%d (%d purple, %d giant-planet systems)"
+          % (n - bad, n, sum(r["attrs"][4] == 4 for r in fx["systems"]), giants))
+    return bad == 0
 
 
 if __name__ == "__main__":
