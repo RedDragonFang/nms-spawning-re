@@ -30,9 +30,10 @@ def main():
 
     d = c.post("/api/crash-sites", json={"address": HOME, "planet": 1}).get_json()
     site = next(s for s in d["crash_sites"] if s["id"] == "0xbc8fad15e8e3d333")
-    assert (site["lat"], site["long"], site["type"], site["class"]) == (-32.83, 102.84, "Shuttle", "B"), site
+    assert (site["lat"], site["long"], site["type"]) == (-32.83, 102.84, "Shuttle") and "class" not in site, site
+    assert d["class_odds"] == {"C": 49.0, "B": 35.0, "A": 15.0, "S": 1.0}, d["class_odds"]
     assert len(d["crash_sites"]) == 422, len(d["crash_sites"])
-    print("web api crash sites: PASS (422 on home planet 1, incl. the verified B-class Shuttle)")
+    print("web api crash sites: PASS (422 on home planet 1, incl. the verified Shuttle; class odds by wealth)")
 
     assert d["building_counts"]["DistressSignal"] == 422 and d["sites_rolled"] == 443910, d["sites_rolled"]
     b = c.post("/api/buildings", json={"address": HOME, "planet": 1, "classes": ["Monolith"]}).get_json()

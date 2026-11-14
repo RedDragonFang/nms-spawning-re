@@ -28,7 +28,7 @@ const S = {
   crash: {},          // planet index -> /api/crash-sites response
   layers: {},         // planet index -> {class: [[lat, long], ...]}
   layerOn: {},        // planet index -> [class, ...] in colour order
-  pf: { type: "", cls: new Set(), me: null, sel: null, sort: "class" },
+  pf: { types: new Set(), me: null, sel: null, sort: "type" },
   summary: null,
   region: { rows: [], loaded: [], loading: false, sort: "system", dir: 1,
             f: { race: "", wealth: "", economy: "", conflict: "", star: "", flag: "", biomes: new Set(), part: "", style: "" } },
@@ -61,6 +61,8 @@ const store = {
 const words = s => String(s).replace(/([a-z])([A-Z])/g, "$1 $2");
 const plural = (n, word) => `${fmt(n)} ${word}${n === 1 ? "" : "s"}`;
 const dot = (color, size = 9) => `<span class="dot" style="background:${color};width:${size}px;height:${size}px"></span>`;
+const typeRank = t => (SHIP_ORDER.indexOf(t) + 99) % 99;
+const oddsHtml = o => CLASS_ORDER.split("").map(c => `${cls(c)} ${o[c]}%`).join(" &nbsp;");
 const cls = c => `<span class="cls ${esc(c)}">${esc(c)}</span>`;
 const biomeColor = b => BIOME_COLOR[b] || "#8892a6";
 const galaxyName = g => GALAXIES[g] || "Galaxy " + (g + 1);
@@ -128,7 +130,7 @@ async function loadSystem(address, galaxy, opts = {}) {
   try {
     const d = await api("/api/system", typeof address === "object" ? { ...address, galaxy } : { address, galaxy });
     S.sys = d; S.crash = {}; S.layers = {}; S.layerOn = {}; S.summary = null;
-    S.pf = { type: "", cls: new Set(), me: null, sel: null, sort: "class" };
+    S.pf = { types: new Set(), me: null, sel: null, sort: "type" };
     S.planet = opts.planet || d.requested_planet || null;
     if (S.planet && !d.planets.some(p => p.index === S.planet)) S.planet = null;
     $("#addr").value = d.glyphs; $("#galaxy").value = d.galaxy;
@@ -237,21 +239,14 @@ function poolHtml(s) {
 function summaryHtml() {
   if (!S.summary) return "";
   if (S.summary === "loading") return `<div class="dim" style="margin-top:10px"><span class="spin"></span> Rolling every building site on every planet…</div>`;
+  const types = [...new Set(S.summary.planets.flatMap(p => Object.keys(p.by_type)))].sort((a, b) => typeRank(a) - typeRank(b));
   const rows = S.summary.planets.map(p => {
-    const by = { S: 0, A: 0, B: 0, C: 0 }, types = {};
-    let exotic = 0;
-    for (const [k, n] of Object.entries(p.by_type_class)) {
-      const c = k.slice(-1), t = k.slice(0, -2);
-      by[c] += n; types[t] = (types[t] || 0) + n;
-      if (t === "Exotic") exotic += n;
-    }
     const pl = S.sys.planets.find(q => q.index === p.planet);
     return `<tr class="click" data-act="planet" data-p="${p.planet}"><td>${dot(biomeColor(pl.biome))} ${p.planet} · ${esc(pl.biome)}</td>
-      <td class="num">${fmt(p.crash_sites)}</td>${CLASS_ORDER.split("").map(c => `<td class="num">${by[c] ? fmt(by[c]) : "·"}</td>`).join("")}
-      <td class="num">${exotic || "·"}</td><td class="dim small">${Object.entries(types).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${esc(t)} ${n}`).join(" · ")}</td></tr>`;
+      <td class="num">${fmt(p.crash_sites)}</td>${types.map(t => `<td class="num">${p.by_type[t] ? fmt(p.by_type[t]) : "·"}</td>`).join("")}</tr>`;
   }).join("");
-  return `<div class="tablewrap" style="margin-top:10px"><table><tr><th>Planet</th><th class="num">Crash sites</th>${CLASS_ORDER.split("").map(c => `<th class="num">${cls(c)}</th>`).join("")}<th class="num">Exotic</th><th>Types</th></tr>${rows}</table></div>
-    <div class="dim small" style="margin-top:6px">Rolled sites before terrain checks. Type is a draft rule (3 of 3 sightings); class is a guess.</div>`;
+  return `<div class="tablewrap" style="margin-top:10px"><table><tr><th>Planet</th><th class="num">Crash sites</th>${types.map(t => `<th class="num">${dot(SHIP_COLOR[t] || "#888")} ${esc(t)}</th>`).join("")}</tr>${rows}</table></div>
+    <div class="dim small" style="margin-top:6px">Rolled sites before terrain checks. Type is a draft rule (3 of 3 sightings). Each ship rolls its own class: ${oddsHtml(S.summary.class_odds)}; Exotics are always S.</div>`;
 }
 
 function renderSystem() {
@@ -288,6 +283,7 @@ function renderSystem() {
       <div class="fact"><div class="k">Race</div><div class="v">${esc(s.race)}</div></div>
       <div class="fact"><div class="k">Economy</div><div class="v">${esc(words(s.economy))}</div></div>
       <div class="fact"><div class="k">Wealth</div><div class="v">${esc(s.wealth)}</div></div>
+      <div class="fact" title="Chance of each class for any ship generated in this system. Exotics and Living Ships are always S."><div class="k">Ship class odds</div><div class="v small" style="font-weight:500">${oddsHtml(s.class_odds)}</div></div>
       <div class="fact"><div class="k">Conflict</div><div class="v">${esc(s.conflict)}</div></div>
       <div class="fact"><div class="k">Star</div><div class="v">${dot(STAR_COLOR[s.star] || "#fde047", 11)}${esc(s.star)}</div></div>
       <div class="fact"><div class="k">Bodies</div><div class="v">${plural(s.planets.filter(p => !p.moon).length, "planet")}${s.planets.some(p => p.moon) ? " · " + plural(s.planets.filter(p => p.moon).length, "moon") : ""}</div></div>
@@ -328,11 +324,10 @@ function gcKm(lat1, lon1, lat2, lon2, radius) {
 function filteredSites() {
   const d = S.crash[S.planet]; if (!d || d.loading) return [];
   const f = S.pf;
-  let rows = d.crash_sites.filter(c => (!f.type || c.type === f.type) && (!f.cls.size || f.cls.has(c.class)));
+  const rows = d.crash_sites.filter(c => !f.types.size || f.types.has(c.type));
   if (f.me) rows.forEach(c => { c.km = gcKm(f.me[0], f.me[1], c.lat, c.long, d.radius); });
-  const byClass = (a, b) => CLASS_ORDER.indexOf(a.class) - CLASS_ORDER.indexOf(b.class);
-  const cmp = { class: (a, b) => byClass(a, b) || a.type.localeCompare(b.type), type: (a, b) => a.type.localeCompare(b.type) || byClass(a, b),
-    near: (a, b) => a.km - b.km, lat: (a, b) => b.lat - a.lat }[f.me && f.sort === "near" ? "near" : f.sort === "near" ? "class" : f.sort];
+  const byType = (a, b) => typeRank(a.type) - typeRank(b.type);
+  const cmp = { type: (a, b) => byType(a, b) || b.lat - a.lat, near: (a, b) => a.km - b.km, lat: (a, b) => b.lat - a.lat }[f.sort === "near" && !f.me ? "type" : f.sort];
   return rows.sort(cmp);
 }
 function fmtLL(v) { return (v >= 0 ? "+" : "") + v.toFixed(2); }
@@ -365,9 +360,9 @@ function renderPlanet() {
 
 function planetBody(d) {
   const f = S.pf, rows = filteredSites();
-  const counts = { S: 0, A: 0, B: 0, C: 0 };
-  d.crash_sites.forEach(c => counts[c.class]++);
-  const types = [...new Set(d.crash_sites.map(c => c.type))].sort((a, b) => (SHIP_ORDER.indexOf(a) + 99) % 99 - (SHIP_ORDER.indexOf(b) + 99) % 99);
+  const counts = {};
+  d.crash_sites.forEach(c => { counts[c.type] = (counts[c.type] || 0) + 1; });
+  const types = Object.keys(counts).sort((a, b) => typeRank(a) - typeRank(b));
   const on = S.layerOn[S.planet] || [];
   const names = Object.keys(d.building_counts).filter(n => n !== "DistressSignal");
   names.sort((a, b) => ((LAYER_FIRST.indexOf(a) + 999) % 999) - ((LAYER_FIRST.indexOf(b) + 999) % 999) || a.localeCompare(b));
@@ -376,21 +371,22 @@ function planetBody(d) {
     return `<span class="chip btnlike${i >= 0 ? " on" : ""}" data-act="layer" data-n="${esc(n)}">${i >= 0 ? dot(LAYER_COLORS[i % LAYER_COLORS.length]) : ""}${esc(n.replace(/_/g, " "))} <span class="dim">${fmt(d.building_counts[n])}</span></span>`;
   }).join("");
   const sel = f.sel && d.crash_sites.find(c => c.id === f.sel);
-  const selCard = sel ? `<div class="sel-card"><div class="big">${cls(sel.class)} ${esc(sel.type)}
+  const selCard = sel ? `<div class="sel-card"><div class="big">${dot(SHIP_COLOR[sel.type] || "#888", 11)} ${esc(sel.type)}${sel.type === "Exotic" || sel.type === "Living Ship" ? " " + cls("S") : ""}
       <button class="btn sm" style="margin-left:auto" data-act="copy" data-v="${fmtLL(sel.lat)}, ${fmtLL(sel.long)}">Copy coordinates</button></div>
       <div class="kv"><span>Latitude, longitude</span><span class="mono">${fmtLL(sel.lat)}, ${fmtLL(sel.long)}</span>
         ${f.me ? `<span>From you</span><span>${fmt(Math.round(gcKm(f.me[0], f.me[1], sel.lat, sel.long, d.radius) * 1000))} u · latitude ${fmtLL(sel.lat - f.me[0])}, longitude ${fmtLL(((sel.long - f.me[1] + 540) % 360) - 180)}</span>` : ""}
+        <span>Class</span><span>${sel.type === "Exotic" || sel.type === "Living Ship" ? "always S" : "rolled per ship: " + oddsHtml(d.class_odds)}</span>
         <span>Site id</span><span class="mono copy" data-act="copy" data-v="${esc(sel.id)}">${esc(sel.id)}</span></div></div>` : "";
   const shown = rows.slice(0, 600);
   return `
   <div class="grid map" style="margin-top:14px">
     <div class="card">
-      <h2>Crashed ships · ${fmt(d.crash_sites.length)} sites <span class="tag v">positions verified</span><span class="tag d">type draft · class unconfirmed</span><span class="sp"></span>
+      <h2>Crashed ships · ${fmt(d.crash_sites.length)} sites <span class="tag v">positions verified</span><span class="tag d">type draft</span><span class="sp"></span>
         <span class="dim small" style="text-transform:none;letter-spacing:0">${fmt(d.sites_rolled)} building sites rolled</span></h2>
       <div class="mapbox" id="mapbox"><canvas id="map"></canvas>
         <div class="maptools"><button data-act="zoom" data-z="1.6" title="Zoom in">+</button><button data-act="zoom" data-z="0.625" title="Zoom out">−</button><button data-act="zoom" data-z="0" title="Reset view">⌂</button></div>
         <div class="tip hidden" id="tip"></div></div>
-      <div class="legend">${CLASS_ORDER.split("").map(c => `<span>${dot(`var(--${c})`, c === "S" ? 11 : 8)} ${c} · ${counts[c]}</span>`).join("")}
+      <div class="legend">${types.map(t => `<span>${dot(SHIP_COLOR[t] || "#888", t === "Exotic" ? 11 : 8)} ${esc(t)} · ${fmt(counts[t])}</span>`).join("")}
         <span>✚ you</span><span class="dim">scroll to zoom · drag to pan · click a ship</span></div>
       <div style="margin-top:12px"><div class="dim small" style="margin-bottom:5px">Other buildings on this planet (click to plot; rolled sites, same caveats)</div>
         <div class="layers">${layerChips}</div></div>
@@ -399,19 +395,20 @@ function planetBody(d) {
       <h2>Find a ship</h2>
       ${selCard}
       <div class="filters">
-        <div><label>Type</label><select id="fType"><option value="">All types</option>${types.map(t => `<option${t === f.type ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></div>
-        <div><label>Class</label><div class="chips">${CLASS_ORDER.split("").map(c => `<span class="chip btnlike${f.cls.has(c) ? " on" : ""}" data-act="fcls" data-c="${c}">${c}</span>`).join("")}</div></div>
+        <div><label>Type</label><div class="chips">${types.map(t => `<span class="chip btnlike${f.types.has(t) ? " on" : ""}" data-act="ftype" data-t="${esc(t)}">${dot(SHIP_COLOR[t] || "#888")}${esc(t)}</span>`).join("")}</div></div>
         <div><label>Your position (lat, long)</label><input id="fMe" placeholder="-26.67, 97.93" value="${f.me ? f.me.join(", ") : ""}" style="width:150px"></div>
-        <div><label>Sort</label><select id="fSort">${[["class", "Class"], ["type", "Type"], ["near", "Nearest"], ["lat", "Latitude"]].map(([v, l]) => `<option value="${v}"${v === f.sort ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+        <div><label>Sort</label><select id="fSort">${[["type", "Type"], ["near", "Nearest"], ["lat", "Latitude"]].map(([v, l]) => `<option value="${v}"${v === f.sort ? " selected" : ""}>${l}</option>`).join("")}</select></div>
       </div>
       <div class="dim small" style="margin-bottom:6px">${fmt(rows.length)} match${rows.length === 1 ? "" : "es"}${rows.length > shown.length ? ` · showing the first ${shown.length}` : ""}
         · <a href="#" data-act="csv">Download CSV</a></div>
-      <div class="tablewrap listwrap"><table id="siteTable"><tr><th>Class</th><th>Type</th><th class="num">Lat</th><th class="num">Long</th>${f.me ? '<th class="num">Distance</th>' : ""}</tr>
-        ${shown.map(c => `<tr class="click${c.id === f.sel ? " sel" : ""}" data-act="site" data-id="${c.id}"><td>${cls(c.class)}</td><td>${esc(c.type)}</td>
+      <div class="tablewrap listwrap"><table id="siteTable"><tr><th>Type</th><th class="num">Lat</th><th class="num">Long</th>${f.me ? '<th class="num">Distance</th>' : ""}</tr>
+        ${shown.map(c => `<tr class="click${c.id === f.sel ? " sel" : ""}" data-act="site" data-id="${c.id}"><td>${dot(SHIP_COLOR[c.type] || "#888")} ${esc(c.type)}</td>
           <td class="num mono">${fmtLL(c.lat)}</td><td class="num mono">${fmtLL(c.long)}</td>${f.me ? `<td class="num">${fmt(Math.round(c.km * 1000))} u</td>` : ""}</tr>`).join("")}
       </table></div>
       <div class="note" style="margin-bottom:0">Positions come from the game's building lattice and are exact for the sites it rolls. Some sites will be empty in game: the terrain check
-        (under water, too steep) isn't modelled, and each planet has one extra crash site that isn't listed. Ship type has matched 3 of 3 sightings; class is a guess.</div>
+        (under water, too steep) isn't modelled, and each planet has one extra crash site that isn't listed. Ship type has matched 3 of 3 sightings.</div>
+      <div class="note" style="margin-bottom:0">Class isn't predicted per site. The ship you find carries its own seed, and its class is rolled from that seed with this system's odds:
+        ${oddsHtml(d.class_odds)}. Any type can be any class; Exotics are always S.</div>
     </div>
   </div>`;
 }
@@ -440,8 +437,8 @@ async function toggleLayer(name) {
 }
 function downloadCsv() {
   const d = S.crash[S.planet], rows = filteredSites();
-  const lines = ["class,type,latitude,longitude,site_id" + (S.pf.me ? ",distance_u" : "")]
-    .concat(rows.map(c => [c.class, c.type, c.lat, c.long, c.id].concat(S.pf.me ? [Math.round(c.km * 1000)] : []).join(",")));
+  const lines = ["type,latitude,longitude,site_id" + (S.pf.me ? ",distance_u" : "")]
+    .concat(rows.map(c => [c.type, c.lat, c.long, c.id].concat(S.pf.me ? [Math.round(c.km * 1000)] : []).join(",")));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/csv" }));
   a.download = `crashed-ships-${S.sys.planets.find(p => p.index === d.planet).glyphs}.csv`;
@@ -501,7 +498,7 @@ class PlanetMap {
   }
   hover(x, y) {
     const p = this.pick(x, y), [lat, lon] = this.unproject(x, y);
-    this.tip.innerHTML = p ? `${cls(p.class)} <b>${esc(p.type)}</b> &nbsp;<span class="mono">${fmtLL(p.lat)}, ${fmtLL(p.long)}</span>` : `<span class="mono dim">${fmtLL(lat)}, ${fmtLL(lon)}</span>`;
+    this.tip.innerHTML = p ? `${dot(SHIP_COLOR[p.type] || "#888")} <b>${esc(p.type)}</b> &nbsp;<span class="mono">${fmtLL(p.lat)}, ${fmtLL(p.long)}</span>` : `<span class="mono dim">${fmtLL(lat)}, ${fmtLL(lon)}</span>`;
     this.tip.classList.remove("hidden");
     const tw = this.tip.offsetWidth;
     this.tip.style.left = Math.max(4, Math.min(this.w - tw - 4, x + 14)) + "px"; this.tip.style.top = Math.max(4, y - 34) + "px";
@@ -535,15 +532,16 @@ class PlanetMap {
       }
     });
     g.globalAlpha = 1;
-    const col = { S: v("--S"), A: v("--A"), B: v("--B"), C: v("--C") }, zr = Math.min(2.2, 1 + (this.zoom - 1) * 0.08);
-    for (const pass of ["C", "B", "A", "S"]) {
-      g.fillStyle = col[pass];
-      const r = (pass === "S" ? 4.2 : pass === "A" ? 3 : 2.3) * zr * Math.max(0.55, Math.min(1, this.w / 700));
+    const zr = Math.min(2.2, 1 + (this.zoom - 1) * 0.08) * Math.max(0.55, Math.min(1, this.w / 700));
+    const order = [...new Set(this.points.map(p => p.type))].sort((a, b) => typeRank(b) - typeRank(a));
+    for (const t of order) {                                    // rarest types drawn last, on top
+      g.fillStyle = SHIP_COLOR[t] || "#888";
+      const special = t === "Exotic" || t === "Living Ship" || t === "Solar Ship", r = (special ? 4.2 : 2.6) * zr;
       for (const p of this.points) {
-        if (p.class !== pass) continue;
+        if (p.type !== t) continue;
         const [x, y] = this.project(p.lat, p.long); if (x < -6 || y < -6 || x > this.w + 6 || y > this.h + 6) continue;
         g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
-        if (pass === "S") { g.strokeStyle = v("--bg"); g.lineWidth = 1; g.stroke(); }
+        if (special) { g.strokeStyle = v("--text"); g.lineWidth = 1; g.stroke(); }
       }
     }
     if (this.sel) {
@@ -572,7 +570,6 @@ function mountMap() {
     else if (S.pf.sel) { S.pf.sel = null; renderPlanet(); }
   };
   map.clamp(); map.draw();
-  $("#fType").addEventListener("change", e => { S.pf.type = e.target.value; renderPlanet(); });
   $("#fSort").addEventListener("change", e => { S.pf.sort = e.target.value; renderPlanet(); });
   $("#fMe").addEventListener("change", e => {
     const m = e.target.value.split(/[\s,;]+/).filter(Boolean).map(Number);
@@ -679,7 +676,7 @@ const ACTIONS = {
   summary: () => loadSummary(),
   "region-here": () => { const s = S.sys; setTab("region"); loadRegion(s.region[0], s.region[1], s.region[2], s.galaxy, 0); },
   layer: el => toggleLayer(el.dataset.n),
-  fcls: el => { const c = el.dataset.c; S.pf.cls.has(c) ? S.pf.cls.delete(c) : S.pf.cls.add(c); renderPlanet(); },
+  ftype: el => { const t = el.dataset.t, set = S.pf.types; set.has(t) ? set.delete(t) : set.add(t); renderPlanet(); },
   fbiome: el => { const b = el.dataset.b, set = S.region.f.biomes; set.has(b) ? set.delete(b) : set.add(b); renderRegion(); },
   site: el => { S.pf.sel = el.dataset.id; const c = S.crash[S.planet].crash_sites.find(x => x.id === S.pf.sel); renderPlanet(); if (map && c) map.focus(c.lat, c.long); },
   zoom: el => map && map.zoomAt(+el.dataset.z),

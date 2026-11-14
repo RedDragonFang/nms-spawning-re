@@ -64,10 +64,10 @@ browser, and the page address (`#/system/…`, `#/planet/…`) can be bookmarked
 
 Opening a planet rolls every building site on it (0.4 to 1.8 million sites,
 well under a second) and plots the ones that become a crashed ship
-(`DistressSignal`) on a latitude/longitude map, coloured by class.
+(`DistressSignal`) on a latitude/longitude map, coloured by ship type.
 
 - Scroll to zoom, drag to pan, click a ship for its coordinates.
-- Filter by type and class. Enter your in-game latitude and longitude to mark
+- Filter by type. Enter your in-game latitude and longitude to mark
   your position and sort by distance; the selected ship then shows how far the
   coordinates have to move.
 - "Other buildings" plots the rolled sites of any other building class
@@ -79,9 +79,12 @@ What to expect in game:
 - The listed positions are the game's own site positions. A site picked in
   advance held a crashed ship at the predicted coordinates (B-class Shuttle,
   2026-11-12).
-- Ship type is a draft rule (3 of 3 sightings). Class is a guess: a claimed
-  crashed ship keeps its own seed, which is not the site seed the class is
-  rolled from (see `okf/findings/ship-inventory-class-roll-26540391.md`).
+- Ship type is a draft rule (3 of 3 sightings).
+- Class isn't predicted per site. Each ship rolls its class from its own seed
+  with the system's odds (shown, from the game's inventory table and the
+  system's wealth), so any type can be any class; Exotics are always S. The
+  crashed ship's seed isn't the site seed (see
+  `okf/findings/ship-inventory-class-roll-26540391.md`).
 - Terrain and water checks aren't modelled, so some sites will be under water or
   empty.
 - Each planet also has one override crash site that isn't listed.

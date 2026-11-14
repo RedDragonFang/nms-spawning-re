@@ -559,7 +559,7 @@ def validate_vector_scan():
     report = sr.planet_crash_sites(pua, 1)
     for site in report["crash_sites"]:
         one = system_rng.crashed_ship(int(site["id"], 16), pua & ~(0xF << 52))
-        assert (site["type"], site["class"]) == (one["type_name"], one["class"] or "C"), site
+        assert site["type"] == one["type_name"], site
     print(f"crash-site vector scan vs scalar ports: PASS ({total} sites, {len(ref)} accepted, "
           f"{1500 + len(edge)} positions bit-exact, type roll 9 races, {len(report['crash_sites'])} ships)")
 

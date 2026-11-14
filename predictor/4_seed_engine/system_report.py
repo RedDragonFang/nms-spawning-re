@@ -9,7 +9,8 @@ Shared by the web app (6_ui/backend/app.py) and tools/search_systems.py.
   Exotic parts                     descriptors.select on the s-class / bio / sail descriptors
   Sentinel crash-site seed         system_rng.sentinel_seed  (live-verified)
   rolled crashed-ship sites        crash_sites slot roll on every Voronoi site of a planet
-  crashed ship type and class      system_rng.crashed_ship  (3/3 types, 2/2 classes, draft)
+  crashed ship type                race-weighted roll on the site id (3/3 types, draft)
+  ship class odds                  wealth row of the inventory table (per-ship class not predicted)
 """
 from __future__ import annotations
 
@@ -32,7 +33,7 @@ import ships
 import system_rng
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINE_VERSION = "1.1-build-26540391"
+ENGINE_VERSION = "1.2-build-26540391"
 
 DESCRIPTORS = {
     1: "models__common__spacecraft__dropships__dropship_proc.descriptor.mbin",
@@ -182,6 +183,7 @@ def system_report(ua: int, with_parts: bool = True) -> dict:
         "abandoned": a["abandoned"], "empty": a["empty"], "pirate": a["pirate"],
         "planets": out_planets,
         "pool": pool,
+        "class_odds": class_odds(ua),
         "sentinel_crash_seed": f"0x{system_rng.sentinel_seed(ua):016X}",
     }
 
@@ -232,38 +234,44 @@ def planet_scan(pua: int) -> dict:
 
 
 def _crashed_ships(scan: dict, ua: int):
-    """(index array, type ids, class letters) of the DistressSignal sites."""
+    """(index array, type ids) of the DistressSignal sites. Type = race-weighted
+    roll on scrambled(site id): draft rule, 3/3 sightings."""
     attrs = galaxy.system_key_attributes(ua)
     k = np.nonzero(scan["building_class"] == DISTRESS)[0]
-    ids = scan["id"][k]
-    types = crash_scan.weighted_types(ids, ships._normalise_weights(system_rng.RACE_WEIGHTS[attrs["alien_race"]]))
-    u = crash_scan.first_draw(ids).astype(np.float64) * 2.3283064370807974e-10
-    cum = np.cumsum(np.array(system_rng.CLASS_PROBABILITIES[attrs["wealth_class"]], dtype=np.float32)
-                    * np.float32(0.01), dtype=np.float32)
-    rolled = (u[:, None] <= cum[None, :]).argmax(axis=1)
-    classes = np.where(u <= cum[-1], rolled, 0)            # no bucket hit: the game leaves class C
-    classes = np.where((types == 6) | (types == 7), 3, classes)
-    return k, types, classes
+    types = crash_scan.weighted_types(scan["id"][k], ships._normalise_weights(system_rng.RACE_WEIGHTS[attrs["alien_race"]]))
+    return k, types
+
+
+def class_odds(ua: int) -> dict:
+    """Chance of each ship class in this system (GcInventoryTable.ClassProbabilityData,
+    row = system wealth). Exotics and Living Ships are always S.
+
+    The crashed ship's class is rolled from the ship's own seed, which is not
+    the site id (two claimed ships prove it), so no per-site class is given.
+    """
+    w = galaxy.system_key_attributes(ua)["wealth_class"]
+    return {c: system_rng.CLASS_PROBABILITIES[w][i] for i, c in enumerate(system_rng.CLASS_NAMES)}
 
 
 def planet_crash_sites(ua: int, planet: int) -> dict:
     """Every slot-rolled DistressSignal site on a planet (planet = UA digit 1..),
-    with lat/long and the crashed ship's predicted type and class, plus the
-    number of rolled sites of every other building class.
+    with lat/long and the crashed ship's predicted type, the system's class odds,
+    and the number of rolled sites of every other building class.
 
     Not modelled: terrain/water acceptance (a site under water or on steep ground
-    may be empty), the one override crash site per planet, and grouped offsets.
+    may be empty), the one override crash site per planet, grouped offsets, and
+    the per-ship class (see class_odds).
     """
     pua = _planet_ua(ua, planet)
     scan = planet_scan(pua)
-    k, types, classes = _crashed_ships(scan, pua & ~(0xF << 52))
-    sites = [{"id": f"{sid:#018x}", "lat": round(la, 2), "long": round(lo, 2),
-              "type": SHIP_TYPE_NAMES[t], "class": system_rng.CLASS_NAMES[c]}
-             for sid, la, lo, t, c in zip(scan["id"][k].tolist(), scan["lat"][k].tolist(),
-                                          scan["long"][k].tolist(), types.tolist(), classes.tolist())]
+    k, types = _crashed_ships(scan, pua & ~(0xF << 52))
+    sites = [{"id": f"{sid:#018x}", "lat": round(la, 2), "long": round(lo, 2), "type": SHIP_TYPE_NAMES[t]}
+             for sid, la, lo, t in zip(scan["id"][k].tolist(), scan["lat"][k].tolist(),
+                                       scan["long"][k].tolist(), types.tolist())]
     counts = np.bincount(scan["building_class"], minlength=len(cs.BUILDING_CLASS_NAMES))
     return {"ua": f"{pua:#014x}", "planet": planet, "planet_seed": f"{scan['seed']:#018x}",
             "radius": scan["radius"], "sites_rolled": scan["total"], "crash_sites": sites,
+            "class_odds": class_odds(pua & ~(0xF << 52)),
             "building_counts": {cs.BUILDING_CLASS_NAMES[i]: int(n) for i, n in enumerate(counts) if n}}
 
 
@@ -280,18 +288,16 @@ def planet_buildings(ua: int, planet: int, classes) -> dict:
 
 
 def system_crash_summary(ua: int) -> dict:
-    """Crashed ships on every planet of a system, counted by type and class."""
+    """Crashed ships on every planet of a system, counted by type."""
     ua &= ~(0xF << 52)
     out = []
     for planet in range(1, len(galaxy.planet_layout_from_address(ua)) + 1):
-        scan = planet_scan(ua | (planet << 52))
-        k, types, classes = _crashed_ships(scan, ua)
+        k, types = _crashed_ships(planet_scan(ua | (planet << 52)), ua)
         tally = {}
-        for t, c in zip(types.tolist(), classes.tolist()):
-            key = f"{SHIP_TYPE_NAMES[t]} {system_rng.CLASS_NAMES[c]}"
-            tally[key] = tally.get(key, 0) + 1
-        out.append({"planet": planet, "crash_sites": int(k.size), "by_type_class": tally})
-    return {"ua": f"{ua:#014x}", "planets": out}
+        for t in types.tolist():
+            tally[SHIP_TYPE_NAMES[t]] = tally.get(SHIP_TYPE_NAMES[t], 0) + 1
+        out.append({"planet": planet, "crash_sites": int(k.size), "by_type": tally})
+    return {"ua": f"{ua:#014x}", "class_odds": class_odds(ua), "planets": out}
 
 
 # --- region listing -----------------------------------------------------------
