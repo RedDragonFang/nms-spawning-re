@@ -2,6 +2,15 @@
 
 ## 2026-11-14
 
+**Final in-game checks: predictions pre-registered** — Binary unchanged (`02a84420…`, pinned and Steam copies identical; Steam buildid 26540391). Predictions were written before any check to `nms-re-work/live-26540391/predictions/final_checks_20261114.json`:
+- (A) a home planet 1 route of six crash sites with type, class and the emulated pool-ship name, including a crashed Exotic "Ultimate Chofun VI" (S) at (−44.03, 165.17), plus one site the land model rejects as underwater;
+- (B) names per type for any crashed ship in system 211;
+- (C) race, economy, wealth, conflict, star and body list for four unvisited systems (1, 2, 124, 147).
+Names come from `tools/emu.sh … ship-name`, which reproduces "Raging Sword KV8" for home pool entry 14. In system 211 the Fighters come from two pool entries (3 and 4), so one-design-per-type does not hold there. Results pending.
+- **Hit (A, stop 5):** the crashed Exotic "Ultimate Chofun VI" was found at visor −44.02, +165.15, about 20 m from the prediction, with a Royal silhouette. The finding records a human `verified` entry. Its class is not yet read.
+- **Hit (A, stop 4):** Shuttle "Raging Sword KV8", class **A** as predicted, at −42.81, +150.62 (about 20 m off). It is the same design as the class-B Shuttle, so class comes from the site id (first independent check). The visor labels the wreck "Reborn-B78/WT9-A34" ("Salvaged // A"), a separate name not yet explained.
+- **Cold system check:** an arbitrary warp went to system 198 "Zadgadala" (`00C6FC164930`, address from the save). The discovery panel matched the prediction on 5/5 fields: 5 planets, Vy'keen, Construction (= Manufacturing), Satisfactory (= Average), Stable (= Low). Star colour and biomes were not checked ([system-key-attributes-26540391](/findings/system-key-attributes-26540391.md)).
+
 **Terrain context leads** — `FUN_1416bde60` builds the planet terrain context from voxel-generator settings row `planet+0x332c` (8 on home planet 1) with per-layer rolls `FUN_1416c9180`/`FUN_1416ca980` ([terrain-context-builder-26540391](/findings/terrain-context-builder-26540391.md)). Not ported; next session's main task. Ship colours remain blocked on live data. Snapshot `rw.raw` deleted.
 
 **System attributes re-ported from the current binary** — New `emu_nms.py key-attrs`/`bodies` run `FUN_1413545b0`/`FUN_141355660`. The 5.97-era port was wrong for 18% of non-prime systems (centre-region star roll, abandoned draw, extra-body rule) and had no gas giants. Ported; 1500/1500 systems match on every field and body seed ([system-key-attributes-26540391](/findings/system-key-attributes-26540391.md)). Engine 1.4.

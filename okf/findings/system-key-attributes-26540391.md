@@ -12,6 +12,9 @@ verified:
   - by: claude-code/claude-opus-5-5
     at: 2026-11-14T01:00:00-07:00
     method: tools/emu_nms.py key-attrs / bodies on snap-20261112-210736-crash-visit, 6000 random systems (2000 purple); fixture predictor/data/galaxy/key_attributes_emulated_26540391.json (1500), gate validate_system_attributes.emulated
+  - by: human:RedDragonFang
+    at: 2026-11-14T14:55:00-07:00
+    method: in-game cold check of system 198 "Zadgadala" (00C6FC164930, never visited before, address read from the save after the warp); discovery panel 5 planets, Vy'keen, Construction // Satisfactory, Stable = predicted 5 bodies no moons, Vy'keen, Manufacturing, Average, Low
 sources:
   - id: decomp
     resource: /var/home/admin/nms-re-work/decomp-26540391/
@@ -48,3 +51,8 @@ Rates in random purple systems: 10.2% gas giant, 5.5% giant rocky planet (of 260
 # Not modelled
 
 Runtime inputs: the wealth bump from discovered settlement stats (`FUN_140427500` on `G+0x315cd0`), Atlas-station removal (`FUN_1405ab130`) and game-mode overrides (`FUN_141679900`). Biomes of purple bodies are ported but not emulator-checked. Giant planets are not scanned for buildings (≈29 M sites at radius 523,264).
+
+# In-game cold check (2026-11-14)
+
+Warped to an arbitrary unvisited system; the save gave system 198 "Zadgadala" (`00C6FC164930`). Predicted before the user reported anything about it: Vy'keen, Manufacturing, Average, Low conflict, yellow star; 5 small planets and no moons (Dead, Frozen, Scorched, Frozen, Swamp). The discovery panel showed 5 Planets, Vy'keen, "Construction // Satisfactory", "Stable": 5/5 shown fields match, read through the game's display synonyms (Construction = Manufacturing, Satisfactory = Average, Stable = Low). Star colour and biomes weren't checked.
+

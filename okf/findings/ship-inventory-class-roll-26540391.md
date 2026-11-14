@@ -9,6 +9,12 @@ verified:
   - by: claude-code/claude-opus-5-5
     at: 2026-11-14T00:00:00-07:00
     method: decompile of FUN_1412bb9a0 (SpawnProceduralShipwreck), FUN_14175bf10, FUN_1412cf900, FUN_14174e7e0, FUN_1404d78c0; live snap-20261112-210736-crash-visit (interaction ship data class 1, AI-ship inventories seeded with the site id); emulated FUN_1404da470 and FUN_1404d7630 agree with the port; gate validate_crashed_ship_design
+  - by: human:RedDragonFang
+    at: 2026-11-14T11:28:00-07:00
+    method: in-game blind check of a pre-registered prediction (final_checks_20261114.json); crashed Exotic named "Ultimate Chofun VI" (emulated name of home pool entry 20) found at analysis-visor -44.02, +165.15 on planet 10A3FC164930, predicted site 0x456e4148fed299c9 at -44.03, 165.17 (~20 m); Royal-style silhouette; class not yet recorded
+  - by: human:RedDragonFang
+    at: 2026-11-14T18:48:00-07:00
+    method: in-game blind check of a pre-registered prediction; site 0x6e4b49863b0a6135 predicted Shuttle class A "Raging Sword KV8" at -42.80, 150.64; found at visor -42.81, +150.62, claim screen "Raging Sword KV8" class A, same gold design as the class-B Shuttle at 0xbc8fad15e8e3d333; first independent check of class from the site id
 generated:
   by: claude-code/claude-opus-5-5
   at: 2026-11-12T23:40:00-07:00
@@ -149,3 +155,16 @@ Consequences:
 - The emulated-name proof of "Areya HO7" and the live seed stay consistent (pool entry by draw 2).
 
 Negatives: the other writers of `+0xa80`/`+0x1b40` (`FUN_1408f6810`, `FUN_14096…`) are the player/offer ship builders (`G+0x89aa20`), not crash sites. `FUN_141023e70` uses the site id only for UI names (`FUN_140ea8b40`, `FUN_140ec2dd0`).
+
+# In-game check: crashed Exotic (2026-11-14)
+
+Pre-registered before the check ([log](/log.md), `nms-re-work/live-26540391/predictions/final_checks_20261114.json`): site `0x456e4148fed299c9` on home planet 1 (`10A3FC164930`) rolls DistressSignal, passes the land check (136.7 m), and draw 1 gives Exotic, pool entry 20, class S. The emulated name of pool entry 20 (`0x04F1FDCED5E3AB0E`) is "Ultimate Chofun VI".
+
+Found in game: a crashed Exotic named **"Ultimate Chofun VI"** at visor −44.02, +165.15 (predicted −44.03, 165.17, about 20 m), with a Royal-style silhouette in the analysis visor. Name, type, position and pool entry match. This is the first predicted crashed Exotic, and the second ship identified by its emulated pool name ("Raging Sword KV8" was the first). Class still to be read in game.
+
+# In-game check: second Shuttle, class from the site (2026-11-14)
+
+Site `0x6e4b49863b0a6135` (home planet 1), pre-registered as Shuttle, pool entry 14, class **A**, name "Raging Sword KV8". In game at visor −42.81, +150.62 (about 20 m off): the claim screen shows "Raging Sword KV8", class A, the same gold Shuttle design as the class-B ship at `0xbc8fad15e8e3d333`. Same pool ship and name, but a different class, as the port says: class comes from draw 1 of `scrambled(site id)`, not from the pool seed. This is the first check of the class rule on a site it wasn't derived from.
+
+Unexplained: the analysis visor labels the same wreck "Reborn-B78/WT9-A34" (Authenticated Starship, "Salvaged // A:40+28"), a name unlike the claim-screen name. It is probably a separate scan-label generator; its seed has not been looked for.
+
