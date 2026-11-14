@@ -2,6 +2,9 @@
 
 ## 2026-11-14
 
+**System attributes re-ported from the current binary** — New `emu_nms.py key-attrs`/`bodies` run `FUN_1413545b0`/`FUN_141355660`. The 5.97-era port was wrong for 18% of non-prime systems (centre-region star roll, abandoned draw, extra-body rule) and had no gas giants. Ported; 1500/1500 systems match on every field and body seed ([system-key-attributes-26540391](/findings/system-key-attributes-26540391.md)). Engine 1.4.
+- Negative: "Ageol QG3" `0x1821B5E45320E751` is in no pool of 5×3×5 regions × 800 systems around `0x2700fc164930` (60k pools). Left unexplained.
+
 **Crashed-ship class solved from the game code** — Binary unchanged (`02a84420…`). The crash-visit snapshot holds "Raging Sword KV8" (pool entry 14's emulated name) in the crash-site interaction's ship data with class B; the AI ship's inventories record the site id as their seed. Traced `SpawnProceduralShipwreck` (`FUN_1412bb9a0`) → `FUN_14175bf10` (type, Sail override, pool pick with whole-pool fallback) → `FUN_1412cf900` (inventory/class re-roll from building `+0xa0`). Engine (`system_rng.crashed_ship`, `crash_scan.crashed_ships`) ports it; app shows per-site class again, class filter, "Best class" sort, S/A counts per pool design. Sail-rolled Shuttles in Sail-less pools become pool entry ~4 (a Fighter) with the Shuttle's class: S-class crashed Fighters ([ship-inventory-class-roll-26540391](/findings/ship-inventory-class-roll-26540391.md)).
 
 ## 2026-11-13

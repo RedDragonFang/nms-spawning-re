@@ -37,7 +37,8 @@ Trust convention: no `verified` key means unverified. `verified` by a `human:` a
 # Findings and corrections
 
 * [system-rng-attractor-ledger-26540391](/findings/system-rng-attractor-ledger-26540391.md) — Address → body positions → attractors → 21-entry civilian pool → Sentinel crash seed, fully offline; 2 live systems exact (42/42 pool entries). Every pool has one Exotic.
-* [ship-inventory-class-roll-26540391](/findings/ship-inventory-class-roll-26540391.md) — C/B/A/S roll (wealth row of ClassProbabilityData); crashed ship type+class from mSeed match 3/3 types and 2/2 classes seen in game.
+* [ship-inventory-class-roll-26540391](/findings/ship-inventory-class-roll-26540391.md) — C/B/A/S roll (wealth row of ClassProbabilityData); crashed ships fully traced: type, Sail, pool design and class from the site id (live class B).
+* [system-key-attributes-26540391](/findings/system-key-attributes-26540391.md) — Current system attributes and body layout incl. purple systems, giant planets and gas giants; 1500/1500 against the emulated game.
 * [planet-biomes-26540391](/findings/planet-biomes-26540391.md) — Biome, subtype and start-planet class of every body from the address; 16/16 planets (2 live systems + 5.97 capture).
 * [galaxy-region-system-count-26540391](/findings/galaxy-region-system-count-26540391.md) — Galaxy-map generator ported: exact number of systems in any region (valid indices 1..count); bit-exact noise, matches an emulator running the game's own code.
 * [sentinel-interceptors-26540391](/findings/sentinel-interceptors-26540391.md) — Interceptors: crash-site class 52 only, per-system seed solar+0x2490 from the system RNG (= scrambled(UA), live-verified), sentinelproc colour schemes.
