@@ -43,7 +43,7 @@ prime 120, black hole 1, Atlas 1 (all 0 when |x,y,z| < 8 regions, `DAT_14533d814
 - Layout: with either flag, body 0 is type 4 then `additional − 1 + base` moons parented to it (port had one too many). Body 0 is biome 15 (GasGiant) only when the gas-giant flag is set; otherwise a ValidGiantPlanetBiome.
 - Body positions (FUN_141683ec0): with no base bodies there is no radius step and no draw.
 
-Rates in random purple systems: 6.6% gas giant, 3.6% giant rocky planet (of 2600). Before the fix 18% of non-prime systems in any galaxy had at least one wrong attribute; save systems (home region, d ≈ 1780) were unaffected, which is why the 196/196 save check passed.
+Rates in random purple systems: 10.2% gas giant, 5.5% giant rocky planet (of 2600; 15% × 66% expected). Before the fix 18% of non-prime systems in any galaxy had at least one wrong attribute; save systems (home region, d ≈ 1780) were unaffected, which is why the 196/196 save check passed.
 
 # Not modelled
 
